@@ -3746,7 +3746,7 @@ function amOpen(){
   AM.on=true;if(!['start','fenster','liste','ende'].includes(AM.step))AM.step='start';
   if(S.isSample){amNewOrder();AM.step='start';}
   else if(!hasContent())AM.step='start';
-  else if(AM.oid!==S.orderId)AM.step='start';   /* anderer Auftrag als beim letzten Aufmaß → zuerst Auftrag zeigen */
+  else if(AM.oid!==S.orderId){AM.step='start';AM.wahl=true;}   /* nicht mitten in einem Aufmaß → fragen: neu oder weiter */
   amStore();document.body.classList.add('am-open');amEl().hidden=false;amDraw();}
 function amClose(){AM.on=false;amStore();amEl().hidden=true;document.body.classList.remove('am-open');
   quickSig='';S.view='calc';save();fillForm();render();window.scrollTo({top:0});}
@@ -3780,6 +3780,12 @@ function amVStart(){const A=S.auftrag,neu=S.isSample||!hasContent(),n=neu?0:S.po
   const nr=String(A.nr||'').trim().toLowerCase(),vd=(typeof VD!=='undefined'&&VD.auftraege)||[];
   const hit=nr&&vd.find(o=>String(o.nr||'').trim().toLowerCase()===nr);
   const sugg=nr&&!hit?vd.filter(o=>String(o.nr||'').toLowerCase().includes(nr)||String(o.kunde||'').toLowerCase().includes(nr)).slice(0,5):[];
+  if(AM.wahl&&!neu){
+    let w=amHead('Aufmaß vor Ort','Was möchtest du tun?')+'<div class="am-bd">';
+    w+='<button type="button" class="go" data-am="neu" style="min-height:72px;font-size:1.25rem;border-radius:10px;background:var(--indigo);color:var(--surface);border-color:var(--indigo);font-weight:700">＋ Neues Aufmaß beginnen</button>';
+    w+='<p class="am-lb" style="margin-top:14px">Oder beim offenen Auftrag weitermachen</p><div class="am-card"><b>'+esc(A.kunde||'(ohne Kunde)')+'</b>'+(A.nr?' · '+esc(A.nr):'')+
+      '<br><span class="muted">'+n+' Fenster'+(A.lieferadresse?' · '+esc(A.lieferadresse):'')+'</span><div class="am-row2" style="margin-top:8px"><button type="button" data-am="weiter">Diesen Auftrag weiter messen</button></div></div>';
+    return w+'</div>';}
   let h=amHead('Aufmaß vor Ort',neu?'Neuer Auftrag':n+' Fenster erfasst');
   h+='<div class="am-bd">';
   if(!neu)h+='<div class="am-card"><b>'+esc(A.kunde||'(ohne Kunde)')+'</b>'+(A.nr?' · '+esc(A.nr):'')+'<br><span class="muted">'+esc(A.lieferadresse||A.kundeAdresse||'')+'</span>'+
@@ -3967,7 +3973,8 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(d.amvd){S.auftrag.nr=d.amvd;amChange();amDraw();return;}
   const a=d.am;if(!a)return;
   if(a==='close'){amClose();return;}
-  if(a==='neu'){amNewOrder();amDraw();return;}
+  if(a==='neu'){AM.wahl=false;amNewOrder();amDraw();return;}
+  if(a==='weiter'){AM.wahl=false;AM.oid=S.orderId;amStore();amSel(Math.min(S.sel,S.pos.length-1));return;}
   if(a==='vdtake'){const o=VD.auftraege.find(x=>String(x.nr||'').trim().toLowerCase()===String(S.auftrag.nr||'').trim().toLowerCase());if(o){const A=S.auftrag;
       A.kunde=vdAnz(o.kunde);A.nr=o.nr;if(o.lieferadresse)A.lieferadresse=o.lieferadresse;if(o.betreff)A.betreff=o.betreff;if(o.lieferdatum&&!A.termin)A.termin=deToIso(o.lieferdatum);
       const k=VD.kontakte.find(x=>vdAnz(x.name)===vdAnz(o.kunde));A.kundeVendoc=k?k.name:o.kunde;amChange();}amDraw();return;}
@@ -3988,7 +3995,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(a==='delno'){AM.confirmDel=false;amDraw();return;}
   if(a==='delyes'){if(S.pos.length===1){S.pos[0]=amNeu(S.pos[0]);S.pos[0].name='Fenster 1';}else S.pos.splice(S.sel,1);S.sel=Math.min(S.sel,S.pos.length-1);amChange();amSel(S.sel);return;}
   if(a==='addok'){const inp=document.getElementById('am_addtxt'),v=inp?inp.value.trim():'';if(v){const k=AM.add;if(k==='raum'&&p.raum!==v){p.raum=v;if(/^Fenster \d+$/i.test(p.name||''))p.name=amNextName(p.bereich,v,p);}else p[k]=v;amChange();}AM.add='';amDraw();return;}
-  if(a==='fertig'){AM.step='start';upsertOrder();save();if(typeof syncSoon==='function')syncSoon();if(typeof lkAbgleich==='function')lkAbgleich();amClose();
+  if(a==='fertig'){AM.step='start';AM.oid=null;upsertOrder();save();if(typeof syncSoon==='function')syncSoon();if(typeof lkAbgleich==='function')lkAbgleich();amClose();
     const st=document.getElementById('saveState');if(st){st.textContent='✓ Aufmaß gespeichert';}return;}
 }
 function amInput(e){const t=e.target;if(!amEl().contains(t))return;const d=t.dataset;
