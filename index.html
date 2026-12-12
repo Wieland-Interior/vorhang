@@ -3717,7 +3717,7 @@ const AM_KEY='vb-aufmass';
 const AM={on:false,step:'start',f:'schiene',fresh:true,add:'',confirmDel:false,notiz:false};
 try{Object.assign(AM,JSON.parse(localStorage.getItem(AM_KEY))||{});}catch(e){}
 AM.add='';AM.confirmDel=false;
-function amStore(){try{localStorage.setItem(AM_KEY,JSON.stringify({on:AM.on,step:AM.step,f:AM.f}));}catch(e){}}
+function amStore(){if(AM.step!=='start')AM.oid=S.orderId;try{localStorage.setItem(AM_KEY,JSON.stringify({on:AM.on,step:AM.step,f:AM.f,oid:AM.oid}));}catch(e){}}
 const amEl=()=>document.getElementById('am');
 const amP=()=>S.pos[S.sel];
 const amHKey=p=>(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';
@@ -3739,6 +3739,7 @@ function amOpen(){
   AM.on=true;if(!['start','fenster','liste','ende'].includes(AM.step))AM.step='start';
   if(S.isSample){amNewOrder();AM.step='start';}
   else if(!hasContent())AM.step='start';
+  else if(AM.oid!==S.orderId)AM.step='start';   /* anderer Auftrag als beim letzten Aufmaß → zuerst Auftrag zeigen */
   amStore();document.body.classList.add('am-open');amEl().hidden=false;amDraw();}
 function amClose(){AM.on=false;amStore();amEl().hidden=true;document.body.classList.remove('am-open');
   quickSig='';S.view='calc';save();fillForm();render();window.scrollTo({top:0});}
@@ -3906,6 +3907,7 @@ function amSchiene(p){const R=schById(p.schTyp),used=amUniq(S.pos.map(q=>q.schTy
   return h+'</div>';}
 function amAddBox(k){if(AM.add!==k)return '';return '<div class="am-add" style="margin-top:7px"><input id="am_addtxt" data-amfocus autocomplete="off" placeholder="'+({bereich:'z. B. OG3',raum:'z. B. Zi. 301',name:'z. B. Fenster links'}[k])+'"><button type="button" class="primary" data-am="addok">OK</button></div>';}
 function amVListe(){let h=amHead('Alle Fenster ('+S.pos.length+')',amKopfSub(),'<button type="button" class="am-ic" data-am="zurueck" aria-label="Zurück zum Fenster">←</button>')+'<div class="am-bd" style="gap:0">';
+  {const A=S.auftrag;h+='<div class="am-card" style="margin-bottom:10px;display:flex;align-items:center;gap:10px"><div style="flex:1;min-width:0"><b>'+esc(A.kunde||'(ohne Kunde)')+'</b>'+(A.nr?' · '+esc(A.nr):'<span class="muted"> · keine Auftrags-Nr.</span>')+'</div><button type="button" data-am="kopf">Auftrag / Nr. ändern</button></div>';}
   let last=null;S.pos.forEach((q,i)=>{const b=q.bereich||'ohne Bereich';if(b!==last){h+='<div class="am-gh">'+esc(b)+'</div>';last=b;}
     const f=amFehlt(q);
     h+='<div class="am-li'+(i===S.sel?' cur':'')+'" data-amjump="'+i+'" role="button" tabindex="0"><span class="n">'+(i+1)+'</span><div class="x"><b>'+esc([q.raum,q.name].filter(Boolean).join(' · ')||'Fenster')+'</b><span>'+
@@ -3963,6 +3965,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
       const k=VD.kontakte.find(x=>vdAnz(x.name)===vdAnz(o.kunde));A.kundeVendoc=k?k.name:o.kunde;amChange();}amDraw();return;}
   if(a==='start'){S.isSample=false;if(!S.orderId)upsertOrder();amChange();amSel(Math.min(S.sel,S.pos.length-1));return;}
   if(a==='liste'){amGo('liste');return;}
+  if(a==='kopf'){amGo('start');return;}
   if(a==='zurueck'){amGo('fenster');return;}
   if(a==='ende'){amGo('ende');return;}
   if(a==='add'){amAddPos();return;}

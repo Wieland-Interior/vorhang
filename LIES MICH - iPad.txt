@@ -497,3 +497,5 @@ Festgehalten wird:
 - Auftragssperre: „offen an Maria – PC-Büro“
 Gesperrte Benutzer bleiben in den Aufträgen stehen, können sich aber nicht mehr anmelden.
 Passwörter werden nur als Prüfwert gespeichert, nicht lesbar.
+
+KORREKTUR Aufmaß vor Ort: Bei einem anderen Auftrag als beim letzten Aufmaß startet es wieder mit der Seite „Auftrag“ (Auftrags-Nr., Kunde, Adresse). In der Liste (☰) gibt es oben „Auftrag / Nr. ändern“.
