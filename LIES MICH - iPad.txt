@@ -472,3 +472,28 @@ NEU: Keine verlorenen Maße mehr + Verlauf („🕘 Verlauf“)
    werden, und bevor ein anderes Gerät einen Auftrag mit weniger Maßen überschreibt.
    Der Verlauf liegt in der Cloud und ist auf jedem PC und iPad gleich.
 WICHTIG: Bitte ALLE Geräte aktualisieren (Server-Version und iPads), damit der Schutz überall greift.
+
+KORREKTUR Handy: Beim Aufmaß vor Ort rückt der Ziffernblock jetzt automatisch ganz ins Bild – die 0 liegt nicht mehr unter der unteren Leiste. Auf kleinen Bildschirmen sind die Tasten etwas kompakter.
+
+NEU: Maße per Sprache (Aufmaß vor Ort, Handy und iPad)
+Über dem Ziffernblock: „🎤 Maße sagen“ antippen und sprechen, z. B.
+  „235 auf 250“ · „Breite 180, Höhe 245,5“ · „2 Meter 35 mal 2 Meter 50“ · „310“ (nur das aktive Feld)
+  zusätzlich möglich: „3 Schals“, „OG“, „Raum Wohnzimmer“, „Notiz Heizkörper unten“, „nächstes Fenster“.
+Darunter steht, was verstanden wurde – bitte kurz kontrollieren. Die Erkennung braucht meist Internet;
+ohne Netz einfach den Ziffernblock benutzen. Beim ersten Mal fragt das Gerät nach dem Mikrofon → erlauben.
+
+
+NEU: Benutzer – wer hat angelegt, geändert und gemessen
+Jeder Mitarbeiter bekommt einen eigenen Namen und ein Passwort.
+Einrichten (einmal, am PC oder iPad): oben auf „👤 Benutzer“ → „Benutzer verwalten“ → Namen und Passwort
+eintragen → „Benutzer anlegen“. Der ERSTE Benutzer wird automatisch Verwalter (darf Benutzer anlegen,
+sperren, Passwörter neu setzen). Die Liste kommt über den Cloud-Abgleich auf alle PCs, iPads und Handys.
+Danach fragt jedes Gerät „Wer arbeitet hier?“: Namen antippen, Passwort, Anmelden. Das Gerät merkt sich
+die Anmeldung. Wechseln/Abmelden: oben auf „👤 Name“.
+Festgehalten wird:
+- Gespeicherte Aufträge: Spalte „Angelegt von“ und „Gespeichert / von“ (wer zuletzt geändert hat)
+- Je Fenster: „gemessen von … am …“ (in der Überschrift „Details“ und im Verlauf)
+- Verlauf: bei jedem früheren Stand der Name
+- Auftragssperre: „offen an Maria – PC-Büro“
+Gesperrte Benutzer bleiben in den Aufträgen stehen, können sich aber nicht mehr anmelden.
+Passwörter werden nur als Prüfwert gespeichert, nicht lesbar.

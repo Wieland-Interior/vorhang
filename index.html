@@ -606,6 +606,13 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
 .am-kp button.fn{background:var(--paper);font-size:1.15rem}
 .am-kp button.ok{grid-column:span 2;background:var(--indigo);color:var(--surface);border-color:var(--indigo);font-size:1.1rem}
 .am-kp button.z{grid-column:span 2}
+.am-mic{display:flex;flex-direction:column;gap:4px}
+.am-mic button{min-height:52px;font-size:1.1rem;font-weight:600;border-color:var(--indigo);color:var(--indigo);background:var(--indigo-soft)}
+.am-mic button.on{background:#c62828;border-color:#c62828;color:#fff;animation:amPuls 1.2s ease-in-out infinite}
+@keyframes amPuls{50%{opacity:.75}}
+.am-mic small{color:var(--muted);font-size:.9rem;min-height:1.2em}.am-mic small b{color:var(--ink)}
+@media (max-height:780px){.am-kp{gap:5px}.am-kp button{min-height:46px;font-size:1.3rem}.am-ft{padding:8px 12px}.am-ft button{min-height:48px}
+  .am-big input{min-height:54px;font-size:1.6rem}.am-bd{gap:10px;padding-top:8px}}
 .am-seg{display:flex;gap:6px}.am-seg button{flex:1;min-height:50px;font-size:1.05rem;padding:0 4px}
 .am-seg button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .am-row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
@@ -643,6 +650,7 @@ body.am-open{overflow:hidden}
       <button class="link savestate" id="syncState" type="button" title="Abgleich mit der Cloud"></button>
       <span class="savestate" id="saveState"></span>
       <button type="button" id="btnUndo" title="Letzte Änderung zurücknehmen (Strg+Z)" disabled>↶ Rückgängig</button>
+      <button type="button" id="btnIch" class="link" title="Wer arbeitet hier? (Benutzer)">👤</button>
       <button type="button" id="btnVl" title="Frühere Stände dieses Auftrags ansehen und wiederherstellen">🕘 Verlauf</button>
       <button class="primary" id="btnSave">Auftrag speichern</button>
       <button id="btnKbd" aria-pressed="false" title="Bildschirmtastatur für Touch ein- oder ausschalten">⌨ Touch-Tastatur</button>
@@ -1035,6 +1043,16 @@ const HEADS = {
 };
 const STORE='vorhangrechner.v1';
 const today=new Date().toISOString().slice(0,10);
+const MESS_KEYS=['schiene','hoehe','hmass'];
+function stampGemessen(neu,alt,name){if(!name)return;alt=(alt||[]).filter(q=>q&&typeof q==='object');const d0=newPos();
+  const pk=p=>['bereich','raum','name'].map(k=>String((p&&p[k])||'').trim().toLowerCase()).join('|');
+  (neu||[]).forEach((q,i)=>{if(!q)return;const o=(alt[i]&&pk(alt[i])===pk(q))?alt[i]:alt.find(a=>pk(a)===pk(q));
+    const vg=o?MESS_KEYS.some(k=>String(q[k]??'')!==String(o[k]??''))&&MESS_KEYS.some(k=>num(q[k])>0):MESS_KEYS.some(k=>String(q[k]??'')!==String(d0[k]??'')&&num(q[k])>0);
+    if(vg){q.gemessenVon=name;q.gemessenAm=Date.now();}});}
+function stampMeta(o,x,name){if(!x){if(name){o.angelegtVon=name;o.angelegtAm=Date.now();}}
+  else ['angelegtVon','angelegtAm','geaendertVon','geaendertAm'].forEach(k=>{if(x[k])o[k]=x[k];});
+  if(name){o.geaendertVon=name;o.geaendertAm=Date.now();}}
+function kurzZeit(ms){return ms?new Date(ms).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'';}
 function newPos(name){return {name:name||'Neues Fenster',schiene:200,hoehe:250,schals:2,stk:1,ueberlapp:0,rueck:0,
   kopfart:'wellen',faktor:2.2,kopf:10,saumart:'doppelt',saum:10,seite:2.5,schrumpf:0,
   stoff:'',ware:'hoehe',stoffbreite:300,rapport:0,naht:2,preis:0,halb:true,halbSeite:'aussen',koepfchen:0,gleiter:'',bem:'',
@@ -1059,9 +1077,12 @@ function storeOrders(l){try{localStorage.setItem(ORDERS,JSON.stringify(l));retur
 const clone=o=>JSON.parse(JSON.stringify(o));
 function upsertOrder(){
   if(!S.orderId)S.orderId='a'+Date.now();
-  const l=loadOrders(), o={id:S.orderId,savedAt:Date.now(),auftrag:clone(S.auftrag),pos:clone(S.pos)};
-  const i=l.findIndex(x=>x.id===o.id);
+  const l=loadOrders(),i0=l.findIndex(x=>x.id===S.orderId),ich=(()=>{try{return ichName();}catch(e){return '';}})();
+  if(ich)stampGemessen(S.pos,i0>=0?l[i0].pos:null,ich);
+  const o={id:S.orderId,savedAt:Date.now(),auftrag:clone(S.auftrag),pos:clone(S.pos)};
+  const i=i0;
   if(i>=0&&JSON.stringify(l[i].auftrag)===JSON.stringify(o.auftrag)&&JSON.stringify(l[i].pos)===JSON.stringify(o.pos))return true; // unverändert
+  stampMeta(o,i>=0?l[i]:null,ich);
   if(i>=0&&typeof vlQueue==='function'){if(orderGehalt(o)<orderGehalt(l[i]))vlQueue(o.id,l[i],'Stand bevor Maße/Fenster gelöscht wurden',120000,'#del');else vlQueue(o.id,l[i],'Zwischenstand',600000);}
   if(i>=0)l[i]=o; else l.unshift(o);
   return storeOrders(l);
@@ -2429,7 +2450,7 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   document.getElementById('jobLine').innerHTML='<span><span class="muted">Kunde</span> <b>'+esc(A.kunde||'—')+'</b></span><span><span class="muted">Auftrag</span> <b>'+esc(A.nr||'—')+'</b></span><span><span class="muted">Fertig bis</span> <b>'+dDE(A.termin)+'</b></span>'+(A.montage?'<span><span class="muted">Montage</span> <b>'+dDE(A.montage)+'</b></span>':'')+'<span class="stchip st-'+statusOf(A)+'">'+STATUS_LABEL[statusOf(A)]+'</span>';
   renderQuick(all);
   renderOrders();
-  document.getElementById('detailName').textContent=(S.sel+1)+'. '+posTitle(cur());
+  {const c=cur();document.getElementById('detailName').textContent=(S.sel+1)+'. '+posTitle(c)+(c.gemessenVon?'  ·  gemessen von '+c.gemessenVon+' '+kurzZeit(c.gemessenAm):'');}
   renderLogo();
   if(view==='cut')renderCut(all);
   if(view==='vendoc')renderVendoc();
@@ -2682,12 +2703,12 @@ function renderOrders(){
   if(!list.length){t.className='ord';t.innerHTML='<tr><td class="muted">'+(arch?'Das Archiv ist leer. Fertige Aufträge mit „Ins Archiv“ hierher verschieben.':'Keine aktuellen Aufträge.')+'</td></tr>';return;}
   t.className='ord';
   let lastK=null;
-  t.innerHTML='<tr><th>Kunde</th><th>Auftrag</th><th>'+(arch?'Datum':'Fertig bis')+'</th><th class="n">Fenster</th><th class="n">Stoff</th><th>'+(arch?'Archiviert':'Gespeichert')+'</th><th>Status</th><th></th></tr>'+
+  t.innerHTML='<tr><th>Kunde</th><th>Auftrag</th><th>'+(arch?'Datum':'Fertig bis')+'</th><th class="n">Fenster</th><th class="n">Stoff</th><th>Angelegt von</th><th>'+(arch?'Archiviert':'Gespeichert / von')+'</th><th>Status</th><th></th></tr>'+
     list.map(o=>{let st=0;try{st=calcAll({pos:o.pos}).reduce((a,r)=>a+r.stoffCm,0);}catch(e){}
       let grp='';if(arch){const k=kundeKey(o.auftrag.kunde);if(k!==lastK){lastK=k;const n=list.filter(x=>kundeKey(x.auftrag.kunde)===k).length;
-        grp='<tr class="ogrp"><td colspan="8"><b>'+esc(o.auftrag.kunde||'—')+'</b> <span class="muted">· '+n+(n===1?' Auftrag':' Aufträge')+'</span></td></tr>';}}
+        grp='<tr class="ogrp"><td colspan="9"><b>'+esc(o.auftrag.kunde||'—')+'</b> <span class="muted">· '+n+(n===1?' Auftrag':' Aufträge')+'</span></td></tr>';}}
       const d=new Date(o.savedAt);
-      return grp+'<tr class="'+(o.id===S.orderId?'on':'')+'"><td>'+(arch?'':'<b>'+esc(o.auftrag.kunde||'—')+'</b>')+'</td><td>'+esc(o.auftrag.nr||'—')+'</td><td>'+(arch?dDE(o.auftrag.datum):dDE(o.auftrag.termin))+'</td><td class="n">'+o.pos.length+'</td><td class="n">'+m(st)+'</td><td>'+(arch?dDE(o.auftrag.archiv):d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</td><td><span class="stchip st-'+statusOf(o.auftrag)+'">'+STATUS_LABEL[statusOf(o.auftrag)]+'</span>'+(typeof lkText==='function'?lkText(o.id):'')+'</td><td style="white-space:nowrap;text-align:right">'+
+      return grp+'<tr class="'+(o.id===S.orderId?'on':'')+'"><td>'+(arch?'':'<b>'+esc(o.auftrag.kunde||'—')+'</b>')+'</td><td>'+esc(o.auftrag.nr||'—')+'</td><td>'+(arch?dDE(o.auftrag.datum):dDE(o.auftrag.termin))+'</td><td class="n">'+o.pos.length+'</td><td class="n">'+m(st)+'</td><td>'+esc(o.angelegtVon||'—')+'</td><td>'+(arch?dDE(o.auftrag.archiv):d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+(o.geaendertVon?' · '+esc(o.geaendertVon):''))+'</td><td><span class="stchip st-'+statusOf(o.auftrag)+'">'+STATUS_LABEL[statusOf(o.auftrag)]+'</span>'+(typeof lkText==='function'?lkText(o.id):'')+'</td><td style="white-space:nowrap;text-align:right">'+
       (ordDel===o.id?'<span style="font-size:.85rem">Wirklich löschen?</span> <button class="danger" data-odelyes="'+o.id+'">Ja</button> <button data-odelno>Nein</button>'
         :(o.id===S.orderId?'<span class="muted" style="font-size:.85rem">geöffnet</span> ':'<button class="primary" data-oopen="'+o.id+'">Öffnen</button> ')+
           (arch?'<button data-oarch="'+o.id+'" data-on="0">Zurückholen</button> ':'<button data-oarch="'+o.id+'" data-on="1">Ins Archiv</button> ')+'<button class="link danger" data-odel="'+o.id+'">Löschen</button>')+'</td></tr>';}).join('');
@@ -3417,6 +3438,7 @@ function sySnapshot(){const snap={};
   for(const k of ['kontakte','artikel','auftraege'])if(VD[k]&&VD[k].length)snap['vendoc/'+k]=['vendoc',k,{v:VD[k],stand:VD.stand[k]||''}];
   for(const k of ['vmap','artInfo'])if(VD[k]&&Object.keys(VD[k]).length)snap['vendoc/'+k]=['vendoc',k,{v:VD[k]}];
   if(S.appUrl)snap['settings/appUrl']=['settings','appUrl',{v:S.appUrl}];
+  if(Array.isArray(SY.benutzer)&&SY.benutzer.length)snap['settings/benutzer']=['settings','benutzer',{v:SY.benutzer}];
   if(S.plisseeAbzug&&Object.keys(S.plisseeAbzug).length)snap['settings/plissee']=['settings','plissee',{v:S.plisseeAbzug}];
   if(S.schienenEigen&&Object.keys(S.schienenEigen).length)snap['settings/schienen']=['settings','schienen',{v:S.schienenEigen}];
   return snap;}
@@ -3436,7 +3458,7 @@ function orderMerge(win,lose){const m=clone(win),wp=Array.isArray(m.pos)?m.pos:[
   const A=m.auftrag||(m.auftrag={});for(const [k,v] of Object.entries((lose&&lose.auftrag)||{}))if(v&&!A[k]){A[k]=v;n++;}
   m.pos=wp;m.savedAt=Math.max(sySaved(win),sySaved(lose))+1;return [m,n];}
 function vlDoc(oid,o,grund,name){const ms=Date.now(),dev=SY.device||'ipad',A=clone((o&&o.auftrag)||{});
-  return {kind:'verlauf',id:oid+'~'+ms+'~'+dev,deleted:false,data:{oid,at:ms,saved:sySaved(o),dev,name:name||lkName(),grund,kunde:A.kunde||'',nr:A.nr||'',auftrag:A,pos:clone((o&&o.pos)||[])}};}
+  return {kind:'verlauf',id:oid+'~'+ms+'~'+dev,deleted:false,data:{oid,at:ms,saved:sySaved(o),dev,name:name||lkName(),grund,user:(o&&o.geaendertVon)||(name?'':ichName()),kunde:A.kunde||'',nr:A.nr||'',auftrag:A,pos:clone((o&&o.pos)||[])}};}
 function vlQueue(oid,o,grund,takt,art){if(!oid||!o||!Array.isArray(o.pos))return false;const T=SY.vlt||(SY.vlt={}),k=oid+(art||''),now=Date.now();
   if(takt&&now-(T[k]||0)<takt)return false;T[k]=now;const q=SY.vlq||(SY.vlq=[]);q.push(vlDoc(oid,o,grund));if(q.length>25)q.splice(0,q.length-25);syStore();return true;}
 let syKonf=[],syVlPush=[];
@@ -3469,6 +3491,7 @@ function syApply(apply){if(!apply.length)return;let l=null,reload=null,vd=false;
     else if(kind==='gleiter'){S.customGl=(S.customGl||[]).filter(g=>g.id!==id);if(!del&&data)S.customGl.unshift(Object.assign(clone(data),{id}));}
     else if(kind==='photo'){if(del)delete S.photos[id];else if(data&&data.uri)S.photos[id]=data.uri;}
     else if(kind==='logo'){const u=(data&&data.uri)||'';S.logo=u?u:'none';}
+    else if(kind==='settings'&&id==='benutzer'&&!del&&data&&Array.isArray(data.v)){SY.benutzer=data.v;syStore();setTimeout(benPruefen,50);}
     else if(kind==='settings'&&id==='plissee'&&!del&&data&&data.v&&typeof data.v==='object'){S.plisseeAbzug=clone(data.v);const ab=document.getElementById('plAbz');if(ab)ab.dataset.built='';}
     else if(kind==='settings'&&id==='schienen'&&!del&&data&&data.v&&typeof data.v==='object'){S.schienenEigen=clone(data.v);schEigSig='';}
     else if(kind==='settings'&&id==='appUrl'&&!del&&data&&data.v&&!/^https:$/.test(location.protocol))S.appUrl=data.v;
@@ -3551,14 +3574,14 @@ async function vlOpen(){
   const info=el.querySelector('.vl-info'),list=el.querySelector('.vl-list'),pre=el.querySelector('.vl-pre');
   const zeigen=()=>{list.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel));const d=items[sel];
     if(!d){pre.textContent='';return;}
-    pre.textContent=(d.grund||'')+'\ngespeichert am '+vlZeit(d.at,1)+' auf '+(d.name||d.dev||'?')+'\n\n'+
+    pre.textContent=(d.grund||'')+'\ngespeichert am '+vlZeit(d.at,1)+' auf '+(d.name||d.dev||'?')+(d.user?' von '+d.user:'')+'\n\n'+
       (d.pos||[]).map(q=>{const wo=[q.bereich,q.raum].filter(Boolean).join(' ');const h=(q.hmode||'fertig')==='fertig'?q.hoehe:q.hmass;
-        return '• '+(wo?wo+' – ':'')+(q.name||'')+':  Schiene '+vlNum(q.schiene)+'  ·  Höhe '+vlNum(h)+(q.fotos&&q.fotos.length?'  ·  '+q.fotos.length+' Foto(s)':'');}).join('\n');};
+        return '• '+(wo?wo+' – ':'')+(q.name||'')+':  Schiene '+vlNum(q.schiene)+'  ·  Höhe '+vlNum(h)+(q.fotos&&q.fotos.length?'  ·  '+q.fotos.length+' Foto(s)':'')+(q.gemessenVon?'  ·  gemessen von '+q.gemessenVon:'');}).join('\n');};
   const fuellen=server=>{const seen=new Set(),alle=[];
     (SY.vlq||[]).filter(d=>d.data&&d.data.oid===oid).map(d=>Object.assign({},d.data,{_lokal:true,_id:d.id})).concat(server).forEach(d=>{const k=d._id||(d.at+'|'+d.dev);if(seen.has(k)||!Array.isArray(d.pos))return;seen.add(k);alle.push(d);});
     alle.sort((a,b)=>(b.at||0)-(a.at||0));items=alle;sel=0;
     list.innerHTML=alle.map((d,i)=>{const P=d.pos||[];let nm=0;P.forEach(q=>MASS_KEYS.forEach(k=>{if(q&&num(q[k])>0)nm++;}));
-      return '<button type="button" data-i="'+i+'"><b>'+esc(vlZeit(d.at))+'</b> · '+esc(d.name||d.dev||'?')+'<br><small>'+P.length+' Fenster, '+nm+' Maße'+(d._lokal?' · noch nicht hochgeladen':'')+'</small></button>';}).join('');
+      return '<button type="button" data-i="'+i+'"><b>'+esc(vlZeit(d.at))+'</b> · '+esc(d.user?d.user+' ('+(d.name||d.dev||'?')+')':(d.name||d.dev||'?'))+'<br><small>'+P.length+' Fenster, '+nm+' Maße'+(d._lokal?' · noch nicht hochgeladen':'')+'</small></button>';}).join('');
     zeigen();};
   list.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){sel=+b.dataset.i;zeigen();}};
   el.querySelector('[data-v="x"]').onclick=()=>el.remove();
@@ -3575,6 +3598,92 @@ async function vlOpen(){
   catch(e){info.textContent='Cloud nicht erreichbar ('+(e.message||e)+') – nur Stände dieses Geräts.';}}
 document.getElementById('btnVl').onclick=vlOpen;
 
+/* ---------- Benutzer: jeder Mitarbeiter mit eigenem Namen und Passwort ---------- */
+(function(){const st=document.createElement('style');st.textContent=
+'#ben{position:fixed;inset:0;z-index:1300;background:rgba(20,26,38,.5);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}'+
+'#ben .bx{background:var(--surface);color:var(--ink);border-radius:10px;width:min(620px,100%);max-height:100%;overflow:auto;padding:16px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}'+
+'#ben h3{margin:0 0 4px;font-size:19px}#ben p.mu{margin:0 0 10px;color:var(--muted);font-size:14px}'+
+'#ben .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0 12px}#ben .names button{min-height:54px;font-size:17px;font-weight:600}'+
+'#ben .names button.on{background:var(--indigo,#3949ab);color:#fff;border-color:var(--indigo,#3949ab)}'+
+'#ben label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin:8px 0 3px}#ben input[type=password],#ben input[type=text]{width:100%;min-height:46px;font-size:17px}'+
+'#ben .msg{min-height:1.3em;color:#c62828;font-size:14px;margin-top:6px}#ben .msg.ok{color:#2e7d32}'+
+'#ben .ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#ben .ft button{min-height:48px;font-size:16px}'+
+'#ben .ul{border:1px solid var(--line,#ccd);border-radius:8px;max-height:220px;overflow:auto}#ben .ul button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line,#ccd);border-radius:0;padding:11px 12px;background:none;font-size:15px}'+
+'#ben .ul button.on{background:var(--indigo-soft,#e8eaf6)}#ben .chk{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}#ben .chk input{width:24px!important;height:24px;min-height:0!important;flex:none;margin:0}#ben .chk label{display:inline;flex:1;margin:0}';
+document.head.appendChild(st);})();
+const BEN_ITER=100000;
+function benAktiv(){return (Array.isArray(SY.benutzer)?SY.benutzer:[]).filter(u=>u&&u.id&&u.aktiv!==false);}
+function ichUser(){const u=SY.ich||{};return benAktiv().find(x=>x.id===u.id)||null;}
+function ichName(){const u=ichUser();return u?u.name:'';}
+const hex2b=h=>new Uint8Array((h.match(/../g)||[]).map(x=>parseInt(x,16)));
+const b2hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+function benSalt(){const a=new Uint8Array(16);crypto.getRandomValues(a);return b2hex(a);}
+async function pwHash(pw,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(String(pw)),'PBKDF2',false,['deriveBits']);
+  return b2hex(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:hex2b(salt),iterations:BEN_ITER},k,256));}
+function benBtn(){const b=document.getElementById('btnIch');if(!b)return;const u=ichUser();
+  b.textContent=u?'👤 '+u.name:benAktiv().length?'👤 nicht angemeldet':'👤 Benutzer';b.style.color=u?'':benAktiv().length?'#c62828':'';}
+function benSpeichern(l){SY.benutzer=l;syStore();benBtn();if(typeof syncSoon==='function')syncSoon();}
+function benPruefen(){benBtn();if(benAktiv().length&&!ichUser()&&!document.getElementById('ben'))benLogin(false);}
+function benModal(html){const o=document.getElementById('ben');if(o)o.remove();const el=document.createElement('div');el.id='ben';el.innerHTML='<div class="bx">'+html+'</div>';document.body.appendChild(el);return el;}
+function benLogin(wechseln){const akt=benAktiv().slice().sort((a,b)=>a.name.localeCompare(b.name,'de'));if(!akt.length)return;
+  if(wechseln){clearTimeout(autoT);upsertOrder();}
+  let wahl=wechseln?'':((SY.ich||{}).id||'');const muss=!ichUser()||wechseln;
+  const el=benModal('<h3>Wer arbeitet hier?</h3><p class="mu">Namen antippen, Passwort eingeben. Das Programm merkt sich, wer Aufträge anlegt, ändert und misst.</p>'+
+    '<div class="names">'+akt.map(u=>'<button type="button" data-u="'+esc(u.id)+'">'+esc(u.name)+'</button>').join('')+'</div>'+
+    '<label>Passwort</label><input type="password" id="benPw" autocomplete="current-password"><div class="msg" id="benMsg"></div>'+
+    '<div class="ft"><button type="button" class="primary" data-b="ok">Anmelden</button>'+(muss&&!ichUser()?'':'<button type="button" data-b="x">Abbrechen</button>')+
+    (ichUser()?'<button type="button" data-b="pw">Mein Passwort ändern</button><button type="button" data-b="out">Abmelden</button>':'')+'<button type="button" class="link" data-b="verw">Benutzer verwalten …</button></div>');
+  const msg=el.querySelector('#benMsg'),pw=el.querySelector('#benPw'),zeig=()=>el.querySelectorAll('[data-u]').forEach(b=>b.classList.toggle('on',b.dataset.u===wahl));zeig();
+  el.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{wahl=b.dataset.u;zeig();pw.focus();});
+  const ok=async()=>{const u=akt.find(x=>x.id===wahl);if(!u){msg.textContent='Bitte zuerst deinen Namen antippen.';return;}
+    let h='';try{h=await pwHash(pw.value,u.salt||'');}catch(e){msg.textContent='Anmeldung auf diesem Gerät nicht möglich ('+(e.message||e)+').';return;}
+    if(h!==u.hash){msg.textContent='Passwort stimmt nicht.';pw.value='';return;}
+    SY.ich={id:u.id,name:u.name};syStore();benBtn();el.remove();if(typeof lkId!=='undefined'&&lkId&&typeof lkOk==='function'&&lkOk())lkPut(lkId).catch(()=>{});};
+  pw.onkeydown=e=>{if(e.key==='Enter')ok();};
+  el.querySelector('[data-b="ok"]').onclick=ok;
+  const x=el.querySelector('[data-b="x"]');if(x)x.onclick=()=>el.remove();
+  const pb=el.querySelector('[data-b="pw"]');if(pb)pb.onclick=()=>benPwDialog(ichUser(),'Mein Passwort ändern');
+  const ob=el.querySelector('[data-b="out"]');if(ob)ob.onclick=()=>{clearTimeout(autoT);upsertOrder();SY.ich={};syStore();benBtn();el.remove();benPruefen();};
+  el.querySelector('[data-b="verw"]').onclick=()=>benVerwalten();
+  if(wahl)setTimeout(()=>pw.focus(),50);}
+function benPwDialog(u,titel){if(!u)return;
+  const el=benModal('<h3>'+esc(titel)+' – '+esc(u.name)+'</h3><label>Neues Passwort</label><input type="password" id="bp1" autocomplete="new-password"><label>Wiederholen</label><input type="password" id="bp2" autocomplete="new-password"><div class="msg" id="benMsg"></div>'+
+    '<div class="ft"><button type="button" class="primary" data-b="ok">Speichern</button><button type="button" data-b="x">Abbrechen</button></div>');
+  const msg=el.querySelector('#benMsg');el.querySelector('[data-b="x"]').onclick=()=>{el.remove();benPruefen();};
+  el.querySelector('[data-b="ok"]').onclick=async()=>{const a=el.querySelector('#bp1').value,b=el.querySelector('#bp2').value;
+    if(a.length<4){msg.textContent='Mindestens 4 Zeichen.';return;}if(a!==b){msg.textContent='Die beiden Eingaben sind verschieden.';return;}
+    const l=clone(SY.benutzer||[]),y=l.find(z=>z.id===u.id);if(!y)return;y.salt=benSalt();y.hash=await pwHash(a,y.salt);benSpeichern(l);
+    el.remove();alert('Passwort geändert – gilt nach dem Abgleich auf allen Geräten.');benPruefen();};}
+function benVerwalten(){const akt=benAktiv(),u=ichUser();
+  if(akt.length&&!(u&&u.admin)){alert('Benutzer verwalten darf nur ein Benutzer mit Verwalter-Recht.\nBitte als Verwalter anmelden.');return;}
+  let sel='';
+  const el=benModal('<h3>Benutzer verwalten</h3><p class="mu">Jeder Mitarbeiter bekommt einen eigenen Namen und ein Passwort. Gesperrte Benutzer bleiben in den Aufträgen stehen, können sich aber nicht mehr anmelden.</p>'+
+    '<div class="ul" id="benUl"></div><div class="ft"><button type="button" data-b="sp">Sperren / Entsperren</button><button type="button" data-b="ad">Verwalter ein/aus</button><button type="button" data-b="pw">Passwort neu setzen</button></div>'+
+    '<h3 style="margin-top:16px;font-size:17px">Neuer Benutzer</h3><label>Name (z. B. Andreas)</label><input type="text" id="bn" autocomplete="off"><label>Passwort</label><input type="password" id="bp1" autocomplete="new-password"><label>Passwort wiederholen</label><input type="password" id="bp2" autocomplete="new-password">'+
+    '<div class="chk"><input type="checkbox" id="bad"'+(akt.length?'':' checked disabled')+'><label for="bad" style="margin:0;color:var(--ink);font-weight:400">Verwalter (darf Benutzer verwalten)</label></div>'+
+    '<div class="msg" id="benMsg"></div><div class="ft"><button type="button" class="primary" data-b="neu">Benutzer anlegen</button><button type="button" data-b="x">Schließen</button></div>');
+  const msg=el.querySelector('#benMsg'),ul=el.querySelector('#benUl'),say=(t,ok)=>{msg.textContent=t;msg.classList.toggle('ok',!!ok);};
+  const fill=()=>{const l=(SY.benutzer||[]).slice().sort((a,b)=>(a.aktiv===false)-(b.aktiv===false)||a.name.localeCompare(b.name,'de'));
+    ul.innerHTML=l.length?l.map(x=>'<button type="button" data-id="'+esc(x.id)+'" class="'+(x.id===sel?'on':'')+'">'+esc(x.name)+(x.admin?' <small>(Verwalter)</small>':'')+(x.aktiv===false?' <small>– gesperrt</small>':'')+'</button>').join(''):'<p class="mu" style="padding:10px">Noch keine Benutzer. Der erste wird automatisch Verwalter.</p>';
+    ul.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{sel=b.dataset.id;fill();});};fill();
+  const aendern=f=>{if(!sel){say('Bitte oben einen Benutzer antippen.');return;}const l=clone(SY.benutzer||[]),y=l.find(z=>z.id===sel);
+    if(f==='aktiv')y.aktiv=y.aktiv===false;else y.admin=!y.admin;
+    if(!l.some(z=>z.aktiv!==false&&z.admin)){say('Es muss mindestens ein Verwalter übrig bleiben.');return;}
+    benSpeichern(l);if(f==='aktiv'&&y.aktiv===false&&(SY.ich||{}).id===y.id){SY.ich={};syStore();benBtn();}say('Gespeichert.',1);fill();};
+  el.querySelector('[data-b="sp"]').onclick=()=>aendern('aktiv');el.querySelector('[data-b="ad"]').onclick=()=>aendern('admin');
+  el.querySelector('[data-b="pw"]').onclick=()=>{const y=(SY.benutzer||[]).find(z=>z.id===sel);if(!y){say('Bitte oben einen Benutzer antippen.');return;}benPwDialog(y,'Passwort neu setzen');};
+  el.querySelector('[data-b="x"]').onclick=()=>{el.remove();benPruefen();};
+  el.querySelector('[data-b="neu"]').onclick=async()=>{const n=el.querySelector('#bn').value.trim(),a=el.querySelector('#bp1').value,b=el.querySelector('#bp2').value;
+    if(!n){say('Bitte einen Namen eingeben.');return;}if((SY.benutzer||[]).some(x=>x.aktiv!==false&&x.name.toLowerCase()===n.toLowerCase())){say('Diesen Namen gibt es schon.');return;}
+    if(a.length<4){say('Passwort: mindestens 4 Zeichen.');return;}if(a!==b){say('Die beiden Passwörter sind verschieden.');return;}
+    const l=clone(SY.benutzer||[]),erster=!l.some(x=>x.aktiv!==false),salt=benSalt();
+    const nu={id:'u'+benSalt().slice(0,10),name:n,salt,hash:await pwHash(a,salt),admin:erster||el.querySelector('#bad').checked,aktiv:true,angelegt:Date.now(),von:ichName()};
+    l.push(nu);benSpeichern(l);if(erster){SY.ich={id:nu.id,name:nu.name};syStore();benBtn();}
+    ['#bn','#bp1','#bp2'].forEach(q=>el.querySelector(q).value='');say('„'+n+'“ angelegt.'+(erster?' Du bist jetzt als Verwalter angemeldet.':''),1);
+    const cb=el.querySelector('#bad');cb.disabled=false;cb.checked=false;fill();};}
+document.getElementById('btnIch').onclick=()=>{if(benAktiv().length)benLogin(!!ichUser());else benVerwalten();};
+benBtn();setTimeout(benPruefen,1200);
+
 /* ---------- Auftragssperre: welches Gerät hat den Auftrag gerade offen ---------- */
 var LK_MS=6*60*1000,lkId=null,lkFremd={},lkWarn=new Set();
 function lkName(){try{return localStorage.getItem('vorhangrechner.geraet')||'iPad';}catch(e){return 'iPad';}}
@@ -3585,7 +3694,7 @@ async function lkReq(method,path,body,extra,keep){const ac=new AbortController()
     if(r.status>=400)throw new Error('Sperre '+r.status);const t=await r.text();return t?JSON.parse(t):null;}finally{clearTimeout(tm);}}
 function lkAuswerten(rows,jetzt){const now=jetzt||Date.now(),out={};for(const r of rows||[]){const d=r.data||{},id=String(r.id||'');
   if(r.deleted||!id.startsWith('lock:')||!d.dev||d.dev===SY.device)continue;const t=syTs(r.updated_at)||+d.t||0;if(now-t>LK_MS)continue;out[id.slice(5)]={name:d.name||d.dev,t,dev:d.dev};}return out;}
-function lkPut(oid,frei,keep){return lkReq('POST','/rest/v1/docs',[{kind:'settings',id:'lock:'+oid,data:frei?{}:{dev:SY.device,name:lkName(),t:Date.now()},deleted:false,device:SY.device}],{'Prefer':'resolution=merge-duplicates,return=minimal'},keep);}
+function lkPut(oid,frei,keep){return lkReq('POST','/rest/v1/docs',[{kind:'settings',id:'lock:'+oid,data:frei?{}:{dev:SY.device,name:(ichName()?ichName()+' – ':'')+lkName(),t:Date.now()},deleted:false,device:SY.device}],{'Prefer':'resolution=merge-duplicates,return=minimal'},keep);}
 async function lkVon(oid){if(!oid||!lkOk())return null;try{return lkAuswerten(await lkReq('GET','/rest/v1/docs?select=id,data,deleted,updated_at&kind=eq.settings&id=eq.'+encodeURIComponent('lock:'+oid)))[oid]||null;}catch(e){return null;}}
 function lkAbgleich(){try{const oid=(!S.isSample&&S.orderId)||null,alt=lkId;if(oid===alt||!lkOk())return;lkId=oid;
   (async()=>{try{if(alt)await lkPut(alt,true);if(oid)await lkPut(oid);}catch(e){}})();}catch(e){}}
@@ -3653,6 +3762,10 @@ function amDraw(){const el=amEl();if(!el||el.hidden)return;
   {const nb=el.querySelector('.am-bd');if(nb)nb.scrollTop=st;AM.lastStep=AM.step;AM.lastSel=S.sel;}
   if(typeof kb!=='undefined'&&kb.el&&!document.contains(kb.el)){kb.el=null;kbdBox.hidden=true;document.body.style.paddingBottom='';el.style.bottom='';}
   if(AM.step==='fenster'){amThumbs();const inp=el.querySelector('.am-big input.act');
+    /* Ziffernblock ganz ins Bild holen (sonst liegt am Handy die 0 unter der unteren Leiste) */
+    const kp=el.querySelector('.am-kp'),bd=el.querySelector('.am-bd'),kk=AM.f+'|'+S.sel;
+    if(kp&&bd&&AM.kpKey!==kk){AM.kpKey=kk;requestAnimationFrame(()=>{if(!document.contains(kp))return;const kr=kp.getBoundingClientRect(),br=bd.getBoundingClientRect(),fr=(inp||kp).getBoundingClientRect();
+      if(kr.bottom>br.bottom-8)bd.scrollTop+=Math.min(kr.bottom-br.bottom+12,fr.top-br.top-8);});}
     if(inp&&typeof laser!=='undefined'){if(laser.target&&laser.target!==inp)laser.target.classList.remove('lasertarget');laser.target=inp;if(laser.ch)inp.classList.add('lasertarget');}}
   const fi=el.querySelector('[data-amfocus]');if(fi)try{fi.focus();}catch(e){}}
 function amVStart(){const A=S.auftrag,neu=S.isSample||!hasContent(),n=neu?0:S.pos.length,am=S.am||{},hm=am.hmode||(S.pos[0]&&S.pos[0].hmode)||'fertig';
@@ -3695,7 +3808,7 @@ function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt
   h+='<div class="am-m"><div><p class="am-lb">Deckbreite</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="schiene" aria-label="Deckbreite" class="'+(AM.f==='schiene'?'act':'')+(num(p.schiene)>0?'':' miss')+'" value="'+amNumTxt(p.schiene)+'"></div></div>'+
     '<div><p class="am-lb">'+hlab+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="h" aria-label="'+hlab+'" class="'+(AM.f==='h'?'act':'')+(amHVal(p)>0?'':' miss')+'" value="'+amNumTxt(amHVal(p))+'"></div>'+
     (hm!=='fertig'?'<div class="am-res">'+esc(HMODES_SHORT[hm])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'')+'</div>':'')+'</div></div>';
-  if(AM.f!=='schL')h+=amKeypad(p);
+  if(AM.f!=='schL')h+=amMicBtn()+amKeypad(p);
   h+='<div><p class="am-lb">Aufteilung</p><div class="am-seg">'+[1,2,3,4].map(s=>'<button type="button" data-amschals="'+s+'" class="'+(num(p.schals)===s?'on':'')+'">'+s+(s===1?' Schal':' Schals')+'</button>').join('')+
     '<button type="button" data-amschals="+" class="'+(num(p.schals)>4?'on':'')+'">'+(num(p.schals)>4?num(p.schals):'mehr')+'</button></div></div>';
   h+='<div class="am-row2" style="justify-content:space-between"><div><p class="am-lb">Gleiche Fenster</p><div class="am-step"><button type="button" data-amstk="-1" aria-label="weniger">−</button><b>'+(num(p.stk)||1)+'</b><button type="button" data-amstk="1" aria-label="mehr">＋</button></div></div>'+
@@ -3713,6 +3826,63 @@ function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt
   h+='</div><div class="am-ft"><button type="button" data-am="prev" style="min-width:64px" aria-label="Voriges Fenster"'+(S.sel?'':' disabled')+'>←</button>'+
     '<button type="button" class="go" data-am="next">'+(S.sel<n-1?'Nächstes Fenster →':'Nächstes Fenster ＋')+'</button></div>';
   return h;}
+/* ---------- Spracheingabe im Aufmaß vor Ort ---------- */
+const AM_SR=window.SpeechRecognition||window.webkitSpeechRecognition||null;
+function amMicBtn(){if(!AM_SR)return '';
+  return '<div class="am-mic"><button type="button" data-am="mic" class="'+(AM.mic?'on':'')+'">'+(AM.mic?'🎤 Ich höre zu … (antippen = stopp)':'🎤 Maße sagen – z. B. „235 auf 250“')+'</button><small id="amMicTxt">'+(AM.micTxt||'')+'</small></div>';}
+const DE_Z={null:0,ein:1,eins:1,eine:1,einen:1,zwei:2,zwo:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12,dreizehn:13,vierzehn:14,fünfzehn:15,sechzehn:16,siebzehn:17,achtzehn:18,neunzehn:19,
+  zwanzig:20,dreißig:30,dreissig:30,vierzig:40,fünfzig:50,sechzig:60,siebzig:70,achtzig:80,neunzig:90};
+function deZahl(w){w=String(w||'');if(!w)return null;if(w in DE_Z)return DE_Z[w];
+  let i=w.indexOf('tausend');if(i>=0){const a=i?deZahl(w.slice(0,i)):1,b=w.slice(i+7)?deZahl(w.slice(i+7)):0;return a==null||b==null?null:a*1000+b;}
+  i=w.indexOf('hundert');if(i>=0){const a=i?deZahl(w.slice(0,i)):1,b=w.slice(i+7)?deZahl(w.slice(i+7).replace(/^und/,'')):0;return a==null||b==null||a>9?null:a*100+b;}
+  i=w.indexOf('und');if(i>0){const a=deZahl(w.slice(0,i)),b=deZahl(w.slice(i+3));return a!=null&&b!=null&&a<10&&b>=20&&b%10===0?a+b:null;}
+  return null;}
+function amSprachText(t){t=' '+String(t||'').toLowerCase().replace(/[.!?;]/g,' ').replace(/(\d)\.(\d{3})\b/g,'$1$2')+' ';
+  t=t.replace(/[a-zäöüß]+/g,w=>{const n=deZahl(w);return n==null?w:String(n);});
+  t=t.replace(/(\d+)\s*komma\s*(\d+)/g,'$1,$2').replace(/\s+komma\s+/g,',');
+  t=t.replace(/(\d+)\s*(?:meter|m)\s+(\d{1,2})\b(?!\s*(?:schal|stück))/g,(m,a,b)=>String(+a*100+(b.length===1?+b*10:+b)));
+  t=t.replace(/(\d+[,.]\d+)\s*(?:meter|m)\b/g,(m,a)=>String(Math.round(num(a)*1000)/10));
+  t=t.replace(/(\d+)\s*meter\b/g,(m,a)=>String(+a*100));
+  t=t.replace(/(\d)\s*(?:zentimeter|cm)\b/g,'$1');
+  return t.replace(/\s+/g,' ');}
+function amSprache(roh){const p=amP(),t0=amSprachText(roh),info=[];let t=t0,weiter=false;
+  const nm=t.match(/ notiz (.+)$/);if(nm){p.mnotiz=(p.mnotiz?p.mnotiz+' ':'')+nm[1].trim();t=t.slice(0,nm.index)+' ';info.push('Notiz');}
+  if(/ (nächstes?|nächste) fenster | weiter $/.test(t)){weiter=true;t=t.replace(/ (nächstes?|nächste) fenster | weiter $/g,' ');}
+  t=t.replace(/ (\d+) schals? /g,(m,n)=>{p.schals=Math.min(10,Math.max(1,+n));info.push(p.schals+' Schal'+(p.schals>1?'s':''));return ' ';});
+  t=t.replace(/ (\d+) (stück|gleiche fenster) /g,(m,n)=>{p.stk=Math.max(1,+n);info.push(p.stk+' Stück');return ' ';});
+  const BER={eg:'EG',erdgeschoss:'EG',og:'OG',obergeschoss:'OG',dg:'DG',dachgeschoss:'DG',kg:'KG',keller:'KG',ug:'UG',untergeschoss:'UG'};
+  t=t.replace(/ (?:bereich )?(eg|erdgeschoss|og|obergeschoss|dg|dachgeschoss|kg|keller|ug|untergeschoss)( \d)? /,(m,b,n)=>{p.bereich=BER[b]+(n?n.trim():'');info.push(p.bereich);return ' ';});
+  t=t.replace(/ raum ([a-zäöüß][a-zäöüß .-]*?)(?= (breite|deckbreite|höhe|\d)|$)/,(m,r)=>{r=r.trim();p.raum=r.charAt(0).toUpperCase()+r.slice(1);info.push('Raum '+p.raum);return ' ';});
+  const Z='(\\d+(?:,\\d+)?)';let b=null,h=null;
+  t=t.replace(new RegExp(' (?:deck)?breite (?:ist )?'+Z,'g'),(m,v)=>{b=num(v);return ' ';}).replace(new RegExp(' schiene (?:ist )?'+Z,'g'),(m,v)=>{b=num(v);return ' ';});
+  t=t.replace(new RegExp(' (?:fertig)?höhe (?:ist )?'+Z,'g'),(m,v)=>{h=num(v);return ' ';});
+  const rest=(t.match(/\d+(?:,\d+)?/g)||[]).map(num).filter(v=>v>0);
+  if(b==null&&h==null&&rest.length>=2){b=rest[0];h=rest[1];}
+  else if(rest.length===1){if(b==null&&h==null){if(AM.f==='h')h=rest[0];else b=rest[0];}else if(b==null)b=rest[0];else if(h==null)h=rest[0];}
+  if(b!=null){amSetNum('schiene',b);info.unshift('Breite <b>'+amNumTxt(b)+'</b>');}
+  if(h!=null){amSetNum('h',h);info.splice(b!=null?1:0,0,'Höhe <b>'+amNumTxt(h)+'</b>');}
+  if(b!=null&&h==null)AM.f='h';else if(h!=null&&b==null&&!(num(p.schiene)>0))AM.f='schiene';
+  AM.fresh=true;AM.buf=null;
+  if(info.length)amChange();
+  return {ok:info.length>0||weiter,info,weiter};}
+let amRec=null;
+function amMicSet(txt){AM.micTxt=txt;const e=document.getElementById('amMicTxt');if(e)e.innerHTML=txt;}
+function amMic(){if(!AM_SR){alert('Spracheingabe gibt es in diesem Browser leider nicht.');return;}
+  if(AM.mic&&amRec){try{amRec.stop();}catch(e){}return;}
+  const r=new AM_SR();amRec=r;r.lang='de-DE';r.interimResults=true;r.maxAlternatives=3;r.continuous=false;let fertig=false;
+  r.onresult=ev=>{const res=ev.results[ev.results.length-1];
+    if(!res.isFinal){amMicSet('„'+esc(res[0].transcript)+'“');return;}
+    fertig=true;let best=null,txt=res[0].transcript;
+    for(let i=0;i<res.length;i++){const probe=amSprachText(res[i].transcript);if(/\d/.test(probe)){txt=res[i].transcript;break;}}
+    best=amSprache(txt);
+    AM.micTxt=best.ok?'„'+esc(txt)+'“ → '+best.info.join(' · '):'„'+esc(txt)+'“ – nicht verstanden. Bitte z. B. „235 auf 250“ sagen.';
+    if(best.weiter){AM.mic=false;amNext();return;}
+    amDraw();};
+  r.onerror=ev=>{const m={'not-allowed':'Mikrofon ist nicht erlaubt – bitte in den Einstellungen des Browsers erlauben.','service-not-allowed':'Spracheingabe ist auf diesem Gerät nicht erlaubt.',
+    network:'Keine Internetverbindung – bitte den Ziffernblock benutzen.','no-speech':'Nichts gehört – nochmal antippen und sprechen.','audio-capture':'Kein Mikrofon gefunden.'}[ev.error];
+    if(m||ev.error!=='aborted')AM.micTxt=m||('Spracheingabe: '+ev.error);};
+  r.onend=()=>{AM.mic=false;amRec=null;amDraw();};
+  try{r.start();AM.mic=true;AM.micTxt='Jetzt sprechen …';amDraw();}catch(e){AM.mic=false;AM.micTxt='Spracheingabe konnte nicht starten.';amDraw();}}
 function amKeypad(p){return '<div class="am-kp">'+['7','8','9','bs','4','5','6','clr','1','2','3',',','0','ok'].map(k=>{
       if(k==='bs')return '<button type="button" class="fn" data-amk="bs" aria-label="Löschen">⌫</button>';
       if(k==='clr')return '<button type="button" class="fn" data-amk="clr">C</button>';
@@ -3797,6 +3967,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(a==='ende'){amGo('ende');return;}
   if(a==='add'){amAddPos();return;}
   if(a==='next'){amNext();return;}
+  if(a==='mic'){amMic();return;}
   if(a==='prev'){if(S.sel>0)amSel(S.sel-1);return;}
   if(a==='wievor'&&S.sel>0){const v=S.pos[S.sel-1];['schiene','hoehe','hmass','hmode','boden','schieneAbz','luft','schals','montageart','schTyp','schL','schLauf','schW2W','schFarbe','schLief'].concat(SCH_BOG.map(([k])=>'schB_'+k)).forEach(k=>p[k]=v[k]);AM.fresh=true;amChange();amDraw();return;}
   if(a==='foto'){document.getElementById('am_foto').click();return;}
