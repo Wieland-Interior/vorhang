@@ -2740,7 +2740,10 @@ document.getElementById('imp_file').onchange=e=>{const file=e.target.files[0],ms
 
 /* ---------- Touch-Tastatur ---------- */
 const KBD_PREF='vorhangrechner.kbd';
-let kbdOn=false;try{const v=localStorage.getItem(KBD_PREF);kbdOn=v===null?matchMedia('(pointer: coarse)').matches:v==='1';}catch(e){kbdOn=matchMedia('(pointer: coarse)').matches;}
+/* Handy (kleiner Bildschirm): eigene Tastatur des Handys verwenden – die Touch-Tastatur des Programms ist dort aus */
+const KBD_HANDY=Math.min(screen.width||9999,screen.height||9999)<600;
+const kbdStd=()=>!KBD_HANDY&&matchMedia('(pointer: coarse)').matches;
+let kbdOn=false;try{const v=localStorage.getItem(KBD_PREF);kbdOn=KBD_HANDY?v==='on-handy':(v===null?kbdStd():v==='1');}catch(e){kbdOn=kbdStd();}
 const KB_SEL='input[type=number],input:not([type]),input[type=text],input[type=search],textarea';
 const kbEligible=el=>el&&el.matches&&el.matches(KB_SEL)&&!el.readOnly&&!el.closest('.kbd')&&el.offsetParent!==null;
 const kb={el:null,num:false,buf:'',fresh:true,shift:false};
@@ -2806,8 +2809,12 @@ function applyKbdMode(){
   document.querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea').forEach(el=>{if(kbdOn)el.setAttribute('inputmode','none');else el.removeAttribute('inputmode');});
   if(!kbdOn&&!kbdBox.hidden){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;const am=document.getElementById('am');if(am)am.style.bottom='';}
 }
-document.getElementById('btnKbd').onclick=()=>{kbdOn=!kbdOn;try{localStorage.setItem(KBD_PREF,kbdOn?'1':'0');}catch(e){}applyKbdMode();};
-new MutationObserver(()=>{applyKbdMode();if(kb.el&&!document.contains(kb.el)){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;}}).observe(document.querySelector('.wrap'),{childList:true,subtree:true});
+document.getElementById('btnKbd').onclick=()=>{kbdOn=!kbdOn;try{localStorage.setItem(KBD_PREF,kbdOn?(KBD_HANDY?'on-handy':'1'):'0');}catch(e){}applyKbdMode();};
+if(KBD_HANDY)document.getElementById('btnKbd').hidden=true;
+{const mo=new MutationObserver(()=>{applyKbdMode();if(kb.el&&!document.contains(kb.el)){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;}});
+  mo.observe(document.querySelector('.wrap'),{childList:true,subtree:true});
+  /* auch im Aufmaß vor Ort: sonst kommen Handy-/iPad-Tastatur UND Touch-Tastatur gleichzeitig */
+  const amObs=()=>{const am=document.getElementById('am');if(am)mo.observe(am,{childList:true,subtree:true});else setTimeout(amObs,200);};amObs();}
 
 /* ---------- Vendoc: Kontakte, Artikel, Aufträge, Positionen ---------- */
 const VD_KEY='vorhangrechner.vendoc';
