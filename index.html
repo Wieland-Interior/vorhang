@@ -85,7 +85,7 @@ details.auftrag .fields{padding:0 14px 14px}
 .stepno{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--surface);display:grid;place-items:center;font-family:var(--mono);font-weight:600;font-size:.85rem}
 .fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
 @media (max-width:620px){.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.f{display:flex;flex-direction:column;gap:3px;min-width:0}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0}.f.f2{grid-column:span 2}
 .f.wide{grid-column:1/-1}
 .f.two{grid-column:span 2}
 .f label{font-size:.82rem;color:var(--muted);font-weight:600}
@@ -282,6 +282,9 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .sec-aufmass{--sec:var(--s6);--secs:var(--s6s)}
 .sec-schiene{--sec:var(--s7);--secs:var(--s7s)}
 .sec-pl{--sec:var(--s8);--secs:var(--s8s)}
+.sec-ki{--sec:var(--s6);--secs:var(--s6s)}
+.kistd{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}.kistd button{padding:4px 10px;min-height:32px;font-size:.9rem}
+.kiinfo{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:.92rem}.kiinfo span{color:var(--muted)}
 .plinfo{margin-top:8px;font-weight:700}.plinfo span{font-weight:400;color:var(--muted)}
 .plbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .plabz{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:6px 10px;align-items:center;font-size:.9rem;max-width:520px}
@@ -339,7 +342,9 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .pos-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .pos-h .kd{margin-left:auto;font-size:.8rem;line-height:1.25;color:var(--muted);text-align:right;white-space:nowrap}
 .pos-h .kd+.qrc{margin-left:0}
-.pos-h .qrc{margin-left:auto;line-height:0}.pos-h .qrc svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
+.pos-h .qrc{margin-left:auto;line-height:0;display:flex;flex-direction:column;align-items:center}.pos-h .qrc svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
+.pos-h .qrc+.qrc{margin-left:6px}.pos-h .qrg svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
+.pos-h .qrc small{line-height:1;font-size:.62rem;color:var(--muted);margin-top:2px;letter-spacing:.04em;text-transform:uppercase}
 .pos-h .no{font-family:var(--mono);font-weight:600;color:var(--surface);background:var(--thread);border-radius:3px;padding:1px 6px;font-size:.82rem}
 .pos-h .nm{font-family:var(--display);font-weight:600;font-size:1.08rem}
 .pos-h .qty{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
@@ -570,6 +575,62 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
   .cgrp-h .sum{font-size:.85rem}
   .sheet,.cgrp,.cuthead,.blk,.stoffline,.note,.sign,.sheet-head,.pos-h,.cgrp-h,.tag{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+/* ---------- Aufmaß vor Ort (ein Fenster je Bildschirm) ---------- */
+.am{position:fixed;inset:0;z-index:55;background:var(--paper);display:flex;justify-content:center;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.am-in{width:100%;max-width:680px;display:flex;flex-direction:column;background:var(--surface);min-height:0}
+@media (min-width:700px){.am-in{border-left:1px solid var(--line);border-right:1px solid var(--line)}}
+.am-hd{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.am-hd .t{flex:1;min-width:0}.am-hd .t b{display:block;font-size:1.15rem}.am-hd .t span{display:block;font-size:.85rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.am-ic{min-width:48px;min-height:48px;font-size:1.3rem;padding:0 10px}
+.am-pg{height:6px;background:var(--paper);margin:8px 14px 0;border-radius:3px;overflow:hidden}.am-pg i{display:block;height:100%;background:var(--indigo)}
+.am-bd{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px 18px;display:flex;flex-direction:column;gap:14px}
+.am-ft{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);background:var(--surface)}
+.am-ft button{min-height:56px;font-size:1.1rem}
+.am-ft .go{flex:1;background:var(--indigo);color:var(--surface);border-color:var(--indigo);font-weight:700}
+.am-lb{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:0 0 5px}
+.am-chips{display:flex;flex-wrap:wrap;gap:7px}
+.am-chips button{min-height:44px;padding:0 15px;border-radius:22px;font-size:1rem}
+.am-chips button.on{background:var(--indigo);color:var(--surface);border-color:var(--indigo)}
+.am-chips button.sug{border-style:dashed}
+.am-add{display:flex;gap:6px}.am-add input{flex:1;font-size:1.05rem;min-height:44px}
+.am-m{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.am-big{position:relative}
+.am-big input{width:100%;min-height:64px;font-size:1.9rem;font-weight:700;font-family:var(--mono);padding:0 52px 0 14px;caret-color:transparent;cursor:pointer}
+.am-big input.act{outline:3px solid var(--indigo);outline-offset:0;background:var(--indigo-soft)}
+.am-big input.miss{background:var(--warn-soft)}
+.am-big::after{content:'cm';position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:1rem;pointer-events:none}
+.am-res{font-size:.85rem;color:var(--muted);margin-top:4px}
+.am-kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.am-kp button{min-height:56px;font-size:1.5rem;font-weight:600;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.am-kp button.fn{background:var(--paper);font-size:1.15rem}
+.am-kp button.ok{grid-column:span 2;background:var(--indigo);color:var(--surface);border-color:var(--indigo);font-size:1.1rem}
+.am-kp button.z{grid-column:span 2}
+.am-seg{display:flex;gap:6px}.am-seg button{flex:1;min-height:50px;font-size:1.05rem;padding:0 4px}
+.am-seg button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.am-row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.am-act{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.am-act button{min-height:52px;font-size:1rem}
+.am-step{display:flex;align-items:center;gap:6px}.am-step button{min-width:48px;min-height:48px;font-size:1.3rem}.am-step b{min-width:34px;text-align:center;font-size:1.3rem}
+.am-thumbs{display:flex;gap:6px;flex-wrap:wrap}.am-thumbs img{width:64px;height:64px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.am-card{background:var(--paper);border-radius:10px;padding:12px;line-height:1.55}
+.am-f{display:flex;flex-direction:column;gap:4px}.am-f input,.am-f textarea{font-size:1.05rem;min-height:46px}
+.am-ok{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--indigo-soft);color:var(--ok)}
+.am-wr{display:inline-flex;align-items:center;gap:4px;font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--warn-soft);color:var(--warn)}
+.am-li{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer;min-height:56px}
+.am-li .n{width:26px;color:var(--muted);font-family:var(--mono)}.am-li .x{flex:1;min-width:0}.am-li .x b{display:block}.am-li .x span{font-size:.85rem;color:var(--muted)}
+.am-li.cur{background:var(--indigo-soft)}
+.am-gh{font-size:.8rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:10px}
+.am-met{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.am-met div{background:var(--paper);border-radius:10px;padding:10px}.am-met b{display:block;font-size:1.6rem}
+.am-met span{font-size:.8rem;color:var(--muted)}
+.am-link{background:none;border:0;color:var(--thread);text-decoration:underline;min-height:40px;padding:0;align-self:flex-start}
+body.am-open{overflow:hidden}
+.am-sch{border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:12px}
+.am-sch select{min-height:50px;font-size:1.05rem}
+.am-bog{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.am-bog>div{display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--paper);border-radius:8px;padding:4px 4px 4px 10px;font-size:.9rem}
+.am-bog .am-step button{min-width:42px;min-height:42px;font-size:1.15rem}.am-bog .am-step b{min-width:22px;font-size:1.1rem}
+.am-big.sm input{min-height:54px;font-size:1.5rem}
+#btnAm{background:var(--indigo);color:var(--surface);border-color:var(--indigo);font-weight:700}
 </style>
 </head>
 <body>
@@ -582,9 +643,11 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
       <button class="link savestate" id="syncState" type="button" title="Abgleich mit der Cloud"></button>
       <span class="savestate" id="saveState"></span>
       <button type="button" id="btnUndo" title="Letzte Änderung zurücknehmen (Strg+Z)" disabled>↶ Rückgängig</button>
+      <button type="button" id="btnVl" title="Frühere Stände dieses Auftrags ansehen und wiederherstellen">🕘 Verlauf</button>
       <button class="primary" id="btnSave">Auftrag speichern</button>
       <button id="btnKbd" aria-pressed="false" title="Bildschirmtastatur für Touch ein- oder ausschalten">⌨ Touch-Tastatur</button>
-      <button id="btnBau" type="button" title="Baustellen-Ansicht: nur Berechnen, Maße, Aufmaß und Schiene">🏗 Baustelle</button>
+      <button id="btnAm" type="button" title="Aufmaß auf der Baustelle: ein Fenster pro Bildschirm, große Tasten">📐 Aufmaß vor Ort</button>
+      <button id="btnBau" type="button" hidden title="Baustellen-Ansicht: nur Berechnen, Maße, Aufmaß und Schiene">🏗 Baustelle</button>
       <button id="btnLaser" type="button" title="Bosch-Laser über Bluetooth verbinden">📏 Laser verbinden</button>
       <select id="zoomSel" class="zoomsel" title="Ansicht – Größe für dieses Gerät" aria-label="Ansicht"><option value="auto">Ansicht: automatisch</option><option value="0.8">Ansicht: 80 %</option><option value="0.9">Ansicht: 90 %</option><option value="1">Ansicht: 100 %</option><option value="1.1">Ansicht: 110 %</option><option value="1.25">Ansicht: 125 %</option><option value="1.4">Ansicht: 140 %</option></select>
       <span id="printSlot"></span>
@@ -607,6 +670,8 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
       <div class="f"><label for="a_montage">Montage am</label><input id="a_montage" type="date" data-a="montage"></div>
       <div class="f"><label for="a_status">Status</label><select id="a_status"><option value="auftrag">Auftrag</option><option value="ware">Ware da</option><option value="arbeit">in Arbeit</option><option value="fertig">fertig</option><option value="montiert">montiert</option></select></div>
       <div class="f"><label for="a_naeher">Näherin / Näher</label><input id="a_naeher" data-a="naeher"></div>
+      <div class="f f2"><label for="a_lieferadresse">Lieferadresse</label><input id="a_lieferadresse" data-a="lieferadresse"></div>
+      <div class="f"><label for="a_betreff">Betreff</label><input id="a_betreff" data-a="betreff"></div>
     </div>
   </details>
 
@@ -617,6 +682,7 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
     <button class="view" role="tab" data-go="sheet" id="v_sheet">2 · Nähzettel</button>
     <button class="view" role="tab" data-go="cut" id="v_cut">3 · Zuschnittliste</button>
     <button class="view" role="tab" data-go="mat" id="v_mat">4 · Materialliste</button>
+    <button class="view" role="tab" data-go="ki" id="v_ki">Kissen</button>
     <button class="view" role="tab" data-go="pl" id="v_pl">Plissee</button>
     <button class="view" role="tab" data-go="shop" id="v_shop">Werkstatt</button>
     <button class="view" role="tab" data-go="orders" id="v_orders">Gespeicherte Aufträge</button>
@@ -850,6 +916,13 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
   </section>
 
   <!-- WERKSTATT -->
+  <section data-view="ki" style="display:flex;flex-direction:column;gap:12px" hidden>
+    <div class="plbar no-print"><button class="primary" type="button" id="kiAdd">+ Kissen</button><span class="muted" id="kiSum"></span><span style="flex:1"></span>
+      <span class="muted" style="font-size:.85rem">Kissen stehen auch auf Nähzettel, Zuschnitt- und Materialliste.</span><button class="primary" type="button" onclick="vbDruck()">Kissen-Nähzettel drucken / PDF</button></div>
+    <div id="kiCards" class="no-print" style="display:flex;flex-direction:column;gap:12px"></div>
+    <div id="kiSheet"></div>
+  </section>
+
   <section data-view="pl" style="display:flex;flex-direction:column;gap:12px" hidden>
     <div class="plbar no-print"><button class="primary" type="button" id="plAdd">+ Plissee</button><span class="muted" id="plSum"></span><span style="flex:1"></span>
       <button type="button" id="plAbzBtn">Eigene Abzüge …</button><button class="primary" type="button" onclick="vbDruck()">Bestellung drucken / PDF</button></div>
@@ -906,6 +979,7 @@ html.vb-pdf .vb-pdfstage .cgrp-h .sum{font-size:.85rem}
         <button class="primary" id="syLogin" style="align-self:flex-end">Anmelden</button>
       </div>
       <div class="row" id="syncOnRow" hidden><button class="primary" id="syNow">Jetzt abgleichen</button><button id="syLogout">Abmelden</button><span id="syConfirm" hidden>Wirklich abmelden? <button class="danger" id="syOutYes">Ja</button> <button id="syOutNo">Nein</button></span></div>
+      <div class="row"><div class="f" style="flex:0 1 300px"><label for="sy_geraet">Name dieses Geräts (sehen die anderen, wenn ein Auftrag hier offen ist)</label><input id="sy_geraet" placeholder="z. B. iPad Werkstatt"></div></div>
     </div>
     <div class="card">
       <div class="row" style="justify-content:space-between">
@@ -988,6 +1062,7 @@ function upsertOrder(){
   const l=loadOrders(), o={id:S.orderId,savedAt:Date.now(),auftrag:clone(S.auftrag),pos:clone(S.pos)};
   const i=l.findIndex(x=>x.id===o.id);
   if(i>=0&&JSON.stringify(l[i].auftrag)===JSON.stringify(o.auftrag)&&JSON.stringify(l[i].pos)===JSON.stringify(o.pos))return true; // unverändert
+  if(i>=0&&typeof vlQueue==='function'){if(orderGehalt(o)<orderGehalt(l[i]))vlQueue(o.id,l[i],'Stand bevor Maße/Fenster gelöscht wurden',120000,'#del');else vlQueue(o.id,l[i],'Zwischenstand',600000);}
   if(i>=0)l[i]=o; else l.unshift(o);
   return storeOrders(l);
 }
@@ -995,7 +1070,7 @@ let autoT=null;
 function save(){if(typeof vdRemember==='function'&&S.pos[S.sel])vdRemember(S.pos[S.sel]);try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}
   if(window.__vbReady)undoTrack();
   if(S.orderId&&!S.isSample){clearTimeout(autoT);autoT=setTimeout(()=>{upsertOrder();showSaved();if(typeof syncSoon==='function')syncSoon();},600);}
-  showSaved();}
+  showSaved();if(typeof lkAbgleich==='function')lkAbgleich();}
 function hasContent(){return !S.isSample&&(S.auftrag.kunde||S.auftrag.nr);}
 function showSaved(){const el=document.getElementById('saveState');if(!el)return;
   if(S.orderId){const o=loadOrders().find(x=>x.id===S.orderId);el.className='savestate ok';el.textContent=o?'✓ gespeichert '+new Date(o.savedAt).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'';}
@@ -1015,7 +1090,7 @@ const bahnFmt=n=>fmt(n,1).replace(',0','');
 const BEREICHE=['KG','EG','OG','OG2','OG3','OG4','OG5','DG','Spitzboden','Außen'];
 const posTitle=q=>[(q.bereich||'').trim(),(q.raum||'').trim()].filter(Boolean).map(x=>x+' · ').join('')+(q.name||'Fenster');
 function stoffBild(q){if(q.stoffBild)return q.stoffBild;const k=String(q.stoff||'').trim().toLowerCase();if(!k)return '';
-  const o=S.pos.find(x=>x.stoffBild&&String(x.stoff||'').trim().toLowerCase()===k);return o?o.stoffBild:'';}
+  const o=S.pos.concat(S.auftrag.kissen||[]).find(x=>x.stoffBild&&String(x.stoff||'').trim().toLowerCase()===k);return o?o.stoffBild:'';}
 let sbSig='';
 function sbQuery(p){const st=String(p.stoff||'').trim();let lf='';try{const a=(typeof vdArt==='function'&&VD&&p.stoffArt)?vdArt(p.stoffArt):null;lf=String((a&&a.lieferant)||'').trim();}catch(e){}
   if(lf&&st.toLowerCase().includes(lf.toLowerCase()))lf='';return [lf,st].filter(Boolean).join(' ');}
@@ -1281,7 +1356,9 @@ function sketch(p,r){
 
 /* ---------- Bandex-Katalog ---------- */
 const BTYPES={steh:{l:'Stehfalte',k:'falten',gl:10},bleistift:{l:'Bleistiftfalte',k:'kraeusel',gl:8},kraeusel:{l:'Kräuselband',k:'kraeusel',gl:8},
-  welle:{l:'Wellenfalte',k:'wellen',gl:8},smok:{l:'Smokfalte',k:'kraeusel',gl:8},vfalte:{l:'V-Falte',k:'falten',gl:10},pokal:{l:'Pokalfalte',k:'falten',gl:12}};
+  welle:{l:'Wellenfalte',k:'wellen',gl:8},smok:{l:'Smokfalte',k:'kraeusel',gl:8},vfalte:{l:'V-Falte',k:'falten',gl:10},pokal:{l:'Pokalfalte',k:'falten',gl:12},
+  flach:{l:'Flachfalte',k:'falten',gl:10},mini:{l:'Minifalte (Falte an Falte)',k:'kraeusel',gl:8},velours:{l:'Velours-Band',k:'kraeusel',gl:8},
+  steg:{l:'Stegband',k:'kraeusel',gl:8},zwei:{l:'Zwei-in-Einem-Band',k:'falten',gl:10},tasche:{l:'Taschenband',k:'kraeusel',gl:8}};
 // Name | Art.-Nr. | Breite mm | Raffung (0 = variabel) | Typ | Shop-Kategorie | eigener Link (optional)
 const BANDEX_RAW=`BOOGIE 1:1.5 F1|1040757|50|1.5|steh|10
 BOOGIE 1:1.7 F1|1044255|50|1.7|steh|10
@@ -1390,10 +1467,158 @@ MODERATO 1:2.5 F2|1041843|76|2.5|vfalte|15
 LEGATO 1:2.5 F5|1041948|100|2.5|vfalte|15
 MOLTO 1:2.5 F3|1040308|100|2.5|vfalte|15
 AVENUE 1:2.0|1043802|150|2|pokal|6
-AVENUE 1:2.5|1043803|150|2.5|pokal|6`;
+AVENUE 1:2.5|1043803|150|2.5|pokal|6
+SIRTAKI 1:1.7 F2|1044338|70|1.7|steh|10
+SIRTAKI 1:2.0 F2|1040467|70|2|steh|10
+SIRTAKI 1:2.0 F3|1041172|70|2|steh|10
+SIRTAKI 1:2.5 F3|1041938|70|2.5|steh|10
+SIRTAKI 1:2.5 F4|1041173|70|2.5|steh|10
+WALZER 1:1.5 F1|1044400|70|1.5|steh|10
+WALZER 1:1.7 F1|1044399|70|1.7|steh|10
+WALZER 1:2.0 F1|1044366|70|2|steh|10
+WALZER 1:2.0 F2|1044367|70|2|steh|10
+HULA 1:1.5 F1|1043460|50|1.5|steh|10
+HULA 1:1.5 F2|1043464|50|1.5|steh|10
+HULA 1:1.75 F2|1043465|50|1.75|steh|10
+HULA 1:2.0 F2|1043462|50|2|steh|10
+HULA 1:2.0 F3|1043466|50|2|steh|10
+HULA 1:2.5 F3|1043470|50|2.5|steh|10
+HULA 1:2.5 F5|1043477|50|2.5|steh|10
+CHACHA 1:1.5 F1|1043831|70|1.5|steh|10
+CHACHA 1:1.7 F1|1044254|70|1.7|steh|10
+CHACHA 1:1.85 F1|1044184|70|1.85|steh|10
+CHACHA 1:2.0 F1|1043832|70|2|steh|10
+CHACHA 1:2.5 F1|1043936|70|2.5|steh|10
+CHACHA 1:1.85 F2|1043869|70|1.85|steh|10
+CHACHA 1:2.0 F2|1043960|70|2|steh|10
+CHACHA 1:3.0 F2 RP264|1043962|70|3|steh|10
+DISCO 1:1.5 F1|1043075|100|1.5|steh|10
+DISCO 1:1.5 F1 RP 210|1043965|100|1.5|steh|10
+DISCO 1:2.0 F1|1043078|100|2|steh|10
+DISCO 1:2.0 F3|1043082|100|2|steh|10
+DISCO 1:2.5 F3|1043083|100|2.5|steh|10
+DISCO 1:3.0 F3|1043114|100|3|steh|10
+DISCO 1:2.5 F7|1043787|100|2.5|steh|10
+AMERICA 1:1.85|1044234|100|1.85|steh|10
+AMERICA 1:2.0|1043950|100|2|steh|10
+AMERICA 1:2.5|1041949|100|2.5|steh|10
+INDIGO 1:2.5 F3|1043798|150|2.5|steh|10
+INDIGO 1:2.5 F7|1043799|150|2.5|steh|10
+SHIMMY 1:2.5 F3|1043410|50|2.5|steh|10
+SHIMMY 1:3.0 F4|1043411|50|3|steh|10
+STEP 1:2.0 F3|1043613|50|2|steh|10
+STEP 1:2.5 F3|1043531|50|2.5|steh|10
+SAMBA 1:1.5 F1|1041033|26|1.5|steh|10
+SAMBA 1:1.85 F2|1041034|26|1.85|steh|10
+SAMBA 1:2.0 F2|1041082|26|2|steh|10
+SAMBA 1:2.0 F3|1041086|26|2|steh|10
+SAMBA 1:2.5 F3|1041083|26|2.5|steh|10
+TWIST 1:1.5 F1|1041177|29|1.5|steh|10
+TWIST 1:1.85 F2|1041185|29|1.85|steh|10
+TWIST 1:2.0 F2|1041192|29|2|steh|10
+TWIST 1:2.0 F3|1041005|29|2|steh|10
+TWIST 1:2.2 F3|1040735|29|2.2|steh|10
+TWIST 1:2.5 F4|1041261|29|2.5|steh|10
+TWIST 1:3.0 F4|1041731|29|3|steh|10
+JIVE 1:2.5 F3|1043668|50|2.5|steh|10
+JIVE 1:3.0 F5|1043677|50|3|steh|10
+TANGO 1:1.5 F1|1040504|50|1.5|steh|10
+TANGO 1:1.7 F1|1044253|50|1.7|steh|10
+TANGO 1:1.7 F2|1040341|50|1.7|steh|10
+TANGO 1:1.85 F2|1040555|50|1.85|steh|10
+TANGO 1:2.0 F2|1040401|50|2|steh|10
+TANGO 1:2.0 F3|1040567|50|2|steh|10
+TANGO 1:2.5 F3|1041342|50|2.5|steh|10
+TANGO 1:3.0 F3|1040651|50|3|steh|10
+TANGO 1:2.5 F4|1040417|50|2.5|steh|10
+TANGO 1:3.0 F4|1040552|50|3|steh|10
+MADISON 1:1.5 F1 weiß|1043153|56|1.5|steh|10|madison-115-f1
+MADISON 1:2.0 F1 weiß|1044298|56|2|steh|10|madison-120-f1
+MADISON 1:1.5 F1 schwarz|1043155|51|1.5|steh|10|madison-115-f1
+MADISON 1:2.0 F1 schwarz|1044299|51|2|steh|10|madison-120-f1
+MADISON 1:2.0 F3 weiß|1040011|56|2|steh|10|madison-120-f3
+MADISON 1:2.0 F3 schwarz|1040230|51|2|steh|10|madison-120-f3
+LAMBADA 1:1.5 F1|1040994|70|1.5|steh|10
+LAMBADA 1:1.85 F1|1044181|70|1.85|steh|10
+LAMBADA 1:2.0 F1|1041842|70|2|steh|10
+LAMBADA 1:2.0 F1 RP 105|1043978|70|2|steh|10
+LAMBADA 1:1.85 F2|1040991|70|1.85|steh|10
+LAMBADA 1:2.0 F2|1040906|70|2|steh|10
+LAMBADA 1:2.5 F2 RP 225|1043981|70|2.5|steh|10
+LAMBADA 1:3.0 F2 RP264|1043956|70|3|steh|10
+LAMBADA 1:2.0 F3|1040908|70|2|steh|10
+LAMBADA 1:2.5 F3|1040910|70|2.5|steh|10
+LIMBO 1:1.5 F1|1044382|70|1.5|steh|10
+LIMBO 1:1.7 F1|1044383|70|1.7|steh|10
+LIMBO 1:2.0 F1 RP120mm|1044347|70|2|steh|10
+LIMBO 1:2.0 F2 RP120mm|1044348|70|2|steh|10
+FLAMENCO 1:2.0 F1|1043920|100|2|steh|10
+FLAMENCO 1:2.5 F1|1043921|100|2.5|steh|10
+BEETHOVEN 1:2.5|1043373|80|2.5|bleistift|2
+BEETHOVEN 1:3.0|1044158|80|3|bleistift|2
+STRADIVARI 1:2.0|1043046|100|2|bleistift|2
+STRADIVARI 1:2.5|1041946|100|2.5|bleistift|2
+NANNINI 1:1.5|1044159|100|1.5|bleistift|2
+NANNINI 1:2.0|1043846|100|2|bleistift|2
+NANNINI 1:2.5|1043847|100|2.5|bleistift|2
+STRAUSS 1:2.5|1043544|50|2.5|bleistift|2
+LENNON 1:2.0|1043415|50|2|bleistift|2
+DOMINGO 1:2.0|1041505|35|2|bleistift|2
+DOMINGO 1:2.5|1041549|35|2.5|bleistift|2
+VERDI 1:2.0|1041489|50|2|bleistift|2
+VERDI 1:2.5|1041490|50|2.5|bleistift|2
+CAMPINO 1:2.0|1043842|70|2|bleistift|2
+CAMPINO 1:2.5|1043843|70|2.5|bleistift|2
+KARAJAN 1:1.5 spez. Appretur|1044417|76|1.5|bleistift|2|karajan-115-spez-appretur
+KARAJAN 1:2.0|1041017|76|2|bleistift|2
+KARAJAN 1:2.5|1040530|76|2.5|bleistift|2
+KARAJAN variabel spez. Appretur|1043091|76|0|bleistift|2|karajan-vari-spez-appretur
+BOWIE variabel|1044206|76|0|bleistift|2
+BELLINI 1:2.5|1040731|100|2.5|bleistift|2
+BLUES 1:2.0|1041747|50|2|flach|4
+BLUES 1:2.5|1041749|50|2.5|flach|4
+BLUES 1:3.0|1041751|50|3|flach|4
+CHANSON 1:1.85|1044077|100|1.85|flach|4
+COUNTRY 1:1.85 F2|1044311|100|1.85|flach|4
+SWING 1:2.0|1041608|29|2|flach|4
+MIAMI variabel Rapport 45mm|1043329|22|0|kraeusel|12|miami-variabel-rapp-45mm
+MIAMI variabel Rapport 45mm (2)|1043332|22|0|kraeusel|12|miami-variabel-rapport-45mm
+MONACO variabel|1040460|29|0|mini|13
+PARIS variabel|1040510|29|0|mini|13
+ODESSA variabel|1041580|50|0|mini|13
+BREGENZ variabel|1043145|100|0|mini|13
+OSLO variabel|1040080|29|0|mini|13
+OSLO variabel (2)|1040180|29|0|mini|13|oslo-variabel
+SOFIA variabel|1041581|50|0|mini|13
+SIDNEY variabel|1040009|76|0|mini|13
+MANHATTAN 1:2.5|1041851|50|2.5|velours|14
+GLORIETTE 1:2.5|1041853|50|2.5|velours|14
+TIVOLI 1:2.0 F3 (Velours)|1041858|50|2|steh|14|tivoli-120-f3
+TIVOLI 1:2.5 F4 (Velours)|1041859|50|2.5|steh|14|tivoli-125-f4
+BARBARELLA 1:2.0 F2 / 1:2.5 F2|1043068|100|2|zwei|16|barbarella-120-f2-125-f2
+REBECCA 1:2.0|1043070|100|2|zwei|16
+GEMINI variabel steif schwarz (Wave System)|1044279|76|0|welle|36|gemini-variabel-steif-schwarz
+NOVA 2214 (Wave System)|1044070|76|0|welle|36|nova-2214
+VESUVIO 1410 (Wave System)|1044055|80|2|welle|36|vesuvio-1410
+TAIFUN UV-stabil (Wave System)|1044470|80|0|welle|36|taifun-uv-stabil
+RAINBOW variabel|1044232|100|0|tasche|11
+CANCUN variabel|1043353|22|0|tasche|11
+BORA variabel Öffnung beidseitig|1041917|70|0|tasche|11|bora-variabel-oeffnung-beids
+GALAKTIKA NG 100mm|1044466|100|0|tasche|11|galaktika-ng-100mm
+AIDA 1:2.5 QF|1040450|50|2.5|steg|9
+ALTO variabel|1043103|70|0|steg|9
+DRACO variabel|1043309|95|0|steg|9
+FELIZITAS NG 1:2.0 QF|1044484|100|2|steg|9
+FELIZITAS NG 1:2.5 QF|1044485|100|2.5|steg|9
+MADONNA NG 1:2.0 QF|1044487|100|2|steg|9
+MADONNA NG 1:2.5 QF|1044488|100|2.5|steg|9
+DYLAN NG 1:2.0 F1 QF|1044482|100|2|steg|9
+MONSOON variabel|1043002|100|0|steg|9
+SIBELIUS 1:2.0 QF|1040732|29|2|steg|9
+SIBELIUS 1:2.5 QF|1040733|29|2.5|steg|9`;
 const BANDEX=BANDEX_RAW.split('\n').map(l=>{const [n,a,mm,r,t,c,own]=l.split('|');
   const slug=n.toLowerCase().replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/[:.]/g,'').replace(/\s+/g,'-');
-  return {n,a,mm:+mm,r:+r,t,url:'https://www.bandex.com/de/online-shop/'+c+'/'+(own==='cat'?'':a+'/'+slug)};});
+  return {n,a,mm:+mm,r:+r,t,url:'https://www.bandex.com/de/online-shop/'+c+'/'+(own==='cat'?'':a+'/'+(own||slug))};});
 const bandById=a=>BANDEX.find(b=>b.a===a);
 const bandMeta=b=>'Art.-Nr. '+b.a+' · '+b.mm+' mm · '+(b.r?'1 : '+fmt(b.r,Math.round(b.r*100)%10?2:1):'variabel');
 if(!S.photos)S.photos={};
@@ -1570,10 +1795,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
 function vbDruck(){const v=S.view||'calc',A=S.auftrag;
   if(!window.VBDruck){window.print();return;}
   const sec=document.querySelector('section[data-view="'+v+'"]:not(.card)')||document.querySelector('[data-view="'+v+'"]');
-  const nm={aufmass:'Aufmass',sheet:'Naehzettel',cut:'Zuschnittliste',pl:'Plissee-Bestellung',mat:'Materialliste'}[v]||'Druck';
+  const nm={aufmass:'Aufmass',sheet:'Naehzettel',cut:'Zuschnittliste',pl:'Plissee-Bestellung',mat:'Materialliste',ki:'Kissen-Naehzettel'}[v]||'Druck';
   const safe=t=>String(t||'').replace(/[^0-9A-Za-zÄÖÜäöüß_-]+/g,'_').replace(/^_+|_+$/g,'');
   VBDruck.print({root:sec,name:[nm,safe(A.kunde),safe(A.nr)].filter(Boolean).join('_'),
-    breakBefore:v==='sheet'?'.pos~.pos:not(.bhead+.pos),.pos~.bhead':null}).catch(()=>{});}
+    breakBefore:(v==='sheet'||v==='ki')?'.pos~.pos:not(.bhead+.pos),.pos~.bhead':null}).catch(()=>{});}
 window.__vbReady=true;undoTrack();
 /* ---------- Baustellen-Ansicht (je Gerät) ---------- */
 const BAU_VIEWS=['calc','aufmass','orders'];
@@ -1673,6 +1898,215 @@ document.getElementById('plAdd').onclick=()=>{const A=S.auftrag;A.plissee=A.plis
   if(L.length){const last=L[L.length-1];for(const k of ['bereich','typ','montage','messart','stoff','farbe','bed'])p[k]=last[k]??p[k];}
   L.push(p);S.isSample=false;save();renderPl(true);setTimeout(()=>{const c=document.querySelectorAll('#plCards .card');if(c.length)c[c.length-1].scrollIntoView({behavior:'smooth',block:'start'});},50);};
 document.getElementById('plAbzBtn').onclick=()=>{const c=document.getElementById('plAbzCard');c.hidden=!c.hidden;if(!c.hidden){document.getElementById('plAbz').dataset.built='';renderPl();}};
+/* ---------- Kissen ---------- */
+const KI_FORMEN=[['eckig','Eckig'],['rund','Rund'],['rolle','Nackenrolle'],['sitz','Sitzkissen mit Steg']];
+const KI_RAND=[['ohne','ohne'],['keder','Keder (Kissenstoff)'],['paspel','Paspel / Keder anderer Stoff'],['fransen','Fransen-Borte'],['biese','Biese (Ziernaht)'],['stehsaum','Stehsaum 2 cm']];
+const KI_VERSCHLUSS=[['rv','Reißverschluss'],['hotel','Hotelverschluss'],['ohne','ohne (zugenäht)']];
+const KI_FUELL=[['feder','Inlett Feder'],['poly','Inlett Polyester'],['schaum','Schaumstoff'],['ohne','ohne Füllung']];
+const KI_RUECK=[['gleich','gleicher Stoff'],['anders','anderer Stoff']];
+const KI_MASS_LBL={eckig:['Breite','Höhe',''],rund:['Durchmesser','',''],rolle:['Länge','Durchmesser',''],sitz:['Breite','Tiefe','Schaumstoff-Höhe']};
+const KI_NZ=1,KI_STEG_MINUS=1,KI_INLETT=5,KI_STEH=2,KI_HSAUM=4,KI_SCHRAEG=4.5,KI_RV_SITZ=20;
+const KI_STANDARD={eckig:[[30,30],[35,35],[40,40],[45,45],[50,50],[55,55],[60,60],[65,65],[70,70],[80,80],[25,40],[30,40],[30,50],[30,60],[35,50],[40,50],[40,60],[40,80],[50,70]],rund:[[30,0],[35,0],[40,0],[45,0],[50,0],[60,0]],rolle:[[40,15],[45,15],[45,18],[50,18],[50,20],[60,20],[70,20]],sitz:[[38,38],[40,40],[42,42],[45,45],[48,48],[50,50],[40,45],[40,50],[45,50],[60,60]]};
+const kiStdTxt=(f,b,h)=>f==='rund'?'Ø '+b:f==='rolle'?b+' × Ø '+h:b+' × '+h;
+function kiNew(name){return {id:'k'+Date.now().toString(16)+String(Math.floor(Math.random()*1000)).padStart(3,'0'),name:name||'',bereich:'',raum:'',stk:1,
+  form:'eckig',b:'50',h:'50',steg:'',rand:'keder',verschluss:'rv',rueck:'gleich',fuell:'feder',stoff:'',stoffbreite:'140',rapport:'',rueckStoff:'',randStoff:'',notiz:''};}
+const k1=x=>Math.round(x*10)/10;
+const fz=x=>fmt(x,Number.isInteger(x)?0:1);
+const kiLabel=(lst,key)=>{const f=lst.find(([k])=>k===key);return f?f[1]:(key||'');};
+function kiTitle(k,i){const b=[String(k.bereich||'').trim(),String(k.raum||'').trim()].filter(Boolean).join(' › ');return (i!=null?'K'+(i+1)+' · ':'')+(b?b+' · ':'')+(k.name||'Kissen');}
+function kiMassTxt(k){const f=k.form||'eckig',b=num(k.b),h=num(k.h),s=num(k.steg);
+  if(f==='rund')return 'Ø '+cm(b);if(f==='rolle')return 'Länge '+cm(b)+' · Ø '+cm(h);if(f==='sitz')return fz(b)+' × '+fz(h)+' × '+cm(s);return fz(b)+' × '+cm(h);}
+function kiPack(teile,sb,rap){if(sb<=0)return [0,[]];const warn=[],ps=[];
+  for(let [w,h] of teile){if(w>sb&&!rap&&h<=sb)[w,h]=[h,w];if(w>sb)warn.push('Teil '+fmt(w,1)+' × '+cm(h)+' ist breiter als der Stoff – muss angestückt werden.');ps.push([w,h]);}
+  ps.sort((a,b)=>(b[1]-a[1])||(b[0]-a[0]));let tot=0,used=null;
+  for(const [w,h] of ps){if(used!==null&&used+w<=sb+1e-9){used+=w;continue;}tot+=rap?Math.ceil(h/rap-1e-9)*rap:h;used=w;}
+  return [tot,warn];}
+function kiCalc(k){const f=k.form||'eckig',n=Math.max(1,Math.trunc(num(k.stk))||1);let B=num(k.b),H=num(k.h);const St=num(k.steg);if(f==='rund')H=B;
+  const rand=k.rand||'ohne';let vs=k.verschluss||'rv';const nz=KI_NZ,warn=[];
+  if((f==='rolle'||f==='sitz')&&vs==='hotel'){warn.push('Hotelverschluss geht bei '+kiLabel(KI_FORMEN,f)+' nicht – mit Reißverschluss gerechnet.');vs='rv';}
+  const st=rand==='stehsaum'&&(f==='eckig'||f==='rund')?KI_STEH:0;if(rand==='stehsaum'&&!st)warn.push('Stehsaum geht nur bei eckigen und runden Kissen.');
+  let T=[],rv=0,umf=0;
+  if(!B||!H||(f==='sitz'&&!St)){warn.push('Maße fehlen.');return {n,teile:[],stoff:{},rv:0,schieber:0,keder:0,fransen:0,inlett:'',inlettArt:'',inlettMass:'',warn,umf:0,vs,st};}
+  if(f==='eckig'){const W=k1(B+2*nz+2*st),Hh=k1(H+2*nz+2*st);T.push(['Vorderteil',W,Hh,n,'haupt',false]);
+    if(vs==='hotel')T.push(['Rückteil (Hotel)',W,k1(0.6*H+KI_HSAUM+nz+st),2*n,'rueck',false]);else{T.push(['Rückteil',W,Hh,n,'rueck',false]);if(vs==='rv')rv=B;}
+    umf=2*B+2*H;}
+  else if(f==='rund'){const W=k1(B+2*nz+2*st);T.push(['Vorderteil rund',W,W,n,'haupt',true]);
+    if(vs==='hotel')T.push(['Rückteil (Hotel), rund zuschneiden',W,k1(0.6*B+KI_HSAUM+nz+st),2*n,'rueck',false]);
+    else if(vs==='rv'){T.push(['Rückteil-Hälfte, RV mittig',W,k1(W/2+nz),2*n,'rueck',false]);rv=k1(0.7*B);}
+    else T.push(['Rückteil rund',W,W,n,'rueck',true]);
+    umf=Math.PI*B;}
+  else if(f==='rolle'){T.push(['Mantel',k1(B+2*nz),k1(Math.PI*H+2*nz),n,'haupt',false]);T.push(['Seitenteil rund',k1(H+2*nz),k1(H+2*nz),2*n,'rueck',true]);if(vs==='rv')rv=B;umf=2*Math.PI*H;}
+  else{const W=k1(B+2*nz),Hh=k1(H+2*nz);T.push(['Oberteil',W,Hh,n,'haupt',false]);T.push(['Unterteil',W,Hh,n,'rueck',false]);let L=2*(B+H);const Sb=Math.max(1,St-KI_STEG_MINUS);
+    if(vs==='rv'){rv=B+KI_RV_SITZ;T.push(['Steg mit RV (Hälfte)',k1(rv+2*nz),k1(Sb/2+2*nz),2*n,'haupt',false]);L-=rv;}
+    T.push(['Steg',k1(L+2*nz),k1(Sb+2*nz),n,'haupt',false]);umf=2*(2*(B+H));}
+  const sb=num(k.stoffbreite)||140;
+  T=T.flatMap(([t,w,h,c,s,r])=>{if(t==='Steg'&&w>sb){const m_=Math.ceil((w-2*nz)/(sb-2*nz)-1e-9);return [['Steg ('+m_+' Teile, angesetzt)',k1((w-2*nz)/m_+2*nz),h,c*m_,s,r]];}return [[t,w,h,c,s,r]];});
+  if((k.rueck||'gleich')==='gleich')T=T.map(([t,w,h,c,s,r])=>[t,w,h,c,'haupt',r]);
+  const kl=(rand==='keder'||rand==='paspel')?k1((umf+5)*n):0,fr=rand==='fransen'?k1((umf+5)*n):0,rap=num(k.rapport),stoff={};
+  for(const key of ['haupt','rueck']){const pcs=[];T.forEach(([t,w,h,c,s])=>{if(s===key)for(let i=0;i<c;i++)pcs.push([w,h]);});
+    if(pcs.length){const [ln,w2]=kiPack(pcs,sb,key==='haupt'?rap:0);warn.push(...w2);stoff[key]=ln;}}
+  if(kl){const extra=Math.ceil(kl*KI_SCHRAEG*1.2/sb-1e-9),key=rand==='keder'?'haupt':'rand';stoff[key]=(stoff[key]||0)+extra;}
+  for(const key of Object.keys(stoff))stoff[key]=Math.ceil(stoff[key]/5-1e-9)*5;
+  const fu=k.fuell||'feder';let ia='',im='';
+  if(fu==='ohne'){}
+  else if(fu==='schaum'){ia='Schaumstoff';im=(f==='sitz'?fz(B)+' × '+fz(H)+' × '+cm(St):f==='rolle'?'Ø '+cm(H)+', Länge '+cm(B):f==='rund'?'Ø '+cm(B):fz(B)+' × '+cm(H));}
+  else{const e=KI_INLETT;ia=kiLabel(KI_FUELL,fu);
+    im=f==='rund'?'Ø '+cm(B+e):f==='rolle'?'Länge '+cm(B+e)+', Ø '+cm(H+e):f==='sitz'?fmt(B+e,Number.isInteger(B)?0:1)+' × '+fmt(H+e,Number.isInteger(H)?0:1)+' × '+cm(St):fmt(B+e,Number.isInteger(B)?0:1)+' × '+cm(H+e);}
+  const inl=ia?ia+' '+im:'';
+  if(rand==='paspel'&&!String(k.randStoff||'').trim())warn.push('Stoff für Paspel fehlt.');
+  if((k.rueck||'gleich')==='anders'&&!String(k.rueckStoff||'').trim())warn.push('Stoff für die Rückseite fehlt.');
+  if(!String(k.stoff||'').trim())warn.push('Stoff fehlt.');
+  return {n,teile:T,stoff,rv:k1(rv*n),schieber:rv?n:0,keder:kl,fransen:fr,inlett:inl,inlettArt:ia,inlettMass:im,warn,umf:k1(umf),vs,st};}
+function kiStoffname(k,key){if(key==='rueck')return String(k.rueckStoff||'').trim()||'Rückseite (Stoff fehlt)';if(key==='rand')return String(k.randStoff||'').trim()||'Paspel (Stoff fehlt)';return String(k.stoff||'').trim()||'Stoff fehlt';}
+function kiLines(k,c){c=c||kiCalc(k);const f=k.form||'eckig',rand=k.rand||'ohne';
+  const fertig=[['Form',kiLabel(KI_FORMEN,f)],['Fertigmaß',kiMassTxt(k)],['Stück',String(c.n)]];
+  let vt=kiLabel(KI_VERSCHLUSS,c.vs);if(c.vs==='rv'&&c.rv)vt+=({eckig:' unten in der Naht',rund:' mittig in der Rückseite',rolle:' in der Mantelnaht',sitz:' im hinteren Steg (+ 2 × 10 cm um die Ecken)'})[f]||'';
+  const rs=String(k.randStoff||'').trim();
+  const naehen=[['Rand',kiLabel(KI_RAND,rand)+(rand==='paspel'&&rs?' – '+rs:'')],['Verschluss',vt],['Rückseite',(k.rueck||'gleich')==='gleich'?'gleicher Stoff':'anderer Stoff: '+kiStoffname(k,'rueck')],['Nahtzugabe',cm(KI_NZ)+' rundum (im Zuschnitt enthalten)']];
+  if(f==='sitz'&&num(k.steg))naehen.splice(2,0,['Steg Bezug',cm(Math.max(1,num(k.steg)-KI_STEG_MINUS))+' hoch ('+cm(KI_STEG_MINUS)+' niedriger als Schaumstoff '+cm(num(k.steg))+')']);
+  const zus=c.teile.map(([t,w,h,cnt,s,r])=>[cnt+' × '+t,r?'Ø '+cm(w)+' (Quadrat '+fz(w)+' × '+cm(h)+')':fz(w)+' × '+cm(h)]);
+  const mat=[];for(const key of ['haupt','rueck','rand'])if(c.stoff[key])mat.push([kiStoffname(k,key),m(c.stoff[key])]);
+  if(c.rv)mat.push(['Reißverschluss (Meterware)',m(c.rv)+' + '+c.schieber+' Schieber']);
+  if(c.keder){mat.push(['Kederschnur',m(c.keder)]);mat.push(['Schrägstreifen',cm(KI_SCHRAEG)+' breit, '+m(c.keder)]);}
+  if(c.fransen)mat.push(['Fransen-Borte',m(c.fransen)]);
+  if(c.inlett){mat.push(['Füllung',c.n+' × '+c.inlettArt]);mat.push(['Größe',c.inlettMass]);}
+  return {fertig,naehen,zuschnitt:zus,material:mat};}
+const kiSumme=A=>(A.kissen||[]).reduce((a,k)=>a+Math.max(1,Math.trunc(num(k.stk))||1),0);
+function vorhangLeer(){const P=S.pos||[];return !P.length||(P.length===1&&!String(P[0].stoff||'').trim()&&['Fenster 1','Neues Fenster',''].includes(P[0].name||''));}
+function kiZuschnittGruppen(A){const G=[];(A.kissen||[]).forEach((k,j)=>{const c=kiCalc(k);
+  for(const key of ['haupt','rueck','rand']){if(!c.stoff[key])continue;const nm=kiStoffname(k,key);let g=G.find(x=>x.stoff===nm);
+    if(!g){g={stoff:nm,sb:num(k.stoffbreite)||140,rows:[],cm:0,bild:''};G.push(g);}
+    if(key==='haupt'&&!g.bild)g.bild=stoffBild(k)||'';
+    const teile=c.teile.filter(t=>t[4]===key).map(([t,w,h,cnt,s,r])=>cnt+' × '+t+' '+(r?'Ø '+cm(w):fz(w)+' × '+cm(h)));
+    if(c.keder&&((key==='haupt'&&k.rand==='keder')||key==='rand'))teile.push('Schrägstreifen '+cm(KI_SCHRAEG)+' breit, '+m(c.keder)+' lang');
+    g.rows.push({j,name:kiTitle(k),teile,cm:c.stoff[key]});g.cm+=c.stoff[key];}});return G;}
+function kiMaterial(A){const out=kiZuschnittGruppen(A).map(g=>['Kissen-Stoff: '+g.stoff,m(g.cm)]);let rv=0,sch=0,ked=0,fr=0;const inl={};
+  (A.kissen||[]).forEach(k=>{const c=kiCalc(k);rv+=c.rv;sch+=c.schieber;ked+=c.keder;fr+=c.fransen;if(c.inlett)inl[c.inlett]=(inl[c.inlett]||0)+c.n;});
+  if(rv)out.push(['Reißverschluss Meterware',m(rv)+' + '+sch+' Schieber']);if(ked)out.push(['Kederschnur',m(ked)]);if(fr)out.push(['Fransen-Borte',m(fr)]);
+  for(const [t,n] of Object.entries(inl))out.push([t,n+' Stk']);return out;}
+function kiGodexFelder(A,i,k,c){c=c||kiCalc(k);const f=k.form||'eckig',B=num(k.b),H=num(k.h),St=num(k.steg);let w,h;
+  if(f==='rund'){w='D '+fz(B)+' cm';h='';}else if(f==='rolle'){w='L '+fz(B)+' cm';h='D '+fz(H)+' cm';}else if(f==='sitz'){w='B '+fz(B)+' cm';h='T '+fz(H)+' cm';}else{w='B '+fz(B)+' cm';h='H '+fz(H)+' cm';}
+  let besch=({eckig:'Kissen eckig',rund:'Kissen rund',rolle:'Nackenrolle'})[f]||('Sitzkissen, Steg '+fz(St)+' cm');const rand=k.rand||'ohne';
+  if(rand!=='ohne')besch+=', '+kiLabel(KI_RAND,rand).split(' (')[0].split(' /')[0];
+  const e=[String(k.bereich||'').trim(),String(k.raum||'').trim()].filter(Boolean).join(' · ');
+  return [A.kunde||'',A.nr||'',e,'K'+(i+1)+(k.name?' · '+k.name:''),w,h,besch,String(c.n),'',c.inlett,A.montage?dDE(A.montage):'',String(k.notiz||'').trim(),'KISSEN'];}
+function kiGodexText(A,i,k,c){c=c||kiCalc(k);return godexPack(kiGodexFelder(A,i,k,c),c.n);}
+function kiSketch(k,c){c=c||kiCalc(k);const f=k.form||'eckig',B=num(k.b),H=num(k.h),St=num(k.steg);if(!B)return '';
+  const rand=k.rand||'ohne',vs=c.vs,lw=(rand==='keder'||rand==='paspel')?'3.2':'1.6',col=rand==='paspel'?'#b93a32':'currentColor',RV='#c26a12',MS='#c2410c';
+  const o=['<svg viewBox="0 0 260 170" role="img" aria-label="Skizze Kissen" font-size="11" style="color:var(--ink,#1b2331)">'];
+  if(f==='rund'){const r=58;o.push('<circle fill="var(--indigo-soft,#f3f5f8)" cx="120" cy="80" r="'+r+'" stroke="'+col+'" stroke-width="'+lw+'"/>');
+    if(c.st)o.push('<circle cx="120" cy="80" r="'+(r+6)+'" fill="none" stroke="#5d6879" stroke-dasharray="3 3"/>');
+    o.push('<line x1="62" y1="80" x2="178" y2="80" stroke="#5d6879" stroke-width=".8"/><text x="120" y="75" text-anchor="middle" fill="'+MS+'" font-weight="bold">Ø '+fz(B)+'</text>');
+    if(vs==='rv')o.push('<line x1="80" y1="98" x2="160" y2="98" stroke="'+RV+'" stroke-width="2.4" stroke-dasharray="3 2"/><text x="120" y="114" text-anchor="middle" fill="'+RV+'">RV hinten mittig</text>');}
+  else if(f==='rolle'){const x0=50,x1=190,ry=30;o.push('<rect fill="var(--indigo-soft,#f3f5f8)" x="'+x0+'" y="50" width="'+(x1-x0)+'" height="'+(2*ry)+'" stroke="currentColor" stroke-width="1.2"/>');
+    for(const x of [x0,x1])o.push('<ellipse fill="var(--indigo-soft,#f3f5f8)" cx="'+x+'" cy="80" rx="12" ry="'+ry+'" stroke="'+col+'" stroke-width="'+lw+'"/>');
+    o.push('<text x="120" y="140" text-anchor="middle" fill="'+MS+'" font-weight="bold">Länge '+fz(B)+'</text><text x="215" y="84" fill="'+MS+'" font-weight="bold">Ø '+fz(H)+'</text>');
+    if(vs==='rv')o.push('<line x1="'+(x0+14)+'" y1="104" x2="'+(x1-14)+'" y2="104" stroke="'+RV+'" stroke-width="2.4" stroke-dasharray="3 2"/><text x="120" y="124" text-anchor="middle" fill="'+RV+'">RV in der Mantelnaht</text>');}
+  else{const sc=Math.min(150/B,100/H),w=B*sc,hh=H*sc,x=55,y=15,d=f==='sitz'?Math.max(10,Math.min(26,St*sc)):0;
+    if(f==='sitz'){o.push('<rect fill="var(--secs,#e8ecf2)" x="'+x+'" y="'+(y+hh)+'" width="'+w+'" height="'+d+'" stroke="currentColor"/><text x="'+(x+w+6)+'" y="'+(y+hh+d/2+4)+'" fill="'+MS+'" font-weight="bold">Steg '+fz(St)+'</text>');
+      if(vs==='rv')o.push('<line x1="'+(x-6)+'" y1="'+(y+hh+d/2)+'" x2="'+(x+w+6)+'" y2="'+(y+hh+d/2)+'" stroke="'+RV+'" stroke-width="2.4" stroke-dasharray="3 2"/>');}
+    o.push('<rect fill="var(--indigo-soft,#f3f5f8)" x="'+x+'" y="'+y+'" width="'+w+'" height="'+hh+'" rx="5" stroke="'+col+'" stroke-width="'+lw+'"/>');
+    if(c.st)o.push('<rect x="'+(x-6)+'" y="'+(y-6)+'" width="'+(w+12)+'" height="'+(hh+12)+'" rx="6" fill="none" stroke="#5d6879" stroke-dasharray="3 3"/>');
+    if(rand==='biese')o.push('<rect x="'+(x+6)+'" y="'+(y+6)+'" width="'+(w-12)+'" height="'+(hh-12)+'" rx="3" fill="none" stroke="#5d6879" stroke-dasharray="1.5 2"/>');
+    if(rand==='fransen')for(let i=0;i<=Math.floor(w/5);i++)o.push('<line x1="'+(x+i*5)+'" y1="'+(y+hh)+'" x2="'+(x+i*5)+'" y2="'+(y+hh+7)+'" stroke="#5d6879" stroke-width=".8"/>');
+    if(vs==='rv'&&f==='eckig')o.push('<line x1="'+(x+6)+'" y1="'+(y+hh-5)+'" x2="'+(x+w-6)+'" y2="'+(y+hh-5)+'" stroke="'+RV+'" stroke-width="2.4" stroke-dasharray="3 2"/>');
+    if(vs==='hotel')o.push('<line x1="'+x+'" y1="'+(y+hh*.42)+'" x2="'+(x+w)+'" y2="'+(y+hh*.42)+'" stroke="'+RV+'" stroke-width="1.6"/><line x1="'+x+'" y1="'+(y+hh*.58)+'" x2="'+(x+w)+'" y2="'+(y+hh*.58)+'" stroke="'+RV+'" stroke-width="1.6" stroke-dasharray="4 3"/>');
+    const yb=y+hh+d+16;o.push('<text x="'+(x+w/2)+'" y="'+yb+'" text-anchor="middle" fill="'+MS+'" font-weight="bold">'+fz(B)+'</text><text x="'+(x-8)+'" y="'+(y+hh/2+4)+'" text-anchor="end" fill="'+MS+'" font-weight="bold">'+fz(H)+'</text>');}
+  const lab=rand!=='ohne'?kiLabel(KI_RAND,rand).split(' (')[0]:'',vl={rv:'Reißverschluss',hotel:'Hotelverschluss',ohne:'zugenäht'}[vs];
+  o.push('<text x="250" y="160" text-anchor="end" fill="#5d6879">'+esc([lab,vl].filter(Boolean).join(' · '))+'</text></svg>');return o.join('');}
+function kiSheetHTML(A){let h='';(A.kissen||[]).forEach((k,j)=>{const c=kiCalc(k),L=kiLines(k,c);let qg='';
+  try{qg='<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Kissen-Etikett">'+QR.svg(kiGodexText(A,j,k,c))+'<small>KISSEN</small></span>';}catch(e){}
+  h+='<section class="pos kissen"><div class="pos-h"><span class="no">Kissen K'+(j+1)+'</span><span class="nm">'+esc(kiTitle(k))+'</span><span class="qty">'+c.n+' Stk</span><span class="kd">'+[A.kunde,A.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+qg+'</div>'+
+    '<div class="stoffline">'+(stoffBild(k)?'<img class="stoffimg" data-foto="'+esc(stoffBild(k))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(k.stoff||'—')+'</b> · Stoffbreite '+cm(num(k.stoffbreite)||140)+(num(k.rapport)?' · Rapport '+cm(num(k.rapport)):'')+'</span></div>'+
+    '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(L.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(L.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+kvHTML(L.material)+'</div></div>'+
+    '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(L.zuschnitt)+'<div class="cutsk">'+kiSketch(k,c)+'</div></div></div></div>'+
+    c.warn.concat(String(k.notiz||'').trim()?[k.notiz]:[]).map(t=>'<div class="note">'+esc(t)+'</div>').join('')+'</section>';});return h;}
+function kiCutHTML(A){return kiZuschnittGruppen(A).map(g=>'<div class="cgrp"><div class="cgrp-h">'+(g.bild?'<img class="stoffimg" data-foto="'+esc(g.bild)+'" alt="Stoff">':'')+'<div style="flex:1 1 auto"><div class="s">Kissen · '+esc(g.stoff)+'</div><div class="small">Stoffbreite '+cm(g.sb)+' · Nahtzugabe '+cm(KI_NZ)+' rundum enthalten</div></div><div class="sum">'+m(g.cm)+' Stoff</div></div>'+
+  '<div class="tblwrap"><table class="cut"><tr><th>Kissen / Nähzettel</th><th>Zuschnitte</th><th class="n">Stoff</th></tr>'+
+  g.rows.map(r=>'<tr><td><span class="tag">K'+(r.j+1)+'</span> '+esc(r.name)+'</td><td>'+r.teile.map(esc).join('<br>')+'</td><td class="n"><b>'+m(r.cm)+'</b></td></tr>').join('')+'</table></div></div>').join('');}
+let kiSig='';
+function kiPickStoff(i,a){const k=(S.auftrag.kissen||[])[i];if(!k)return;k.stoff=a.bez;k.stoffArt=a.nr;const b=vdBreite(a.bez);if(b)k.stoffbreite=String(b);const r=vdRapport(a.bez);if(r)k.rapport=String(r);
+  S.isSample=false;save();renderKi(true);}
+function kiSbSet(i,id){const L=S.auftrag.kissen||[],k0=L[i],st=String(k0.stoff||'').trim().toLowerCase();
+  L.concat(S.pos).forEach(o=>{if(o===k0||(st&&String(o.stoff||'').trim().toLowerCase()===st))o.stoffBild=id;});
+  S.isSample=false;save();L.forEach((k,j)=>kiSbUi(j,true));kiSheetUpd();if(typeof syncSoon==='function')syncSoon();}
+async function kiSbBlob(i,blob){try{const uri=await resizeToJpeg(blob,1000),id=newId('f');await FDB.put(id,uri);kiSbSet(i,id);}catch(err){alertBox('Dieses Bild konnte nicht übernommen werden.');}}
+function kiSbUi(i,force){const el=document.querySelector('[data-kisb="'+i+'"]'),k=(S.auftrag.kissen||[])[i];if(!el||!k)return;
+  const fid=stoffBild(k),sig=fid+'|'+(k.stoffBild||'')+'|'+sbQuery(k);if(el.dataset.sig===sig&&!force)return;el.dataset.sig=sig;
+  const info=fid&&!k.stoffBild?'Bild vom gleichen Stoff (Vorhang oder anderes Kissen)':fid?'gilt für alle mit diesem Stoff':'Foto vom Stoffmuster für Nähzettel und Zuschnittliste';
+  el.innerHTML='<span class="sbthumb" '+(fid?'data-foto="'+esc(fid)+'"':'')+' title="Stoffbild">'+(fid?'<span>…</span>':'🖼')+'</span>'+
+    '<label class="photo-btn">'+(fid?'Stoffbild ändern':'📷 Stoffbild')+'<input type="file" accept="image/*" hidden></label>'+
+    (k.stoffBild?'<button type="button" class="link" data-a="del">entfernen</button>':'')+
+    '<button type="button" class="link" data-a="paste">📋 Bild einfügen</button>'+
+    '<a class="link" data-a="search" target="_blank" rel="noopener" href="'+esc(sbSearchUrl(k))+'">🔎 Bild im Internet suchen</a>'+
+    '<span class="small muted" data-a="info">'+info+'</span>';
+  fillFotoImgs(el);
+  const th=el.querySelector('.sbthumb');if(fid)th.onclick=()=>fotoBig(fid);
+  el.querySelector('input[type=file]').onchange=e=>{const f=e.target.files[0];if(f)kiSbBlob(i,f);};
+  el.querySelector('[data-a=search]').onclick=e=>{if(!sbQuery(k)){e.preventDefault();alertBox('Bitte zuerst den Stoff eintragen (am besten aus Vendoc auswählen, dann wird der Lieferant mitgesucht).');return;}
+    el.querySelector('[data-a=info]').textContent='Passendes Bild lange drücken → „Kopieren“ (am PC: Rechtsklick → „Bild kopieren“), dann hier „📋 Bild einfügen“.';};
+  el.querySelector('[data-a=paste]').onclick=async()=>{let blob=null;
+    try{if(navigator.clipboard&&navigator.clipboard.read){for(const it of await navigator.clipboard.read()){const t=it.types.find(x=>x.startsWith('image/'));if(t){blob=await it.getType(t);break;}}}}catch(e){}
+    if(!blob){alertBox('In der Zwischenablage ist kein Bild (oder das Einfügen wurde nicht erlaubt).\nIm Browser das Bild lange drücken → „Kopieren“ und dann noch einmal „Bild einfügen“ tippen. Alternativ das Bild sichern und über „Stoffbild“ auswählen.');return;}
+    await kiSbBlob(i,blob);};
+  const d=el.querySelector('[data-a=del]');if(d)d.onclick=()=>{const id=k.stoffBild;(S.auftrag.kissen||[]).concat(S.pos).forEach(o=>{if(o.stoffBild===id)delete o.stoffBild;});S.isSample=false;save();(S.auftrag.kissen||[]).forEach((x,j)=>kiSbUi(j,true));kiSheetUpd();};}
+function kiCardInner(k,i){const sel=(key,lst)=>'<select data-ki="'+i+':'+key+'">'+lst.map(([v,l])=>'<option value="'+esc(v)+'"'+((k[key]||'')===v?' selected':'')+'>'+esc(l)+'</option>').join('')+'</select>';
+  const inp=(key,extra)=>'<input data-ki="'+i+':'+key+'" value="'+esc(k[key]??'')+'" '+(extra||'')+'>';
+  const nu=(key,u,step)=>'<div class="unit" data-u="'+u+'"><input type="number" min="0" step="'+(step||'0.1')+'" inputmode="decimal" data-ki="'+i+':'+key+'" value="'+esc(k[key]??'')+'"></div>';
+  return '<div class="card-h"><span class="stepno">K'+(i+1)+'</span><h2 data-kititle="'+i+'">'+esc(kiTitle(k))+'</h2><span style="flex:1"></span><button class="link" type="button" data-kidup="'+i+'">Duplizieren</button><button class="link danger" type="button" data-kidel="'+i+'">Löschen</button></div>'+
+    '<div class="kistd" data-kistd="'+i+'"></div><div class="fields f3">'+
+    '<div class="f"><label>Bereich</label>'+inp('bereich','list="kiBereiche" autocomplete="off"')+'</div>'+
+    '<div class="f"><label>Raum</label>'+inp('raum','list="kiRaeume" autocomplete="off"')+'</div>'+
+    '<div class="f"><label>Bezeichnung (z. B. Sofa links)</label>'+inp('name','autocomplete="off"')+'</div>'+
+    '<div class="f"><label>Form</label>'+sel('form',KI_FORMEN)+'</div>'+
+    '<div class="f"><label>Stück</label>'+nu('stk','Stk','1')+'</div>'+
+    '<div class="f"><label>Füllung</label>'+sel('fuell',KI_FUELL)+'</div>'+
+    '<div class="f" data-kif="'+i+':b"><label data-kil="'+i+':b">Breite</label>'+nu('b','cm')+'</div>'+
+    '<div class="f" data-kif="'+i+':h"><label data-kil="'+i+':h">Höhe</label>'+nu('h','cm')+'</div>'+
+    '<div class="f" data-kif="'+i+':steg"><label data-kil="'+i+':steg">Steghöhe</label>'+nu('steg','cm')+'</div>'+
+    '<div class="f"><label>Rand</label>'+sel('rand',KI_RAND)+'</div>'+
+    '<div class="f"><label>Verschluss</label>'+sel('verschluss',KI_VERSCHLUSS)+'</div>'+
+    '<div class="f"><label>Rückseite</label>'+sel('rueck',KI_RUECK)+'</div>'+
+    '<div class="f"><label>Stoff (Kollektion / Nr. / Farbe)</label>'+inp('stoff','autocomplete="off"')+'</div>'+
+    '<div class="f"><label>Stoffbreite</label>'+nu('stoffbreite','cm')+'</div>'+
+    '<div class="f"><label>Rapport (leer = ohne)</label>'+nu('rapport','cm')+'</div>'+
+    '<div class="f two" data-kif="'+i+':rueckStoff"><label>Stoff Rückseite</label>'+inp('rueckStoff','autocomplete="off"')+'</div>'+
+    '<div class="f two" data-kif="'+i+':randStoff"><label>Stoff Paspel / Keder</label>'+inp('randStoff','autocomplete="off"')+'</div>'+
+    '<div class="f wide"><label>Notiz für die Näherei</label>'+inp('notiz','autocomplete="off"')+'</div></div>'+
+    '<div class="sbrow" data-kisb="'+i+'"></div><div class="kiinfo" data-kiinfo="'+i+'"></div><div data-kiwarn="'+i+'" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>';}
+function kiInfo(i){const k=(S.auftrag.kissen||[])[i];if(!k)return;const f=k.form||'eckig',lb=KI_MASS_LBL[f]||KI_MASS_LBL.eckig;
+  [['b',lb[0]],['h',lb[1]],['steg',lb[2]]].forEach(([key,t])=>{const fe=document.querySelector('[data-kif="'+i+':'+key+'"]');if(fe)fe.hidden=!t;const l=document.querySelector('[data-kil="'+i+':'+key+'"]');if(l&&t)l.textContent=t;});
+  {const fe=document.querySelector('[data-kif="'+i+':rueckStoff"]');if(fe)fe.hidden=(k.rueck||'gleich')!=='anders';}
+  {const fe=document.querySelector('[data-kif="'+i+':randStoff"]');if(fe)fe.hidden=k.rand!=='paspel';}
+  {const sd=document.querySelector('[data-kistd="'+i+'"]');if(sd&&sd.dataset.f!==f){sd.dataset.f=f;
+    sd.innerHTML='<span class="muted">Standardmaß:</span>'+(KI_STANDARD[f]||[]).map(([b,h])=>'<button type="button" data-b="'+b+'" data-h="'+h+'">'+esc(kiStdTxt(f,b,h))+'</button>').join('');
+    sd.querySelectorAll('button').forEach(bt=>bt.onclick=()=>{for(const [key,v] of [['b',bt.dataset.b],['h',bt.dataset.h]]){if(key==='h'&&v==='0')continue;const inp=document.querySelector('[data-ki="'+i+':'+key+'"]');if(inp){inp.value=v;inp.dispatchEvent(new Event('input'));}}});}}
+  kiSbUi(i);
+  const c=kiCalc(k),L=kiLines(k,c),el=document.querySelector('[data-kiinfo="'+i+'"]');
+  if(el)el.innerHTML=c.teile.length?'<div><b>Zuschnitt</b> '+L.zuschnitt.map(([a,b])=>esc(a)+' <span>'+esc(b)+'</span>').join(' · ')+'</div>'+(L.material.length?'<div><b>Material</b> '+L.material.map(([a,b])=>esc(a)+' <span>'+esc(b)+'</span>').join(' · ')+'</div>':''):'';
+  const w=document.querySelector('[data-kiwarn="'+i+'"]');if(w)w.innerHTML=c.warn.map(t=>'<div class="warn">'+esc(t)+'</div>').join('');
+  const t=document.querySelector('[data-kititle="'+i+'"]');if(t)t.textContent=kiTitle(k);}
+function kiSumUpd(){const n=kiSumme(S.auftrag);const s=document.getElementById('kiSum');if(s)s.textContent=n?n+' Kissen':'';document.getElementById('v_ki').textContent=n?'Kissen ('+n+')':'Kissen';}
+function kiRaeume(){const r=new Set();S.pos.forEach(q=>{const x=String(q.raum||'').trim();if(x)r.add(x);});(S.auftrag.kissen||[]).forEach(q=>{const x=String(q.raum||'').trim();if(x)r.add(x);});return [...r];}
+function renderKi(force){const L=S.auftrag.kissen||[];const box=document.getElementById('kiCards');
+  const sig=S.orderId+'|'+JSON.stringify(L);
+  if(sig!==kiSig||force){kiSig=sig;
+    box.innerHTML=(L.length?L.map((k,i)=>'<div class="card sec sec-ki">'+kiCardInner(k,i)+'</div>').join(''):'<p class="muted">Noch keine Kissen in diesem Auftrag. „+ Kissen“ legt eines an – eckig, rund, Nackenrolle oder Sitzkissen mit Steg.</p>')+
+      '<datalist id="kiBereiche">'+BEREICHE.map(b=>'<option value="'+b+'">').join('')+'</datalist><datalist id="kiRaeume">'+kiRaeume().map(b=>'<option value="'+esc(b)+'">').join('')+'</datalist>';
+    box.querySelectorAll('[data-ki]').forEach(el=>el.addEventListener('input',()=>{const [i,key]=el.dataset.ki.split(':');const k=S.auftrag.kissen[+i];if(!k)return;
+      k[key]=el.value;if(key==='stoff'&&k.stoffArt){const a=(typeof vdArt==='function'&&VD)?vdArt(k.stoffArt):null;if(!a||String(a.bez||'').trim()!==String(el.value).trim())delete k.stoffArt;}S.isSample=false;kiSig=S.orderId+'|'+JSON.stringify(S.auftrag.kissen);kiInfo(+i);kiSumUpd();kiSheetUpd();save();}));
+    box.querySelectorAll('[data-kidel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.kidel;if(b.dataset.sure){S.auftrag.kissen.splice(i,1);save();renderKi(true);}else{b.dataset.sure='1';b.textContent='Wirklich löschen?';}});
+    box.querySelectorAll('[data-kidup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.kidup,c=clone(S.auftrag.kissen[i]);c.id=kiNew().id;c.name=(c.name||'Kissen')+' (Kopie)';S.auftrag.kissen.splice(i+1,0,c);save();renderKi(true);});
+    L.forEach((k,i)=>kiInfo(i));}
+  kiSumUpd();kiSheetUpd();}
+function kiSheetUpd(){const el=document.getElementById('kiSheet');if(!el)return;const A=S.auftrag;
+  if(!(A.kissen||[]).length){el.innerHTML='';return;}
+  el.innerHTML='<article class="sheet"><div class="sheet-head"><div class="hl">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+'<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Nähzettel Kissen</div></div></div>'+
+    '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Fertig bis</span><b>'+dDE(A.termin)+'</b>'+(A.montage?'<span>Montage am</span><b>'+dDE(A.montage)+'</b>':'')+((A.lieferadresse||'').trim()?'<span>Lieferadresse</span><b>'+esc(A.lieferadresse.trim())+'</b>':'')+((A.betreff||'').trim()?'<span>Betreff</span><b>'+esc(A.betreff.trim())+'</b>':'')+'</div></div>'+
+    kiSheetHTML(A)+'<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';fillFotoImgs(el);}
+document.getElementById('kiAdd').onclick=()=>{const A=S.auftrag;A.kissen=A.kissen||[];const L=A.kissen,k=kiNew('Kissen '+(L.length+1));
+  if(L.length){const last=L[L.length-1];for(const key of ['bereich','raum','form','b','h','steg','rand','verschluss','rueck','fuell','stoff','stoffbreite','rapport','rueckStoff','randStoff'])k[key]=last[key]??k[key];}
+  L.push(k);S.isSample=false;save();renderKi(true);setTimeout(()=>{const c=document.querySelectorAll('#kiCards .card');if(c.length)c[c.length-1].scrollIntoView({behavior:'smooth',block:'start'});},50);};
 function renderSchCard(){const p=cur();if(!p)return;const R=schById(p.schTyp),body=document.getElementById('schBody');
   const ts=document.getElementById('p_schTyp');if(ts.value!==(p.schTyp||''))ts.value=p.schTyp||'';
   if(!R){body.hidden=true;document.getElementById('sum5').textContent='';return;}body.hidden=false;
@@ -1868,7 +2302,9 @@ function renderQuick(all){
       '<td><button class="link danger" data-del="'+i+'" aria-label="Zeile löschen">✕</button></td></tr>';
   });
   h+='</tbody><tfoot><tr><td></td><td colspan="13">Auftrag gesamt</td><td class="qr" id="q_teile">'+all.reduce((a,{q,r})=>a+(r.ware==='bahn'?r.teile:r.schals*r.stk),0)+'</td><td></td><td class="qr" id="q_sum">'+m(all.reduce((a,{r})=>a+r.stoffCm,0))+'</td><td></td></tr></tfoot>';
-  tb.innerHTML=h;
+  const ae=document.activeElement,keep=ae&&tb.contains(ae)&&ae.dataset&&ae.dataset.q&&ae.closest('tr[data-i]')?[ae.closest('tr[data-i]').dataset.i,ae.dataset.q]:null;
+  if(keep)setTimeout(()=>{const n=tb.querySelector('tr[data-i="'+keep[0]+'"] [data-q="'+keep[1]+'"]');if(n&&!tb.contains(document.activeElement))try{n.focus({preventScroll:true});}catch(e){}},0);
+  tb.innerHTML=h;tb.style.pointerEvents='none';clearTimeout(renderQuick.pt);renderQuick.pt=setTimeout(()=>{tb.style.pointerEvents='';},350); /* kurz sperren: kein Fehl-Tippen, während sich die Tabelle neu aufbaut */
   tb.querySelectorAll('[data-ca]').forEach(c=>c.onchange=()=>{const i=+c.dataset.ca;S.pos[i].ca=c.checked;c.closest('tr').classList.toggle('ca',c.checked);save();if(S.sel===i)fillForm();render();});
   tb.querySelectorAll('[data-tog]').forEach(b=>b.onclick=()=>{const z=bZu(),k=b.dataset.tog;if(z[k])delete z[k];else z[k]=1;quickSig='';save();render();});
   tb.querySelectorAll('[data-gadd]').forEach(b=>b.onclick=()=>{const z=bZu();delete z[bOf(S.pos[+b.dataset.gadd])];quickSig='';addLike(+b.dataset.gadd);});
@@ -1891,7 +2327,11 @@ function renderQuick(all){
     row.querySelector('[data-del]').onclick=()=>{if(S.pos.length===1){S.pos[0]=newPos();}else{S.pos.splice(i,1);S.sel=Math.min(S.sel,S.pos.length-1);}quickSig='';save();fillForm();render();};
   });
 }
-document.getElementById('quick').addEventListener('change',e=>{const t=e.target;if(t.matches('input[data-q="bereich"],input[data-q="raum"]')){quickSig='';setTimeout(()=>render(),0);return;}if(!t.matches('select[data-hs]'))return;
+/* Bereich/Raum geändert: Tabelle erst neu ordnen, wenn man die Tabelle verlässt – sonst springen die Zeilen unter dem Finger weg */
+let quickRegroup=false;
+function quickRegroupNow(){if(!quickRegroup)return;const tb=document.getElementById('quick');if(tb.contains(document.activeElement))return;quickRegroup=false;quickSig='';render();}
+document.getElementById('quick').addEventListener('focusout',()=>{setTimeout(quickRegroupNow,400);});
+document.getElementById('quick').addEventListener('change',e=>{const t=e.target;if(t.matches('input[data-q="bereich"],input[data-q="raum"]')){quickRegroup=true;setTimeout(quickRegroupNow,400);return;}if(!t.matches('select[data-hs]'))return;
   const i=+t.closest('tr').dataset.i;S.pos[i].halbSeite=t.value;save();if(S.sel===i)fillForm();render();});
 document.getElementById('q_add').onclick=()=>addLike(S.pos.length-1);
 document.getElementById('q_fold').onclick=()=>{const z=bZu(),gs=bGroups(),anyOpen=gs.some(g=>!z[g.b]);gs.forEach(g=>{if(anyOpen)z[g.b]=1;else delete z[g.b];});quickSig='';save();render();};
@@ -1971,7 +2411,7 @@ function posLines(p,r){
 }
 const KV_INFO=new Set(['Raumhöhe gemessen','Abzüge']);
 const KV_NOWRAP=new Set(['Rest']);
-const kvHTML=a=>'<div class="kv">'+a.map(([k,v],i)=>{const inf=KV_INFO.has(k),first=inf&&(!i||!KV_INFO.has(a[i-1][0])),c=inf?' class="kvinfo"':(KV_NOWRAP.has(k)?' class="kvnw"':'');return (first?'<span class="kvinfo kvsep kvnote">nur zur Info – genäht wird nach der Fertighöhe</span><span hidden></span>':'')+(k==='Kopf'||k==='Fertighöhe'?'<span class="kvwide'+(k==='Fertighöhe'?' kvsig':'')+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></span><span hidden></span>':'<span'+c+'>'+esc(k)+'</span><span'+c+'>'+esc(v)+'</span>');}).join('')+'</div>';
+const kvHTML=a=>'<div class="kv">'+a.map(([k,v],i)=>{const inf=KV_INFO.has(k),first=inf&&(!i||!KV_INFO.has(a[i-1][0])),c=inf?' class="kvinfo"':(KV_NOWRAP.has(k)?' class="kvnw"':'');return (first?'<span class="kvinfo kvsep kvnote">nur zur Info – genäht wird nach der Fertighöhe</span><span hidden></span>':'')+(k==='Kopf'||k==='Fertighöhe'||k==='Fertigmaß'?'<span class="kvwide'+(k==='Fertighöhe'||k==='Fertigmaß'?' kvsig':'')+'"><span>'+esc(k)+'</span><b>'+esc(v)+'</b></span><span hidden></span>':'<span'+c+'>'+esc(k)+'</span><span'+c+'>'+esc(v)+'</span>');}).join('')+'</div>';
 function toDate(s){if(s instanceof Date)return isNaN(s)?null:s;s=String(s||'').trim();let m_=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m_)return new Date(+m_[1],+m_[2]-1,+m_[3],12);
   m_=s.match(/^(\d{1,2})\.(\d{1,2})\.(\d{2}|\d{4})$/);if(m_){const y=+m_[3]<100?2000+ +m_[3]:+m_[3];return new Date(y,+m_[2]-1,+m_[1],12);}return null;}
 const toIso=s=>{const d=toDate(s);return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'):'';};
@@ -1996,6 +2436,7 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   if(view==='shop')renderShop();
   if(view==='aufmass')renderAufmass();
   if(view==='pl')renderPl();else plSumUpd();
+  if(view==='ki')renderKi();else kiSumUpd();
   if(typeof renderAufmassCard==='function')renderAufmassCard();
   renderSchCard();
 
@@ -2054,6 +2495,7 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   if(blei)rows+='<tr><td>Bleiband</td><td class="n">'+m(blei)+'</td><td></td></tr>';
   if(kost)rows+='<tr class="sum"><td>Stoffkosten gesamt</td><td></td><td class="n">'+eur(kost)+'</td></tr>';
   {const [pn,pe]=plSumme(S.auftrag);if(pn)rows+='<tr><td>Plissees Leha (siehe Plissee)</td><td class="n">'+pn+' Stk</td><td></td></tr>';}
+  {const kn=kiSumme(S.auftrag);if(kn){rows+='<tr class="sum"><td>Kissen ('+kn+' Stk)</td><td></td><td></td></tr>';kiMaterial(S.auftrag).forEach(([t,n])=>rows+='<tr><td>'+esc(t)+'</td><td class="n">'+esc(n)+'</td><td></td></tr>');}}
   for(const [t,n] of schLines(S))rows+='<tr><td>'+esc(t)+'</td><td class="n">'+esc(n)+'</td><td></td></tr>';
   document.getElementById('totals').innerHTML=rows;
   {const pl=schPlanLines(S);document.getElementById('schPlanCard').hidden=!pl.length;document.getElementById('schPlan').textContent=pl.map(([h2,l])=>h2+'\n'+l.map(x=>'  '+x).join('\n')).join('\n\n');}
@@ -2067,18 +2509,19 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
 
   // Nähzettel
   let h='<article class="sheet"><div class="ruler" aria-hidden="true"></div><div class="sheet-head"><div class="hl">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+'<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Nähzettel</div></div></div>'+
-    '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Datum</span><span>'+dDE(A.datum)+'</span><span>Fertig bis</span><b>'+dDE(A.termin)+'</b>'+(A.montage?'<span>Montage am</span><b>'+dDE(A.montage)+'</b>':'')+(A.naeher?'<span>Näherei</span><span>'+esc(A.naeher)+'</span>':'')+'</div></div>';
-  const multiN=bMulti();
-  all.forEach(({q,r},i)=>{
+    '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Datum</span><span>'+dDE(A.datum)+'</span><span>Fertig bis</span><b>'+dDE(A.termin)+'</b>'+(A.montage?'<span>Montage am</span><b>'+dDE(A.montage)+'</b>':'')+(A.naeher?'<span>Näherei</span><span>'+esc(A.naeher)+'</span>':'')+((A.lieferadresse||'').trim()?'<span>Lieferadresse</span><b>'+esc(A.lieferadresse.trim())+'</b>':'')+((A.betreff||'').trim()?'<span>Betreff</span><b>'+esc(A.betreff.trim())+'</b>':'')+'</div></div>';
+  const multiN=bMulti(),KI=A.kissen||[];
+  (KI.length&&vorhangLeer()?[]:all).forEach(({q,r},i)=>{
     const P=posLines(q,r);
     if(multiN&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';
-    h+='<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span><span class="qrc" title="Für das Montage-Etikett scannen">'+etikettQr(A,i,q,r)+'</span></div>'+
+    h+='<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+godexQrs(A,i,q,r)+'</div>'+
       (r.gedreht?'<div class="drehline">⟳ STOFF DREHEN – Höhenware quer verarbeiten, als Bahnen schneiden (Bahnbreite '+cm(num(q.stoffbreite))+')</div>':'')+
       '<div class="stoffline">'+(stoffBild(q)?'<img class="stoffimg" data-foto="'+esc(stoffBild(q))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(q.stoff||'—')+'</b> · '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' · Rapport '+cm(num(q.rapport)):'')+'</span></div>'+
       '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(P.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(P.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+(()=>{const pf=picFor(q);let f='<div class="sheetpics"><figure class="sheetpic">'+picHTML(pf)+'<figcaption>'+esc(pf.name)+'</figcaption></figure>';if(r.GL&&glPhoto(r.GL))f+='<figure class="sheetpic">'+glPic(r.GL)+'<figcaption>'+esc(glLabel(r.GL))+'</figcaption></figure>';return f+'</div>';})()+kvHTML(P.material)+'</div></div>'+
       '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(P.zuschnitt)+(()=>{const sk=sketch(q,r);return sk?'<div class="cutsk">'+sk+'</div>':'';})()+'</div></div></div>'+
       (r.rapNote?'<div class="note">'+esc(r.rapNote)+'</div>':'')+(q.bem?'<div class="note">'+esc(q.bem)+'</div>':'')+'</section>';
   });
+  h+=kiSheetHTML(A);
   h+='<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';
   document.getElementById('sheet').innerHTML=h;fillFotoImgs(document.getElementById('sheet'));
 }
@@ -2135,7 +2578,7 @@ function resteTxt(reste){const cnt=new Map();
 function wareText(q,r){return r.gedreht?'Höhenware GEDREHT, Bahnbreite ':(q.ware==='bahn'?'Breite ':'Höhenware ');}
 function gruppeText(g){return g.gedreht?'Höhenware gedreht · Bahnbreite':(g.ware==='bahn'?'gebahnt · Breite':'Höhenware · Höhe');}
 function renderCut(){{const o=document.getElementById('cutOrder');if(o)o.value=cutOrder();}
-  const A=S.auftrag, groups=zuschnittGruppen();
+  const A=S.auftrag, groups=(A.kissen||[]).length&&vorhangLeer()?[]:zuschnittGruppen();
   const done=groups.reduce((a,g)=>a+g.rows.filter(r=>r.done).length,0), total=S.pos.length;
   let h='<div class="cuthead"><div class="hl" style="display:flex;align-items:center;gap:14px">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+
     '<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Zuschnittliste</div></div></div>'+
@@ -2158,6 +2601,7 @@ function renderCut(){{const o=document.getElementById('cutOrder');if(o)o.value=c
     }
     h+='</table></div></div>';
   });
+  h+=kiCutHTML(A);
   h+='<p class="foot">Jedes Teil mit der Pos.-Nummer kennzeichnen und zum Nähzettel dieser Pos. legen.</p>';
   const el=document.getElementById('cut'); el.innerHTML=h; fillFotoImgs(el);
   el.querySelectorAll('[data-cut]').forEach(c=>c.onchange=()=>{S.pos[+c.dataset.cut].geschnitten=c.checked;S.isSample=false;S.auftrag.status=autoStatus(S.auftrag,S.pos);save();fillForm();renderCut();});
@@ -2206,8 +2650,11 @@ document.getElementById('btnSave').onclick=()=>{S.isSample=false;
   if(!ok){el.className='savestate';el.textContent='Speichern nicht möglich (Browser-Speicher voll oder gesperrt)';}
   render();};
 let ordQ='', ordDel='';
-function openOrder(id){
-  const o=loadOrders().find(x=>x.id===id); if(!o)return;
+async function openOrder(id){
+  let o=loadOrders().find(x=>x.id===id); if(!o)return;
+  if(id!==S.orderId&&typeof lkVon==='function'){const x=await lkVon(id);
+    if(x&&!confirm('Der Auftrag „'+(o.auftrag.kunde||o.auftrag.nr||'Auftrag')+'“ ist gerade an „'+x.name+'“ geöffnet (zuletzt '+new Date(x.t).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr).\n\nTrotzdem hier öffnen?\nWenn ihr beide ändert, gilt die zuletzt gespeicherte Fassung.'))return;
+    if(x)lkWarn.add(id);o=loadOrders().find(y=>y.id===id)||o;}
   if(S.orderId||hasContent())upsertOrder();
   S.auftrag=clone(o.auftrag);S.pos=clone(o.pos);S.sel=0;S.orderId=o.id;S.isSample=false;S.view='calc';
   quickSig='';save();fillForm();render();window.scrollTo({top:0});
@@ -2240,7 +2687,7 @@ function renderOrders(){
       let grp='';if(arch){const k=kundeKey(o.auftrag.kunde);if(k!==lastK){lastK=k;const n=list.filter(x=>kundeKey(x.auftrag.kunde)===k).length;
         grp='<tr class="ogrp"><td colspan="8"><b>'+esc(o.auftrag.kunde||'—')+'</b> <span class="muted">· '+n+(n===1?' Auftrag':' Aufträge')+'</span></td></tr>';}}
       const d=new Date(o.savedAt);
-      return grp+'<tr class="'+(o.id===S.orderId?'on':'')+'"><td>'+(arch?'':'<b>'+esc(o.auftrag.kunde||'—')+'</b>')+'</td><td>'+esc(o.auftrag.nr||'—')+'</td><td>'+(arch?dDE(o.auftrag.datum):dDE(o.auftrag.termin))+'</td><td class="n">'+o.pos.length+'</td><td class="n">'+m(st)+'</td><td>'+(arch?dDE(o.auftrag.archiv):d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</td><td><span class="stchip st-'+statusOf(o.auftrag)+'">'+STATUS_LABEL[statusOf(o.auftrag)]+'</span></td><td style="white-space:nowrap;text-align:right">'+
+      return grp+'<tr class="'+(o.id===S.orderId?'on':'')+'"><td>'+(arch?'':'<b>'+esc(o.auftrag.kunde||'—')+'</b>')+'</td><td>'+esc(o.auftrag.nr||'—')+'</td><td>'+(arch?dDE(o.auftrag.datum):dDE(o.auftrag.termin))+'</td><td class="n">'+o.pos.length+'</td><td class="n">'+m(st)+'</td><td>'+(arch?dDE(o.auftrag.archiv):d.toLocaleDateString('de-DE')+' '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}))+'</td><td><span class="stchip st-'+statusOf(o.auftrag)+'">'+STATUS_LABEL[statusOf(o.auftrag)]+'</span>'+(typeof lkText==='function'?lkText(o.id):'')+'</td><td style="white-space:nowrap;text-align:right">'+
       (ordDel===o.id?'<span style="font-size:.85rem">Wirklich löschen?</span> <button class="danger" data-odelyes="'+o.id+'">Ja</button> <button data-odelno>Nein</button>'
         :(o.id===S.orderId?'<span class="muted" style="font-size:.85rem">geöffnet</span> ':'<button class="primary" data-oopen="'+o.id+'">Öffnen</button> ')+
           (arch?'<button data-oarch="'+o.id+'" data-on="0">Zurückholen</button> ':'<button data-oarch="'+o.id+'" data-on="1">Ins Archiv</button> ')+'<button class="link danger" data-odel="'+o.id+'">Löschen</button>')+'</td></tr>';}).join('');
@@ -2290,14 +2737,17 @@ function labelFor(el){const tr=el.closest('tr[data-i]');
   if(tr){const th=document.querySelectorAll('#quick thead th')[el.closest('td').cellIndex];return 'Zeile '+(+tr.dataset.i+1)+' · '+(th?th.textContent:'');}
   const lb=el.id&&document.querySelector('label[for="'+el.id+'"]');return lb?lb.textContent:(el.getAttribute('aria-label')||el.placeholder||'');}
 function kbShow(el){
-  kb.el=el;kb.num=el.type==='number';kb.buf=String(el.value||'');kb.fresh=true;
+  clearTimeout(kb.ht);kb.el=el;kb.num=el.type==='number';kb.buf=String(el.value||'');kb.fresh=true;
   if(!kb.num){kb.shift=!el.value;buildTxt();}
   document.getElementById('kbd_num').hidden=!kb.num;document.getElementById('kbd_txt').hidden=kb.num;
   document.getElementById('kbd_lbl').textContent=labelFor(el);kbDisp();
   kbdBox.hidden=false;document.body.style.paddingBottom=(kbdBox.offsetHeight+24)+'px';
+  {const am=document.getElementById('am');if(am&&!am.hidden){am.style.bottom=kbdBox.offsetHeight+'px';setTimeout(()=>{try{el.scrollIntoView({block:'nearest'});}catch(e){}},30);}}
   setTimeout(()=>{if(kb.el){const r=kb.el.getBoundingClientRect(),limit=innerHeight-kbdBox.offsetHeight-20;if(r.bottom>limit||r.top<60)kb.el.scrollIntoView({block:'center',behavior:'smooth'});}},30);
 }
-function kbHide(){kbdBox.hidden=true;document.body.style.paddingBottom='';if(kb.el)kb.el.blur();kb.el=null;}
+/* Tastatur erst nach kurzer Pause ausblenden: sonst springt die Seite, während der Finger noch tippt */
+function kbHide(){clearTimeout(kb.ht);kb.ht=setTimeout(()=>{if(kb.el)return;kbdBox.hidden=true;document.body.style.paddingBottom='';const am=document.getElementById('am');if(am)am.style.bottom='';},350);
+  if(kb.el)kb.el.blur();kb.el=null;}
 function kbDisp(){document.getElementById('kbd_disp').textContent=kb.num?kb.buf.replace('.',','):'';}
 function kbApplyNum(){const el=kb.el;el.value=kb.buf.endsWith('.')?kb.buf.slice(0,-1):kb.buf;el.dispatchEvent(new Event('input',{bubbles:true}));kbDisp();}
 function kbNext(){const all=[...document.querySelectorAll(KB_SEL)].filter(kbEligible);const i=all.indexOf(kb.el);const n=all[i+1];if(n){n.focus();if(n.select&&n.type!=='number')n.select();}else kbHide();}
@@ -2333,7 +2783,7 @@ function applyKbdMode(){
   document.getElementById('btnKbd').setAttribute('aria-pressed',kbdOn);
   document.querySelectorAll('input[type=number]').forEach(el=>el.setAttribute('inputmode',kbdOn?'none':(el.step==='1'?'numeric':'decimal')));
   document.querySelectorAll('input:not([type]),input[type=text],input[type=search],textarea').forEach(el=>{if(kbdOn)el.setAttribute('inputmode','none');else el.removeAttribute('inputmode');});
-  if(!kbdOn&&!kbdBox.hidden){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;}
+  if(!kbdOn&&!kbdBox.hidden){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;const am=document.getElementById('am');if(am)am.style.bottom='';}
 }
 document.getElementById('btnKbd').onclick=()=>{kbdOn=!kbdOn;try{localStorage.setItem(KBD_PREF,kbdOn?'1':'0');}catch(e){}applyKbdMode();};
 new MutationObserver(()=>{applyKbdMode();if(kb.el&&!document.contains(kb.el)){kbdBox.hidden=true;document.body.style.paddingBottom='';kb.el=null;}}).observe(document.querySelector('.wrap'),{childList:true,subtree:true});
@@ -2446,6 +2896,7 @@ function vdSources(el){
   if(el.id==='a_kunde')return {search:vdKundenSearch,pick:k=>vdPickKunde(k)};
   if(el.id==='p_stoff')return {search:vdArtSearch,pick:a=>vdPickStoff(S.sel,a)};
   if(el.matches('#quick input[data-q=stoff]')){const i=+el.closest('tr').dataset.i;return {search:vdArtSearch,pick:a=>vdPickStoff(i,a)};}
+  if(el.matches('input[data-ki$=":stoff"]')){const i=+el.dataset.ki.split(':')[0];return {search:vdArtSearch,pick:a=>kiPickStoff(i,a)};}
   if(el.matches('input[data-vmap]'))return {search:vdArtSearch,pick:a=>{el.value=a.nr;el.dispatchEvent(new Event('input',{bubbles:true}));}};
   return null;}
 function vdKundenSearch(t){const ws=t.toLowerCase().split(/\s+/).filter(Boolean),out=[];
@@ -2548,7 +2999,7 @@ function vdDownload(name,text){const blob=new Blob([cp1252(text)],{type:'text/cs
 document.getElementById('vdCsv').onclick=()=>{const A=S.auftrag,base=('Vendoc_'+(A.nr||'')+'_'+(A.kunde||'')).replace(/[^0-9A-Za-zÄÖÜäöüß_-]+/g,'_').replace(/^_+|_+$/g,'');
   vdDownload(base+'.csv',vdCsv(VD_POS_HEAD,vdRows()));
   setTimeout(()=>vdDownload(base+'_Auftrag.csv',vdCsv(VD_AUF_HEAD,[{'Belegnummer':A.nr||'','Belegdatum':isoToDe(A.datum)||vdToday(),'Kunde':A.kundeVendoc||A.kunde||'',
-    'Lieferadresse':A.kundeAdresse||'','Betreff':'Vorhänge'+(A.nr?' – '+A.nr:''),'Lieferdatum':isoToDe(A.termin)}])),700);};
+    'Lieferadresse':A.lieferadresse||A.kundeAdresse||'','Betreff':A.betreff||('Vorhänge'+(A.nr?' – '+A.nr:'')),'Lieferdatum':isoToDe(A.termin)}])),700);};
 document.getElementById('vdCopy').onclick=()=>{const t=[VD_POS_HEAD.join('\t')].concat(vdRows().map(r=>VD_POS_HEAD.map(h=>vdCell(h,r[h],r).replace(/[\t\n]/g,' ')).join('\t'))).join('\r\n');
   const toast=document.getElementById('vdToast'),fb=document.getElementById('vdCopyFb');
   const ok=()=>{toast.hidden=false;setTimeout(()=>toast.hidden=true,1800);},fall=()=>{fb.hidden=false;fb.value=t;fb.select();};
@@ -2570,7 +3021,7 @@ function vdTakeOrder(o){
   if(S.orderId||hasContent())upsertOrder();
   const k=VD.kontakte.find(x=>vdAnz(x.name)===vdAnz(o.kunde)),b=S.auftrag.betrieb;
   const A={kunde:vdAnz(o.kunde),nr:o.nr,datum:deToIso(o.datum)||today,termin:deToIso(o.lieferdatum),montage:'',status:'auftrag',betrieb:b,naeher:'',kundeVendoc:k?k.name:o.kunde};
-  const adr=o.lieferadresse||(k?[k.strasse,k.ort].filter(Boolean).join(', '):'');if(adr)A.kundeAdresse=adr;
+  const adr=o.lieferadresse||(k?[k.strasse,k.ort].filter(Boolean).join(', '):'');if(adr)A.kundeAdresse=adr;A.lieferadresse=o.lieferadresse||'';A.betreff=o.betreff||'';
   S={...S,orderId:null,isSample:false,auftrag:A,pos:[newPos('Fenster 1')],sel:0,view:'calc'};
   upsertOrder();quickSig='';save();fillForm();render();window.scrollTo({top:0});
   const el=document.querySelector('#quick tr[data-i="0"] input[data-q=name]');if(el){el.focus();el.select();}}
@@ -2668,6 +3119,17 @@ function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
   return ['Kunde: '+(o.k||''),o.a&&('Auftrag: '+o.a),o.e&&('Bereich: '+o.e),'Pos. '+o.p+': '+(o.t||''),o.w&&('Deckbreite '+f(o.w)+' cm'),o.h&&('Fertighöhe '+f(o.h)+' cm'),
     s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
 function etikettText(o){const b=appBase();if(b)return b+'etikett.html#'+b64u(JSON.stringify(o));return etikettTextPlain(o);}
+const GODEX_SEP='\r';
+function godexSeite(s,schal){if(schal==null||s<2)return '';if(s===2)return schal===0?'◀ links':'rechts ▶';return 'Schal '+(schal+1)+' von '+s;}
+function godexFelder(o,schal){const f=x=>String(x).replace('.',','),s=o.s||1,q=o.q||1;
+  return [o.k||'',o.a||'',o.e||'','Pos. '+o.p+(o.t?' · '+o.t:''),o.w?f(o.w)+' cm':'',o.h?f(o.h)+' cm':'',
+    s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',o.r||'',godexSeite(s,schal)];}
+const GODEX_ZEICHEN={'·':'-','◀':'<','▶':'>','›':'>','–':'-','—':'-','„':'"','“':'"','”':'"','×':'x','Ø':'D'};
+const GODEX_MAX=[36,40,14,24,9,9,32,3,28,36,10,36,10];
+function godexText(o,schal){return godexPack(godexFelder(o,schal),o.q||1);}
+function godexPack(felder,menge){return felder.map((v,i)=>String(v).replace(/[·◀▶›–—„“”×Ø]/g,c=>GODEX_ZEICHEN[c]).split(/\s+/).filter(Boolean).join(' ').slice(0,GODEX_MAX[i]).trim()||'-').join(GODEX_SEP)+GODEX_SEP+String(Math.trunc(num(menge))||1)+GODEX_SEP;}
+function godexQrListe(o){const s=o.s||1;if(s>=2&&s<=4){const lab=s===2?(i=>i===0?'◀ LINKS':'RECHTS ▶'):(i=>'SCHAL '+(i+1));return [...Array(s)].map((_,i)=>[lab(i),godexText(o,i)]);}return [['ETIKETT',godexText(o)]];}
+function godexQrs(A,i,q,r){try{return godexQrListe(etikettObj(A,i,q,r)).map(([lab,t])=>'<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Montage-Etikett">'+QR.svg(t)+'<small>'+esc(lab)+'</small></span>').join('');}catch(e){return '';}}
 function etikettQr(A,i,q,r){try{return QR.svg(etikettText(etikettObj(A,i,q,r)));}catch(e){return '';}}
 (()=>{if(/^https:$/.test(location.protocol)||location.hostname==='localhost'){const b=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'');
   if(S.appUrl!==b){S.appUrl=b;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}}})();
@@ -2753,10 +3215,10 @@ function renderAufmassCard(force){const p=cur();if(!p)return;const g=document.ge
   const ids=p.fotos||[];const sig=S.sel+'|'+ids.join(',')+'|'+JSON.stringify(p.skizze||'')+'|'+p.montageart+'|'+p.abstand+'|'+massTexte(p).join('|');
   if(sig===amSig&&!force)return;amSig=sig;
   g.innerHTML=ids.map(id=>'<button type="button" class="ft" data-foto="'+esc(id)+'" data-fopen="'+esc(id)+'" aria-label="Foto ansehen"><span>lädt …</span></button>').join('')+
-    '<label class="photo-btn">📷 Foto hinzufügen<input type="file" id="f_foto" accept="image/*" multiple hidden></label>';
+    '<label class="photo-btn">📷 Foto aufnehmen<input type="file" id="f_cam" accept="image/*" capture="environment" hidden></label><label class="photo-btn">🖼 Aus Bibliothek<input type="file" id="f_foto" accept="image/*" multiple hidden></label>';
   fillFotoImgs(g);
-  g.querySelector('#f_foto').onchange=async e=>{const files=[...e.target.files];const q=cur();for(const f of files){try{const uri=await resizeToJpeg(f,1600),id=newId('f');await FDB.put(id,uri);q.fotos=(q.fotos||[]).concat(id);}catch(err){}}
-    S.isSample=false;save();renderAufmassCard();syncSoon();};
+  {const hf=async e=>{const files=[...e.target.files];const q=cur();for(const f of files){try{const uri=await resizeToJpeg(f,1600),id=newId('f');await FDB.put(id,uri);q.fotos=(q.fotos||[]).concat(id);}catch(err){}}
+    S.isSample=false;save();renderAufmassCard();syncSoon();};g.querySelector('#f_foto').onchange=hf;g.querySelector('#f_cam').onchange=hf;}
   g.querySelectorAll('[data-fopen]').forEach(b=>b.onclick=()=>fotoBig(b.dataset.fopen));
   sk.innerHTML=hasSk(p.skizze)?strokesSvg(p.skizze,null,massTexte(p)):'<span class="muted">✏️ Tippen zum Zeichnen – Fenster, Heizkörper, Steckdosen, Maße … (auch auf einem Foto: 🖼 Foto)</span>';fillFotoImgs(sk);
   const sum=[MONTAGE[p.montageart],p.abstand?'Abstand '+cm(num(p.abstand)):'',ids.length?ids.length+' Foto'+(ids.length>1?'s':''):'',hasSk(p.skizze)?'Skizze':''].filter(Boolean).join(' · ');
@@ -2942,7 +3404,7 @@ async function syAuthed(method,path,body,extra){await syEnsure();let [c,j]=await
   if(c===401){await syToken('refresh_token',{refresh_token:SY.refresh});[c,j]=await syReq(method,path,body,true,extra);}
   if(c>=400)throw new SyncErr('Server-Fehler '+c+' '+((j&&(j.message||j.msg))||''),{auth:c===401});return j;}
 async function syPull(){const since=SY.lastPull?new Date(SY.lastPull-SYNC_OVERLAP).toISOString():'1970-01-01T00:00:00Z';let rows=[],off=0;const lim=200;
-  for(;;){const part=await syAuthed('GET','/rest/v1/docs?select=kind,id,data,deleted,updated_at&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc,kind.asc,id.asc&limit='+lim+'&offset='+off)||[];
+  for(;;){const part=await syAuthed('GET','/rest/v1/docs?select=kind,id,data,deleted,updated_at&kind=neq.verlauf&updated_at=gt.'+encodeURIComponent(since)+'&order=updated_at.asc,kind.asc,id.asc&limit='+lim+'&offset='+off)||[];
     rows=rows.concat(part);if(part.length<lim)return rows;off+=lim;}}
 async function syPush(docs){let batch=[],size=0;const send=async()=>{if(batch.length)await syAuthed('POST','/rest/v1/docs',batch,{'Prefer':'resolution=merge-duplicates,return=minimal'});batch=[];size=0;};
   for(const d of docs){const row={kind:d.kind,id:d.id,data:d.data,deleted:!!d.deleted,device:SY.device},n=JSON.stringify(row).length;if(batch.length&&size+n>900000)await send();batch.push(row);size+=n;}
@@ -2959,20 +3421,49 @@ function sySnapshot(){const snap={};
   if(S.schienenEigen&&Object.keys(S.schienenEigen).length)snap['settings/schienen']=['settings','schienen',{v:S.schienenEigen}];
   return snap;}
 const sySaved=d=>{const v=(d&&d.savedAt)||0;return v&&v<1e11?v*1000:v;};
-function syPlan(snap,rows){const H=SY.hashes||(SY.hashes={}),loc={},dirty=new Set(),apply=[],rh={},taken=new Set();
+/* ---------- Schutz vor Datenverlust: Zusammenführen + Verlauf ---------- */
+const MASS_KEYS=['schiene','hoehe','hmass','schL','abstand'].concat(SCH_BOG.map(([k])=>'schB_'+k));
+const posKey=p=>['bereich','raum','name'].map(k=>String((p&&p[k])||'').trim().toLowerCase()).join('|');
+function orderGehalt(o){const P=(o&&o.pos)||[];let n=P.length;P.forEach(q=>{if(q)MASS_KEYS.forEach(k=>{if(num(q[k])>0)n++;});});return n;}
+function orderMerge(win,lose){const m=clone(win),wp=Array.isArray(m.pos)?m.pos:[],used=new Set();let n=0;
+  for(const lp of (lose&&lose.pos)||[]){if(!lp||typeof lp!=='object')continue;const k=posKey(lp);let j=-1;
+    for(let i=0;i<wp.length;i++)if(!used.has(i)&&posKey(wp[i])===k){j=i;break;}
+    if(j<0){if(MASS_KEYS.some(f=>num(lp[f])>0)||(lp.fotos&&lp.fotos.length)){wp.push(clone(lp));used.add(wp.length-1);n++;}continue;}
+    used.add(j);const q=wp[j];
+    MASS_KEYS.forEach(f=>{if(!(num(q[f])>0)&&num(lp[f])>0){q[f]=lp[f];n++;}});
+    const fo=(q.fotos||[]).slice();(lp.fotos||[]).forEach(x=>{if(!fo.includes(x)){fo.push(x);n++;}});q.fotos=fo;
+    ['mnotiz','bem','skizze','montageart','schTyp'].forEach(f=>{if(!q[f]&&lp[f]){q[f]=lp[f];n++;}});}
+  const A=m.auftrag||(m.auftrag={});for(const [k,v] of Object.entries((lose&&lose.auftrag)||{}))if(v&&!A[k]){A[k]=v;n++;}
+  m.pos=wp;m.savedAt=Math.max(sySaved(win),sySaved(lose))+1;return [m,n];}
+function vlDoc(oid,o,grund,name){const ms=Date.now(),dev=SY.device||'ipad',A=clone((o&&o.auftrag)||{});
+  return {kind:'verlauf',id:oid+'~'+ms+'~'+dev,deleted:false,data:{oid,at:ms,saved:sySaved(o),dev,name:name||lkName(),grund,kunde:A.kunde||'',nr:A.nr||'',auftrag:A,pos:clone((o&&o.pos)||[])}};}
+function vlQueue(oid,o,grund,takt,art){if(!oid||!o||!Array.isArray(o.pos))return false;const T=SY.vlt||(SY.vlt={}),k=oid+(art||''),now=Date.now();
+  if(takt&&now-(T[k]||0)<takt)return false;T[k]=now;const q=SY.vlq||(SY.vlq=[]);q.push(vlDoc(oid,o,grund));if(q.length>25)q.splice(0,q.length-25);syStore();return true;}
+let syKonf=[],syVlPush=[];
+function syPlan(snap,rows){const H=SY.hashes||(SY.hashes={}),loc={},dirty=new Set(),apply=[],rh={},taken=new Set(),pushK=[];syKonf=[];syVlPush=[];
   for(const k in snap){loc[k]=snap[k][3]||syHash(snap[k][2]);if(loc[k]!==H[k])dirty.add(k);}
   for(const r of rows){const key=r.kind+'/'+r.id,del=!!r.deleted,h=del?null:(r.kind==='afoto'?'fix':syHash(r.data));
     if(del){if(key in snap){if(dirty.has(key))continue;apply.push([r.kind,r.id,null,true]);}rh[key]=null;taken.add(key);continue;}
     if(key in snap&&loc[key]===h){rh[key]=h;taken.add(key);continue;}
     if(!(key in snap)&&H[key]===h)continue;
-    if(dirty.has(key)&&!(r.kind==='order'&&sySaved(r.data)>sySaved(snap[key][2])))continue;
+    if(dirty.has(key)){const R=r.data,L=snap[key][2];
+      if(r.kind==='order'&&H[key]!==h&&R&&Array.isArray(R.pos)&&L&&Array.isArray(L.pos)){
+        /* hier UND auf einem anderen Gerät geändert → zusammenführen statt wegwerfen */
+        const [win,lose]=sySaved(R)>sySaved(L)?[R,L]:[L,R],[m,n]=orderMerge(win,lose),hm=syHash(m);
+        syKonf.push({id:r.id,kunde:(m.auftrag&&(m.auftrag.kunde||m.auftrag.nr))||'Auftrag',n});
+        syVlPush.push(vlDoc(r.id,L,'Fassung dieses Geräts vor dem Zusammenführen'),Object.assign(vlDoc(r.id,R,'Fassung vom anderen Gerät vor dem Zusammenführen','anderes Gerät'),{}));
+        syVlPush[syVlPush.length-1].id+='-x';
+        apply.push([r.kind,r.id,m,false]);pushK.push({kind:'order',id:r.id,data:m,deleted:false,_h:hm});rh[key]=hm;taken.add(key);continue;}
+      continue;}
     apply.push([r.kind,r.id,r.data,false]);rh[key]=h;taken.add(key);}
-  const push=[];for(const k of dirty){if(taken.has(k))continue;const [kind,id,data]=snap[k];push.push({kind,id,data,deleted:false,_h:loc[k]});}
+  const push=pushK;for(const k of dirty){if(taken.has(k))continue;const [kind,id,data]=snap[k];push.push({kind,id,data,deleted:false,_h:loc[k]});}
   for(const k of Object.keys(H)){if(!(k in snap)&&!taken.has(k)&&H[k]&&SYNC_DEL.includes(k.split('/')[0])){const i=k.indexOf('/');push.push({kind:k.slice(0,i),id:k.slice(i+1),data:{},deleted:true,_h:null});}}
   return [apply,push,rh];}
 function syApply(apply){if(!apply.length)return;let l=null,reload=null,vd=false;
   for(const [kind,id,data,del] of apply){
-    if(kind==='order'){if(!l)l=loadOrders();l=l.filter(x=>x.id!==id);
+    if(kind==='order'){if(!l)l=loadOrders();const alt=l.find(x=>x.id===id);
+      if(alt&&(del||(data&&orderGehalt(data)<orderGehalt(alt))))vlQueue(id,alt,del?'Stand vor dem Löschen auf einem anderen Gerät':'Stand vor dem Überschreiben durch ein anderes Gerät');
+      l=l.filter(x=>x.id!==id);
       if(!del&&data&&Array.isArray(data.pos)){const o=clone(data);o.id=id;if(o.savedAt&&o.savedAt<1e11)o.savedAt=Math.round(o.savedAt*1000);l.unshift(o);}
       if(S.orderId===id)reload=del?'del':'upd';}
     else if(kind==='gleiter'){S.customGl=(S.customGl||[]).filter(g=>g.id!==id);if(!del&&data)S.customGl.unshift(Object.assign(clone(data),{id}));}
@@ -2994,12 +3485,19 @@ let syBusy=false,syTimer=null,sySoonT=null;
 async function syncStart(){if(syBusy||!syOn())return;syBusy=true;syncUi('Gleiche ab …');
   try{await syEnsure();const rows=await syPull();const snap=sySnapshot();
     for(const id of await FDB.keys()){const k='afoto/'+id;if(SY.hashes[k])snap[k]=['afoto',id,{},'fix'];else{const v=await FDB.get(id);if(v)snap[k]=['afoto',id,{uri:v},'fix'];}}
-    const [apply,push,rh]=syPlan(snap,rows);
+    const [apply0,push,rh]=syPlan(snap,rows),konf=syKonf,vl=(SY.vlq||[]).concat(syVlPush);
     if(push.length)await syPush(push.map(({_h,...d})=>d));
+    if(vl.length){try{await syPush(vl);const sent=new Set(vl.map(d=>d.id));SY.vlq=(SY.vlq||[]).filter(d=>!sent.has(d.id));}catch(e){/* Verlauf darf den Abgleich nicht stören */SY.vlq=(SY.vlq||[]).concat(syVlPush);}}
+    /* Aufträge, die während des Abgleichs hier weiter bearbeitet wurden, nicht überschreiben (nächstes Mal zusammenführen) */
+    const jetzt={};loadOrders().forEach(o=>{if(o&&o.id){const d=clone(o);if(d.savedAt&&d.savedAt<1e11)d.savedAt=Math.round(d.savedAt*1000);jetzt['order/'+o.id]=syHash(d);}});
+    const weg=new Set(apply0.filter(a=>a[0]==='order'&&snap['order/'+a[1]]&&jetzt['order/'+a[1]]!==syHash(snap['order/'+a[1]][2])).map(a=>'order/'+a[1]));
+    const apply=apply0.filter(a=>!(a[0]==='order'&&weg.has('order/'+a[1])));weg.forEach(k=>delete rh[k]);
     for(const [kind,id,data,del] of apply)if(kind==='afoto'){if(del)await FDB.del(id);else if(data&&data.uri)await FDB.put(id,data.uri);}
     syApply(apply.filter(a=>a[0]!=='afoto'));
+    const kf=konf.filter(k=>!weg.has('order/'+k.id));
+    if(kf.length)setTimeout(()=>alert(kf.map(k=>'„'+k.kunde+'“ wurde hier und gleichzeitig auf einem anderen Gerät geändert.').join('\n')+'\n\nDie beiden Fassungen wurden zusammengeführt – keine Maße gehen verloren.\nBeide ursprünglichen Fassungen liegen im Verlauf (Knopf „🕘 Verlauf“).'),300);
     for(const [k,h] of Object.entries(rh)){if(h==null)delete SY.hashes[k];else SY.hashes[k]=h;}
-    for(const d of push){const k=d.kind+'/'+d.id;if(d._h==null)delete SY.hashes[k];else SY.hashes[k]=d._h;}
+    for(const d of push){const k=d.kind+'/'+d.id;if(weg.has(k)&&apply0.some(a=>a[0]==='order'&&'order/'+a[1]===k))continue;if(d._h==null)delete SY.hashes[k];else SY.hashes[k]=d._h;}
     SY.lastPull=Math.max(SY.lastPull||0,...rows.map(r=>syTs(r.updated_at)));SY.lastOk=Date.now();SY.lastErr='';}
   catch(e){if(e.auth&&!e.offline){SY.refresh='';SY.access='';}SY.lastErr=e.message||String(e);}
   finally{syBusy=false;syStore();syncUi();clearTimeout(syTimer);syTimer=setTimeout(syncStart,60000);}}
@@ -3028,7 +3526,314 @@ window.addEventListener('online',()=>syncStart());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncStart();else if(syOn())syncStart();});
 syncUi();setTimeout(syncStart,1500);
 
+/* ---------- Verlauf: frühere Stände eines Auftrags ---------- */
+(function(){const st=document.createElement('style');st.textContent=
+'#vl{position:fixed;inset:0;z-index:1200;background:rgba(20,26,38,.45);display:flex;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px 12px}'+
+'#vl .vl-box{background:var(--surface);color:var(--ink);border-radius:10px;width:min(980px,100%);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}'+
+'#vl .vl-hd{padding:14px 18px 6px;font-weight:700;font-size:18px}#vl .vl-info{padding:0 18px 8px;color:var(--muted);font-size:14px}'+
+'#vl .vl-mid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px;padding:0 18px;min-height:0;flex:1;overflow:hidden}'+
+'#vl .vl-list{overflow:auto;border:1px solid var(--line,#ccd);border-radius:8px}#vl .vl-list button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line,#ccd);border-radius:0;padding:12px;background:none;font-size:15px;min-height:48px}'+
+'#vl .vl-list button.on{background:var(--indigo,#3949ab);color:#fff}#vl .vl-pre{overflow:auto;border:1px solid var(--line,#ccd);border-radius:8px;padding:10px 12px;font-size:15px;white-space:pre-wrap}'+
+'#vl .vl-ft{display:flex;gap:10px;flex-wrap:wrap;padding:12px 18px 16px}#vl .vl-ft button{min-height:48px;font-size:16px}'+
+'@media (max-width:700px){#vl .vl-mid{grid-template-columns:1fr;grid-template-rows:minmax(120px,1fr) minmax(120px,1fr)}}';
+document.head.appendChild(st);})();
+function vlZeit(ms,lang){return new Date(ms||0).toLocaleString('de-DE',lang?{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function vlNum(v){const n=num(v);return n>0?String(Math.round(n*10)/10).replace('.',','):'—';}
+async function vlOpen(){
+  if(!S.orderId||S.isSample){alert('Bitte zuerst einen gespeicherten Auftrag öffnen.\nDer Verlauf gehört immer zu einem Auftrag.');return;}
+  clearTimeout(autoT);upsertOrder();
+  const oid=S.orderId,kd=S.auftrag.kunde||S.auftrag.nr||'Auftrag';let items=[],sel=0;
+  const el=document.createElement('div');el.id='vl';
+  el.innerHTML='<div class="vl-box"><div class="vl-hd">Frühere Stände von „'+esc(kd)+'“</div><div class="vl-info">lade Verlauf aus der Cloud …</div>'+
+    '<div class="vl-mid"><div class="vl-list"></div><div class="vl-pre"></div></div>'+
+    '<div class="vl-ft"><button type="button" class="primary" data-v="ok">Diesen Stand wiederherstellen</button><button type="button" data-v="x">Schließen</button></div></div>';
+  document.body.appendChild(el);
+  const info=el.querySelector('.vl-info'),list=el.querySelector('.vl-list'),pre=el.querySelector('.vl-pre');
+  const zeigen=()=>{list.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',i===sel));const d=items[sel];
+    if(!d){pre.textContent='';return;}
+    pre.textContent=(d.grund||'')+'\ngespeichert am '+vlZeit(d.at,1)+' auf '+(d.name||d.dev||'?')+'\n\n'+
+      (d.pos||[]).map(q=>{const wo=[q.bereich,q.raum].filter(Boolean).join(' ');const h=(q.hmode||'fertig')==='fertig'?q.hoehe:q.hmass;
+        return '• '+(wo?wo+' – ':'')+(q.name||'')+':  Schiene '+vlNum(q.schiene)+'  ·  Höhe '+vlNum(h)+(q.fotos&&q.fotos.length?'  ·  '+q.fotos.length+' Foto(s)':'');}).join('\n');};
+  const fuellen=server=>{const seen=new Set(),alle=[];
+    (SY.vlq||[]).filter(d=>d.data&&d.data.oid===oid).map(d=>Object.assign({},d.data,{_lokal:true,_id:d.id})).concat(server).forEach(d=>{const k=d._id||(d.at+'|'+d.dev);if(seen.has(k)||!Array.isArray(d.pos))return;seen.add(k);alle.push(d);});
+    alle.sort((a,b)=>(b.at||0)-(a.at||0));items=alle;sel=0;
+    list.innerHTML=alle.map((d,i)=>{const P=d.pos||[];let nm=0;P.forEach(q=>MASS_KEYS.forEach(k=>{if(q&&num(q[k])>0)nm++;}));
+      return '<button type="button" data-i="'+i+'"><b>'+esc(vlZeit(d.at))+'</b> · '+esc(d.name||d.dev||'?')+'<br><small>'+P.length+' Fenster, '+nm+' Maße'+(d._lokal?' · noch nicht hochgeladen':'')+'</small></button>';}).join('');
+    zeigen();};
+  list.onclick=e=>{const b=e.target.closest('button[data-i]');if(b){sel=+b.dataset.i;zeigen();}};
+  el.querySelector('[data-v="x"]').onclick=()=>el.remove();
+  el.querySelector('[data-v="ok"]').onclick=()=>{const d=items[sel];if(!d)return;
+    if(!confirm('Den Auftrag auf den Stand vom '+vlZeit(d.at,1)+' zurücksetzen?\n\nDer jetzige Stand wird vorher im Verlauf aufgehoben – du kannst also jederzeit wieder zurück.'))return;
+    vlQueue(oid,{id:oid,savedAt:Date.now(),auftrag:clone(S.auftrag),pos:clone(S.pos)},'Stand vor dem Wiederherstellen');
+    S.auftrag=clone(d.auftrag||{});S.pos=clone(d.pos);if(!S.pos.length)S.pos=[newPos()];S.pos.forEach(p=>{const n=newPos();for(const k in n)if(!(k in p))p[k]=n[k];});
+    S.sel=0;quickSig='';save();clearTimeout(autoT);upsertOrder();showSaved();fillForm();render();if(typeof syncSoon==='function')syncSoon();
+    el.remove();alert('Der frühere Stand ist wiederhergestellt und wird an alle Geräte übertragen.');};
+  fuellen([]);
+  if(!syOn()){info.textContent='Nicht in der Cloud angemeldet – es werden nur die Stände dieses Geräts gezeigt.';return;}
+  try{const rows=await syAuthed('GET','/rest/v1/docs?select=id,data,device,updated_at&kind=eq.verlauf&deleted=eq.false&id=like.'+encodeURIComponent(oid+'~*')+'&order=updated_at.desc&limit=80')||[];
+    fuellen(rows.map(r=>Object.assign({},r.data||{},{_id:r.id})));info.textContent=items.length?items.length+' Stände gefunden. Einen Stand antippen – rechts siehst du, was drinsteht.':'Für diesen Auftrag ist noch kein früherer Stand gespeichert.';}
+  catch(e){info.textContent='Cloud nicht erreichbar ('+(e.message||e)+') – nur Stände dieses Geräts.';}}
+document.getElementById('btnVl').onclick=vlOpen;
+
+/* ---------- Auftragssperre: welches Gerät hat den Auftrag gerade offen ---------- */
+var LK_MS=6*60*1000,lkId=null,lkFremd={},lkWarn=new Set();
+function lkName(){try{return localStorage.getItem('vorhangrechner.geraet')||'iPad';}catch(e){return 'iPad';}}
+function lkOk(){return syOn()&&!!SY.access&&Date.now()<SY.exp;}   /* Zugang wird nur vom normalen Abgleich erneuert */
+async function lkReq(method,path,body,extra,keep){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),5000);
+  try{const r=await fetch(syBase()+path,{method,headers:Object.assign({apikey:SY.key||SUPA_KEY,'Content-Type':'application/json',Accept:'application/json',Authorization:'Bearer '+SY.access},extra||{}),
+      body:body==null?undefined:JSON.stringify(body),signal:ac.signal,cache:'no-store',keepalive:!!keep});
+    if(r.status>=400)throw new Error('Sperre '+r.status);const t=await r.text();return t?JSON.parse(t):null;}finally{clearTimeout(tm);}}
+function lkAuswerten(rows,jetzt){const now=jetzt||Date.now(),out={};for(const r of rows||[]){const d=r.data||{},id=String(r.id||'');
+  if(r.deleted||!id.startsWith('lock:')||!d.dev||d.dev===SY.device)continue;const t=syTs(r.updated_at)||+d.t||0;if(now-t>LK_MS)continue;out[id.slice(5)]={name:d.name||d.dev,t,dev:d.dev};}return out;}
+function lkPut(oid,frei,keep){return lkReq('POST','/rest/v1/docs',[{kind:'settings',id:'lock:'+oid,data:frei?{}:{dev:SY.device,name:lkName(),t:Date.now()},deleted:false,device:SY.device}],{'Prefer':'resolution=merge-duplicates,return=minimal'},keep);}
+async function lkVon(oid){if(!oid||!lkOk())return null;try{return lkAuswerten(await lkReq('GET','/rest/v1/docs?select=id,data,deleted,updated_at&kind=eq.settings&id=eq.'+encodeURIComponent('lock:'+oid)))[oid]||null;}catch(e){return null;}}
+function lkAbgleich(){try{const oid=(!S.isSample&&S.orderId)||null,alt=lkId;if(oid===alt||!lkOk())return;lkId=oid;
+  (async()=>{try{if(alt)await lkPut(alt,true);if(oid)await lkPut(oid);}catch(e){}})();}catch(e){}}
+async function lkHolen(){if(!lkOk())return;try{const f=lkAuswerten(await lkReq('GET','/rest/v1/docs?select=id,data,deleted,updated_at&kind=eq.settings&id=like.'+encodeURIComponent('lock:*')));
+  if(lkId&&!f[lkId])await lkPut(lkId);
+  const ch=Object.keys(f).sort().join()!==Object.keys(lkFremd).sort().join();lkFremd=f;
+  if(S.orderId&&f[S.orderId]&&!lkWarn.has(S.orderId)){lkWarn.add(S.orderId);alert('Achtung: Dieser Auftrag ist gerade auch an „'+f[S.orderId].name+'“ geöffnet.\nWenn ihr beide ändert, gilt die zuletzt gespeicherte Fassung.');}
+  if(ch)renderOrders();}catch(e){}}
+function lkText(oid){const x=lkFremd&&lkFremd[oid];return x?' <span class="muted" style="font-size:.85rem">· offen an '+esc(x.name)+'</span>':'';}
+setInterval(()=>{lkAbgleich();lkHolen();},120000);setTimeout(()=>{lkAbgleich();lkHolen();},5000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'){if(lkId&&lkOk()){lkPut(lkId,true,true).catch(()=>{});lkId=null;}}else setTimeout(()=>{lkAbgleich();lkHolen();},2500);});
+{const g=document.getElementById('sy_geraet');g.value=lkName()==='iPad'?'':lkName();g.onchange=()=>{try{localStorage.setItem('vorhangrechner.geraet',g.value.trim()||'iPad');}catch(e){}if(lkId&&lkOk())lkPut(lkId).catch(()=>{});};}
+
 fillForm();render();applyKbdMode();showSaved();
+</script>
+<div class="am no-print" id="am" hidden role="dialog" aria-label="Aufmaß vor Ort"></div>
+<script>
+/* ---------- Aufmaß vor Ort: ein Fenster je Bildschirm ---------- */
+const AM_KEY='vb-aufmass';
+const AM={on:false,step:'start',f:'schiene',fresh:true,add:'',confirmDel:false,notiz:false};
+try{Object.assign(AM,JSON.parse(localStorage.getItem(AM_KEY))||{});}catch(e){}
+AM.add='';AM.confirmDel=false;
+function amStore(){try{localStorage.setItem(AM_KEY,JSON.stringify({on:AM.on,step:AM.step,f:AM.f}));}catch(e){}}
+const amEl=()=>document.getElementById('am');
+const amP=()=>S.pos[S.sel];
+const amHKey=p=>(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';
+const amHVal=p=>num(p[amHKey(p)]);
+const amFehlt=p=>!(num(p.schiene)>0)||!(amHVal(p)>0);
+const amNumTxt=v=>{const n=num(v);return n>0?String(Math.round(n*10)/10).replace('.',','):'';};
+function amNextRaum(r){r=String(r||'');const m=r.match(/(\d+)(\D*)$/);if(!m)return '';const n=String(+m[1]+1).padStart(m[1].length,'0');return r.slice(0,m.index)+n+m[2];}
+function amUniq(a){const s=new Set(),o=[];a.forEach(x=>{x=String(x||'').trim();if(x&&!s.has(x)){s.add(x);o.push(x);}});return o;}
+function amChange(){S.isSample=false;quickSig='';save();}
+/* neues Fenster: Bereich, Raum, Stoff, Band, Saum, Schals und Höhen-Art vom Vorgänger, Maße leer */
+function amNeu(von){const c=clone(von||newPos());
+  const name=amNextName(c.bereich,c.raum);
+  Object.assign(c,{name,schiene:'',hoehe:'',hmass:'',stk:1,fotos:[],skizze:null,mnotiz:'',bem:'',ca:false,geschnitten:false,genaeht:false,abstand:'',schL:'',schW2W:false,schUeb:''});
+  SCH_BOG.forEach(([k])=>{c['schB_'+k]='';});
+  return c;}
+function amNextName(b,r,skip){let mx=0;S.pos.forEach(q=>{if(q!==skip&&(q.bereich||'')===(b||'')&&(q.raum||'')===(r||'')){const m=String(q.name||'').match(/^Fenster\s+(\d+)$/i);if(m)mx=Math.max(mx,+m[1]);else mx=Math.max(mx,1);}});return 'Fenster '+(mx+1);}
+function amOpen(){
+  if(bauOn())setBau(false);
+  AM.on=true;if(!['start','fenster','liste','ende'].includes(AM.step))AM.step='start';
+  if(S.isSample){amNewOrder();AM.step='start';}
+  else if(!hasContent())AM.step='start';
+  amStore();document.body.classList.add('am-open');amEl().hidden=false;amDraw();}
+function amClose(){AM.on=false;amStore();amEl().hidden=true;document.body.classList.remove('am-open');
+  quickSig='';S.view='calc';save();fillForm();render();window.scrollTo({top:0});}
+function amNewOrder(){const am=S.am;document.getElementById('yesNew').click();S.am=am;const p=S.pos[0];Object.assign(p,{name:'Fenster 1',schiene:'',hoehe:'',hmass:''});
+  if(S.am&&S.am.hmode){p.hmode=S.am.hmode;['boden','schieneAbz','luft'].forEach(k=>{if(S.am[k]!=null)p[k]=S.am[k];});}
+  S.sel=0;S.isSample=false;save();}
+function amGo(step){AM.step=step;AM.add='';AM.confirmDel=false;AM.notiz=false;amStore();amDraw();const b=amEl().querySelector('.am-bd');if(b)b.scrollTop=0;}
+function amSel(i){AM.buf=null;S.sel=Math.max(0,Math.min(S.pos.length-1,i));AM.f=amFehlt(amP())&&num(amP().schiene)>0?'h':'schiene';AM.fresh=true;AM.add='';AM.confirmDel=false;AM.notiz=!!amP().mnotiz;save();amGo('fenster');}
+function amNext(){const p=amP();
+  if(S.sel<S.pos.length-1){amSel(S.sel+1);return;}
+  S.pos.push(amNeu(p));amChange();amSel(S.pos.length-1);}
+function amAddPos(){S.pos.push(amNeu(S.pos[S.pos.length-1]));amChange();amSel(S.pos.length-1);}
+/* ---------- Zeichnen ---------- */
+function amHead(title,sub,left){return '<div class="am-hd">'+(left||'')+'<div class="t"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+
+  '<button type="button" class="am-ic" data-am="close" title="Aufmaß beenden – zur normalen Ansicht" aria-label="Aufmaß beenden">✕</button></div>';}
+function amKopfSub(){const A=S.auftrag;return esc([A.kunde,A.nr].filter(Boolean).join(' · ')||'Neuer Auftrag');}
+function amDraw(){const el=amEl();if(!el||el.hidden)return;
+  const v={start:amVStart,fenster:amVFenster,liste:amVListe,ende:amVEnde}[AM.step]||amVStart;
+  const ob=el.querySelector('.am-bd'),st=ob&&AM.lastStep===AM.step&&AM.lastSel===S.sel?ob.scrollTop:0;
+  el.innerHTML='<div class="am-in">'+v()+'</div>';
+  {const nb=el.querySelector('.am-bd');if(nb)nb.scrollTop=st;AM.lastStep=AM.step;AM.lastSel=S.sel;}
+  if(typeof kb!=='undefined'&&kb.el&&!document.contains(kb.el)){kb.el=null;kbdBox.hidden=true;document.body.style.paddingBottom='';el.style.bottom='';}
+  if(AM.step==='fenster'){amThumbs();const inp=el.querySelector('.am-big input.act');
+    if(inp&&typeof laser!=='undefined'){if(laser.target&&laser.target!==inp)laser.target.classList.remove('lasertarget');laser.target=inp;if(laser.ch)inp.classList.add('lasertarget');}}
+  const fi=el.querySelector('[data-amfocus]');if(fi)try{fi.focus();}catch(e){}}
+function amVStart(){const A=S.auftrag,neu=S.isSample||!hasContent(),n=neu?0:S.pos.length,am=S.am||{},hm=am.hmode||(S.pos[0]&&S.pos[0].hmode)||'fertig';
+  const nr=String(A.nr||'').trim().toLowerCase(),vd=(typeof VD!=='undefined'&&VD.auftraege)||[];
+  const hit=nr&&vd.find(o=>String(o.nr||'').trim().toLowerCase()===nr);
+  const sugg=nr&&!hit?vd.filter(o=>String(o.nr||'').toLowerCase().includes(nr)||String(o.kunde||'').toLowerCase().includes(nr)).slice(0,5):[];
+  let h=amHead('Aufmaß vor Ort',neu?'Neuer Auftrag':n+' Fenster erfasst');
+  h+='<div class="am-bd">';
+  if(!neu)h+='<div class="am-card"><b>'+esc(A.kunde||'(ohne Kunde)')+'</b>'+(A.nr?' · '+esc(A.nr):'')+'<br><span class="muted">'+esc(A.lieferadresse||A.kundeAdresse||'')+'</span>'+
+    '<div class="am-row2" style="margin-top:8px"><button type="button" data-am="neu">Anderen / neuen Auftrag beginnen</button></div></div>';
+  h+='<div class="am-f"><label class="am-lb" for="am_nr">Auftrags-Nr. (Vendoc)</label><input id="am_nr" data-ama="nr" value="'+esc(A.nr||'')+'" autocomplete="off" placeholder="AU-…"></div>';
+  if(hit)h+='<div class="am-card"><span class="am-ok">✓ in der Vendoc-Liste</span><br><b>'+esc(vdAnz(hit.kunde))+'</b><br><span class="muted">'+esc([hit.lieferadresse,hit.betreff].filter(Boolean).join(' · '))+'</span>'+
+    ((A.kunde||'')!==vdAnz(hit.kunde)?'<div class="am-row2" style="margin-top:8px"><button type="button" class="primary" data-am="vdtake">Kunde und Adresse übernehmen</button></div>':'')+'</div>';
+  if(sugg.length)h+='<div class="am-chips">'+sugg.map(o=>'<button type="button" data-amvd="'+esc(o.nr)+'">'+esc(o.nr+' · '+vdAnz(o.kunde))+'</button>').join('')+'</div>';
+  h+='<div class="am-f"><label class="am-lb" for="am_kunde">Kunde</label><input id="am_kunde" data-ama="kunde" value="'+esc(A.kunde||'')+'" autocomplete="off"></div>';
+  h+='<div class="am-f"><label class="am-lb" for="am_adr">Lieferadresse / Baustelle</label><input id="am_adr" data-ama="lieferadresse" value="'+esc(A.lieferadresse||'')+'" autocomplete="off"></div>';
+  h+='<div><p class="am-lb">Höhe wird gemessen als</p><div class="am-chips">'+Object.entries(HMODES).map(([k,l])=>'<button type="button" data-amhm="'+k+'" class="'+(k===hm?'on':'')+'">'+esc(l)+'</button>').join('')+'</div>'+
+    '<p class="am-res">'+esc(HMODE_HINT[hm]||'')+'</p></div>';
+  if(hm!=='fertig'){const p0=Object.assign({},S.pos[0]||newPos(),am),ab=hoeheAbzuege(Object.assign({},p0,{hmode:hm}),hm).map(([k])=>k);
+    const fld=[['boden','Bodenhöhe','Bodenhöhe'],['schieneAbz','Schienenhöhe','Schienenhöhe'],['luft','Luft zum Boden','Luft zum Boden']].filter(([,,n])=>ab.includes(n));
+    h+='<div class="am-m" style="grid-template-columns:repeat('+fld.length+',minmax(0,1fr))">'+fld.map(([k,l])=>'<div class="am-f"><label class="am-lb" for="am_'+k+'">− '+l+' (cm)</label><input id="am_'+k+'" type="number" step="0.5" inputmode="decimal" data-amab="'+k+'" value="'+esc(String(p0[k]??''))+'"></div>').join('')+'</div>';}
+  h+='<p class="am-res">Stoff, Band, Saum und Gleiter stellst du später im Büro ein. Neue Fenster übernehmen sie vom vorigen Fenster.</p>';
+  h+='</div><div class="am-ft"><button type="button" class="go" data-am="start">'+(neu?'Aufmaß starten':'Weiter messen')+' →</button></div>';return h;}
+function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt(q)).length,hm=p.hmode||'fertig';
+  const left='<button type="button" class="am-ic" data-am="liste" title="Alle Fenster" aria-label="Alle Fenster">☰</button>';
+  let h=amHead('Fenster '+(S.sel+1)+' von '+n,amKopfSub()+' · '+done+' fertig',left)+'<div class="am-pg"><i style="width:'+Math.round(done/n*100)+'%"></i></div><div class="am-bd">';
+  const bereiche=amUniq(S.pos.map(q=>q.bereich));
+  h+='<div><p class="am-lb">Bereich</p><div class="am-chips">'+bereiche.map(b=>'<button type="button" data-amset="bereich" data-val="'+esc(b)+'" class="'+(b===(p.bereich||'')?'on':'')+'">'+esc(b)+'</button>').join('')+
+    (bereiche.length?'':['EG','OG','DG'].map(b=>'<button type="button" class="sug" data-amset="bereich" data-val="'+b+'">'+b+'</button>').join(''))+
+    '<button type="button" data-amadd="bereich" aria-label="Bereich eintippen">＋</button></div>'+amAddBox('bereich')+'</div>';
+  const raeume=amUniq(S.pos.filter(q=>(q.bereich||'')===(p.bereich||'')).map(q=>q.raum));
+  const last=raeume[raeume.length-1]||'',sug=amNextRaum(last);
+  h+='<div><p class="am-lb">Raum</p><div class="am-chips">'+raeume.slice(-8).map(r=>'<button type="button" data-amset="raum" data-val="'+esc(r)+'" class="'+(r===(p.raum||'')?'on':'')+'">'+esc(r)+'</button>').join('')+
+    (sug&&!raeume.includes(sug)?'<button type="button" class="sug" data-amset="raum" data-val="'+esc(sug)+'">'+esc(sug)+' (nächster)</button>':'')+
+    '<button type="button" data-amadd="raum" aria-label="Raum eintippen">＋</button></div>'+amAddBox('raum')+'</div>';
+  const lagen=amUniq(['Fenster 1','Fenster 2','Fenster 3','Balkontür','Terrassentür',...S.pos.filter(q=>(q.bereich||'')===(p.bereich||'')&&(q.raum||'')===(p.raum||'')).map(q=>q.name),p.name]);
+  h+='<div><p class="am-lb">Fenster / Lage</p><div class="am-chips">'+lagen.map(l=>'<button type="button" data-amset="name" data-val="'+esc(l)+'" class="'+(l===(p.name||'')?'on':'')+'">'+esc(l)+'</button>').join('')+
+    '<button type="button" data-amadd="name" aria-label="Lage eintippen">＋</button></div>'+amAddBox('name')+'</div>';
+  const hlab=hm==='fertig'?'Fertighöhe':'Höhe gemessen';
+  h+='<div class="am-m"><div><p class="am-lb">Deckbreite</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="schiene" aria-label="Deckbreite" class="'+(AM.f==='schiene'?'act':'')+(num(p.schiene)>0?'':' miss')+'" value="'+amNumTxt(p.schiene)+'"></div></div>'+
+    '<div><p class="am-lb">'+hlab+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="h" aria-label="'+hlab+'" class="'+(AM.f==='h'?'act':'')+(amHVal(p)>0?'':' miss')+'" value="'+amNumTxt(amHVal(p))+'"></div>'+
+    (hm!=='fertig'?'<div class="am-res">'+esc(HMODES_SHORT[hm])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'')+'</div>':'')+'</div></div>';
+  if(AM.f!=='schL')h+=amKeypad(p);
+  h+='<div><p class="am-lb">Aufteilung</p><div class="am-seg">'+[1,2,3,4].map(s=>'<button type="button" data-amschals="'+s+'" class="'+(num(p.schals)===s?'on':'')+'">'+s+(s===1?' Schal':' Schals')+'</button>').join('')+
+    '<button type="button" data-amschals="+" class="'+(num(p.schals)>4?'on':'')+'">'+(num(p.schals)>4?num(p.schals):'mehr')+'</button></div></div>';
+  h+='<div class="am-row2" style="justify-content:space-between"><div><p class="am-lb">Gleiche Fenster</p><div class="am-step"><button type="button" data-amstk="-1" aria-label="weniger">−</button><b>'+(num(p.stk)||1)+'</b><button type="button" data-amstk="1" aria-label="mehr">＋</button></div></div>'+
+    '<div><p class="am-lb">Montage</p><div class="am-chips">'+[['decke','Decke'],['wand','Wand'],['nische','Nische']].map(([k,l])=>'<button type="button" data-ammont="'+k+'" class="'+(p.montageart===k?'on':'')+'">'+l+'</button>').join('')+'</div></div></div>';
+  h+='<label class="check" style="font-size:1rem;min-height:40px;display:flex;align-items:center;gap:8px"><input type="checkbox" data-amca '+(p.ca?'checked':'')+' style="width:24px;height:24px"> nur ca.-Maß (noch nachmessen)</label>';
+  h+=amSchiene(p);
+  const nf=(p.fotos||[]).length;
+  h+='<div><p class="am-lb">Fotos'+(nf?' – '+nf+' bei diesem Fenster':'')+'</p><div class="am-act" style="grid-template-columns:2fr 1fr"><button type="button" class="primary" data-am="foto" style="background:var(--indigo);color:var(--surface);border-color:var(--indigo)">📷 Foto aufnehmen</button><button type="button" data-am="bib">🖼 Aus Bibliothek</button></div></div>'+
+    '<input type="file" id="am_foto" accept="image/*" capture="environment" hidden><input type="file" id="am_bib" accept="image/*" multiple hidden>';
+  if(nf)h+='<div class="am-thumbs" id="amThumbs">'+(p.fotos||[]).map(id=>'<img data-amimg="'+esc(id)+'" alt="Foto">').join('')+'</div>';
+  h+='<div class="am-act" style="grid-template-columns:1fr 1fr"><button type="button" data-am="notiz">✎ Notiz'+(p.mnotiz?' ✓':'')+'</button><button type="button" data-am="wievor"'+(S.sel?'':' disabled')+'>⧉ Wie vorher</button></div>';
+  if(AM.notiz||p.mnotiz)h+='<div class="am-f"><label class="am-lb" for="am_notiz">Notiz (Untergrund, Steckdose, Heizkörper …)</label><textarea id="am_notiz" data-amnotiz rows="2">'+esc(p.mnotiz||'')+'</textarea></div>';
+  h+=AM.confirmDel?'<div class="confirm">Fenster '+(S.sel+1)+' wirklich löschen? <button type="button" class="danger" data-am="delyes">Ja, löschen</button><button type="button" data-am="delno">Nein</button></div>'
+    :'<button type="button" class="am-link" data-am="del">Dieses Fenster löschen</button>';
+  h+='</div><div class="am-ft"><button type="button" data-am="prev" style="min-width:64px" aria-label="Voriges Fenster"'+(S.sel?'':' disabled')+'>←</button>'+
+    '<button type="button" class="go" data-am="next">'+(S.sel<n-1?'Nächstes Fenster →':'Nächstes Fenster ＋')+'</button></div>';
+  return h;}
+function amKeypad(p){return '<div class="am-kp">'+['7','8','9','bs','4','5','6','clr','1','2','3',',','0','ok'].map(k=>{
+      if(k==='bs')return '<button type="button" class="fn" data-amk="bs" aria-label="Löschen">⌫</button>';
+      if(k==='clr')return '<button type="button" class="fn" data-amk="clr">C</button>';
+      if(k==='ok')return '<button type="button" class="ok" data-amk="ok">'+(AM.f==='schiene'?'Weiter zur Höhe ↓':AM.f==='h'&&schById(p.schTyp)?'Weiter zur Schiene ↓':'Fertig ✓')+'</button>';
+      if(k==='0')return '<button type="button" class="z" data-amk="0">0</button>';
+      return '<button type="button" data-amk="'+k+'">'+k+'</button>';}).join('')+'</div>';}
+function amSchiene(p){const R=schById(p.schTyp),used=amUniq(S.pos.map(q=>q.schTyp)).filter(id=>schById(id));
+  let h='<div class="am-sch" id="amSch"><p class="am-lb" style="margin:0">Schiene</p><div class="am-chips"><button type="button" data-amsch="" class="'+(R?'':'on')+'">keine</button>'+
+    used.map(id=>'<button type="button" data-amsch="'+esc(id)+'" class="'+(p.schTyp===id?'on':'')+'">Leha '+esc(schById(id).n)+'</button>').join('')+'</div>'+
+    '<select data-amschsel aria-label="Andere Schiene wählen"><option value="">Andere Schiene wählen …</option>'+SCHIENEN.map(r=>'<option value="'+r.id+'"'+(p.schTyp===r.id?' selected':'')+'>Leha '+esc(r.n)+' – '+esc(r.typ)+'</option>').join('')+'</select>';
+  if(R){const c=schCalc(p);
+    h+='<div class="am-m"><div><p class="am-lb">Schienenlänge</p><div class="am-big sm"><input type="text" readonly inputmode="none" data-amf="schL" aria-label="Schienenlänge" class="'+(AM.f==='schL'?'act':'')+'" value="'+amNumTxt(p.schL)+'" placeholder="'+amNumTxt(p.schiene)+'"></div>'+
+      '<div class="am-res">leer = Deckbreite'+(num(p.schiene)>0?' ('+amNumTxt(p.schiene)+' cm)':'')+'</div>'+(AM.f==='schL'?amKeypad(p):'')+'</div>'+
+      '<div><p class="am-lb">Läufe</p><div class="am-seg">'+R.lauf.map(n=>'<button type="button" data-amlauf="'+n+'" class="'+(c.lauf===n?'on':'')+'">'+n+'-läufig</button>').join('')+'</div>'+
+      '<label class="check" style="margin-top:8px;display:flex;align-items:center;gap:8px;min-height:40px"><input type="checkbox" data-amw2w '+(p.schW2W?'checked':'')+' style="width:22px;height:22px"> Wand zu Wand (−1 cm)</label></div></div>';
+    h+='<div><p class="am-lb">Farbe</p><div class="am-chips">'+['weiß','alu natur','schwarz','silber'].map(f=>'<button type="button" data-amfarbe="'+f+'" class="'+(((p.schFarbe||'weiß')===f)?'on':'')+'">'+f+'</button>').join('')+'</div></div>';
+    const bogs=SCH_BOG.filter(([k])=>k==='rund'?(R.bog.rund1||R.bog.rund2):R.bog[k]);
+    if(bogs.length)h+='<div><p class="am-lb">Bögen je Fenster</p><div class="am-bog">'+bogs.map(([k,t])=>'<div><span>'+esc(t.replace('Runde ',''))+'</span><div class="am-step"><button type="button" data-ambog="'+k+'" data-d="-1" aria-label="weniger">−</button><b>'+(num(p['schB_'+k])||0)+'</b><button type="button" data-ambog="'+k+'" data-d="1" aria-label="mehr">＋</button></div></div>').join('')+'</div></div>';
+    if(R.mont==='decke'&&p.montageart==='wand')h+='<div class="warn">Diese Schiene ist laut Leha nur für Deckenmontage.</div>';
+    h+='<div class="am-res" id="amSchKurz">'+esc(schKurz(p)||'')+'</div>';}
+  return h+'</div>';}
+function amAddBox(k){if(AM.add!==k)return '';return '<div class="am-add" style="margin-top:7px"><input id="am_addtxt" data-amfocus autocomplete="off" placeholder="'+({bereich:'z. B. OG3',raum:'z. B. Zi. 301',name:'z. B. Fenster links'}[k])+'"><button type="button" class="primary" data-am="addok">OK</button></div>';}
+function amVListe(){let h=amHead('Alle Fenster ('+S.pos.length+')',amKopfSub(),'<button type="button" class="am-ic" data-am="zurueck" aria-label="Zurück zum Fenster">←</button>')+'<div class="am-bd" style="gap:0">';
+  let last=null;S.pos.forEach((q,i)=>{const b=q.bereich||'ohne Bereich';if(b!==last){h+='<div class="am-gh">'+esc(b)+'</div>';last=b;}
+    const f=amFehlt(q);
+    h+='<div class="am-li'+(i===S.sel?' cur':'')+'" data-amjump="'+i+'" role="button" tabindex="0"><span class="n">'+(i+1)+'</span><div class="x"><b>'+esc([q.raum,q.name].filter(Boolean).join(' · ')||'Fenster')+'</b><span>'+
+      (num(q.schiene)>0?amNumTxt(q.schiene):'—')+' × '+(amHVal(q)>0?amNumTxt(hoeheFertig(q)):'—')+' cm · '+num(q.schals)+(num(q.schals)===1?' Schal':' Schals')+(num(q.stk)>1?' · '+num(q.stk)+' Stk':'')+((q.fotos||[]).length?' · 📷 '+q.fotos.length:'')+(schById(q.schTyp)?'<br>'+esc(schKurz(q)):'')+'</span></div>'+
+      (f?'<span class="am-wr">Maß fehlt</span>':q.ca?'<span class="am-wr">ca.</span>':'<span class="am-ok">✓</span>')+'</div>';});
+  h+='</div><div class="am-ft"><button type="button" data-am="add" style="flex:1">＋ Fenster</button><button type="button" class="go" data-am="ende">Aufmaß abschließen</button></div>';return h;}
+function amVEnde(){const f=S.pos.filter(amFehlt),ca=S.pos.filter(q=>q.ca&&!amFehlt(q)),st=S.pos.reduce((a,q)=>a+num(q.schals)*(num(q.stk)||1),0),fo=S.pos.reduce((a,q)=>a+(q.fotos||[]).length,0);
+  let h=amHead('Aufmaß abschließen',amKopfSub())+'<div class="am-bd">';
+  h+='<div class="am-met"><div><span>Fenster</span><b>'+S.pos.reduce((a,q)=>a+(num(q.stk)||1),0)+'</b></div><div><span>Schals</span><b>'+st+'</b></div><div><span>Fotos</span><b>'+fo+'</b></div></div>';
+  if(f.length)h+='<div class="warn">'+f.length+' Fenster ohne Maß: '+f.map(q=>esc((S.pos.indexOf(q)+1)+'. '+[q.raum,q.name].filter(Boolean).join(' '))).join(', ')+'</div>';
+  if(ca.length)h+='<div class="warn">'+ca.length+' Fenster nur mit ca.-Maß – später nachmessen.</div>';
+  if(!f.length&&!ca.length)h+='<div class="am-card"><span class="am-ok">✓ Alle Maße vollständig</span></div>';
+  h+='<p class="am-res" style="font-size:.95rem;line-height:1.6">Beim Speichern wird der Auftrag gesichert und – wenn der Abgleich eingerichtet ist – an alle PCs und iPads übertragen.<br>Im Büro geht es in der normalen Ansicht weiter: Stoff, Band, Gleiter, Nähzettel.</p>';
+  h+='</div><div class="am-ft"><button type="button" data-am="liste" style="flex:1">Zur Liste</button><button type="button" class="go" data-am="fertig">Speichern und fertig</button></div>';return h;}
+function amThumbs(){document.querySelectorAll('#am [data-amimg]').forEach(async img=>{try{const v=await FDB.get(img.dataset.amimg);if(v)img.src=v;}catch(e){}});}
+/* ---------- Eingaben ---------- */
+function amSetNum(key,val){const p=amP();if(key==='h')key=amHKey(p);/* schiene, schL bleiben */p[key]=val===''?'':num(val);amChange();}
+function amKey(k){const p=amP();
+  if(k==='ok'){if(AM.f==='schiene'){AM.f='h';}else if(AM.f==='h'&&schById(p.schTyp)){AM.f='schL';}else{AM.f='';}AM.fresh=true;AM.buf=null;amDraw();
+    if(AM.f==='schL'){const e=document.getElementById('amSch');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});}return;}
+  if(!AM.f){AM.f=num(p.schiene)>0?'h':'schiene';AM.fresh=true;AM.buf=null;amDraw();}
+  const key=AM.f==='h'?amHKey(p):AM.f==='schL'?'schL':'schiene',alt=num(p[key])>0?String(num(p[key])):'';
+  let s=AM.fresh?'':(AM.buf!=null?AM.buf:alt);
+  if(k==='clr')s='';
+  else if(k==='bs'){if(AM.fresh)s=alt;s=s.slice(0,-1);}
+  else if(k===','){if(!s.includes('.'))s=(s||'0')+'.';}
+  else if(/^\d$/.test(k)){if(s.replace('.','').length<6)s+=k;}
+  AM.fresh=false;AM.buf=s;p[key]=s===''?'':num(s);amChange();amUpdNum(s);}
+function amUpdNum(s){const p=amP(),inp=document.querySelector('#am .am-big input.act');if(!inp){amDraw();return;}
+  if(AM.f==='schL'){inp.value=s.replace('.',',');const k=document.getElementById('amSchKurz');if(k)k.textContent=schKurz(p)||'';return;}
+  inp.value=s.replace('.',',');inp.classList.toggle('miss',!(num(s)>0));
+  const res=inp.closest('.am-big').parentElement.querySelector('.am-res');if(res&&AM.f==='h')res.innerHTML=esc(HMODES_SHORT[p.hmode])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'');
+  const pg=document.querySelector('#am .am-pg i');if(pg){const d=S.pos.filter(q=>!amFehlt(q)).length;pg.style.width=Math.round(d/S.pos.length*100)+'%';}}
+function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-amf]');if(!t||!amEl().contains(t))return;const d=t.dataset,p=amP();
+  if(d.amf){AM.f=d.amf;AM.fresh=true;AM.buf=null;amDraw();return;}
+  if(d.amk){amKey(d.amk);return;}
+  if(d.amjump!=null){amSel(+d.amjump);return;}
+  if(d.amset){const v=d.val;if(d.amset==='raum'&&p.raum!==v){p.raum=v;if(/^Fenster \d+$/i.test(p.name||''))p.name=amNextName(p.bereich,v,p);}else if(d.amset==='bereich'&&p.bereich!==v){p.bereich=v;}else p[d.amset]=v;AM.add='';amChange();amDraw();return;}
+  if(d.amadd){AM.add=AM.add===d.amadd?'':d.amadd;amDraw();return;}
+  if(d.amschals){if(d.amschals==='+'){const s=num(p.schals);p.schals=s<5?5:s>=10?5:s+1;}else p.schals=+d.amschals;amChange();amDraw();return;}
+  if(d.amstk){p.stk=Math.max(1,(num(p.stk)||1)+(+d.amstk));amChange();amDraw();return;}
+  if(d.amsch!=null){p.schTyp=d.amsch;if(d.amsch){const R=schById(d.amsch);if(!R.lauf.includes(Math.trunc(num(p.schLauf))))p.schLauf=R.lauf[R.lauf.length-1]===2&&num(p.schals)>1?2:R.lauf[0];}amChange();amDraw();return;}
+  if(d.amlauf){p.schLauf=+d.amlauf;amChange();amDraw();return;}
+  if(d.amfarbe){p.schFarbe=d.amfarbe;amChange();amDraw();return;}
+  if(d.ambog){const k='schB_'+d.ambog;p[k]=Math.max(0,(num(p[k])||0)+(+d.d));if(!p[k])p[k]='';amChange();amDraw();return;}
+  if(d.ammont){p.montageart=p.montageart===d.ammont?'':d.ammont;amChange();amDraw();return;}
+  if(d.amhm){const neu=d.amhm;S.am=Object.assign(S.am||{},{hmode:neu});
+    S.pos.forEach(q=>{if(!(amHVal(q)>0)){q.hmode=neu;['boden','schieneAbz','luft'].forEach(k=>{if(S.am[k]!=null)q[k]=S.am[k];});}});amChange();amDraw();return;}
+  if(d.amvd){S.auftrag.nr=d.amvd;amChange();amDraw();return;}
+  const a=d.am;if(!a)return;
+  if(a==='close'){amClose();return;}
+  if(a==='neu'){amNewOrder();amDraw();return;}
+  if(a==='vdtake'){const o=VD.auftraege.find(x=>String(x.nr||'').trim().toLowerCase()===String(S.auftrag.nr||'').trim().toLowerCase());if(o){const A=S.auftrag;
+      A.kunde=vdAnz(o.kunde);A.nr=o.nr;if(o.lieferadresse)A.lieferadresse=o.lieferadresse;if(o.betreff)A.betreff=o.betreff;if(o.lieferdatum&&!A.termin)A.termin=deToIso(o.lieferdatum);
+      const k=VD.kontakte.find(x=>vdAnz(x.name)===vdAnz(o.kunde));A.kundeVendoc=k?k.name:o.kunde;amChange();}amDraw();return;}
+  if(a==='start'){S.isSample=false;if(!S.orderId)upsertOrder();amChange();amSel(Math.min(S.sel,S.pos.length-1));return;}
+  if(a==='liste'){amGo('liste');return;}
+  if(a==='zurueck'){amGo('fenster');return;}
+  if(a==='ende'){amGo('ende');return;}
+  if(a==='add'){amAddPos();return;}
+  if(a==='next'){amNext();return;}
+  if(a==='prev'){if(S.sel>0)amSel(S.sel-1);return;}
+  if(a==='wievor'&&S.sel>0){const v=S.pos[S.sel-1];['schiene','hoehe','hmass','hmode','boden','schieneAbz','luft','schals','montageart','schTyp','schL','schLauf','schW2W','schFarbe','schLief'].concat(SCH_BOG.map(([k])=>'schB_'+k)).forEach(k=>p[k]=v[k]);AM.fresh=true;amChange();amDraw();return;}
+  if(a==='foto'){document.getElementById('am_foto').click();return;}
+  if(a==='bib'){document.getElementById('am_bib').click();return;}
+  if(a==='notiz'){AM.notiz=true;amDraw();const ta=document.getElementById('am_notiz');if(ta)ta.focus();return;}
+  if(a==='del'){AM.confirmDel=true;amDraw();return;}
+  if(a==='delno'){AM.confirmDel=false;amDraw();return;}
+  if(a==='delyes'){if(S.pos.length===1){S.pos[0]=amNeu(S.pos[0]);S.pos[0].name='Fenster 1';}else S.pos.splice(S.sel,1);S.sel=Math.min(S.sel,S.pos.length-1);amChange();amSel(S.sel);return;}
+  if(a==='addok'){const inp=document.getElementById('am_addtxt'),v=inp?inp.value.trim():'';if(v){const k=AM.add;if(k==='raum'&&p.raum!==v){p.raum=v;if(/^Fenster \d+$/i.test(p.name||''))p.name=amNextName(p.bereich,v,p);}else p[k]=v;amChange();}AM.add='';amDraw();return;}
+  if(a==='fertig'){AM.step='start';upsertOrder();save();if(typeof syncSoon==='function')syncSoon();if(typeof lkAbgleich==='function')lkAbgleich();amClose();
+    const st=document.getElementById('saveState');if(st){st.textContent='✓ Aufmaß gespeichert';}return;}
+}
+function amInput(e){const t=e.target;if(!amEl().contains(t))return;const d=t.dataset;
+  if(d.ama!=null){S.auftrag[d.ama]=t.value;amChange();if(d.ama==='nr'){clearTimeout(amInput.t);amInput.t=setTimeout(()=>{const pos=t.selectionStart;amDraw();const n=document.getElementById('am_nr');if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(_){}}},500);}return;}
+  if(d.amab!=null){S.am=Object.assign(S.am||{},{[d.amab]:num(t.value)});S.pos.forEach(q=>{if(!(amHVal(q)>0)||q===amP())q[d.amab]=num(t.value);});amChange();return;}
+  if(d.amnotiz!=null){amP().mnotiz=t.value;amChange();return;}
+  if(d.amf){/* Laser schreibt direkt ins Feld */const v=t.value;AM.f=d.amf;amSetNum(d.amf,v);AM.fresh=true;
+    t.classList.toggle('miss',!(num(v)>0));const p=amP();const res=t.closest('.am-big').parentElement.querySelector('.am-res');if(res&&d.amf==='h')res.innerHTML=esc(HMODES_SHORT[p.hmode])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'');
+    if(d.amf==='schiene'&&num(v)>0){AM.f='h';setTimeout(amDraw,600);}else if(d.amf==='schL'){const k=document.getElementById('amSchKurz');if(k)k.textContent=schKurz(amP())||'';}return;}
+}
+function amChangeEv(e){const t=e.target;if(!amEl().contains(t))return;
+  if(t.matches('[data-amca]')){amP().ca=t.checked;amChange();return;}
+  if(t.matches('[data-amw2w]')){amP().schW2W=t.checked;amChange();amDraw();return;}
+  if(t.matches('[data-amschsel]')){const p=amP(),v=t.value;if(v){p.schTyp=v;const R=schById(v);if(!R.lauf.includes(Math.trunc(num(p.schLauf))))p.schLauf=R.lauf.includes(2)&&num(p.schals)>1?2:R.lauf[0];amChange();}amDraw();return;}
+  if(t.id==='am_foto'||t.id==='am_bib'){const files=[...t.files];const q=amP();(async()=>{for(const f of files){try{const uri=await resizeToJpeg(f,1600),id=newId('f');await FDB.put(id,uri);q.fotos=(q.fotos||[]).concat(id);}catch(err){}}
+    amChange();if(typeof syncSoon==='function')syncSoon();amDraw();})();}}
+document.addEventListener('click',e=>{if(AM.on&&amEl()&&!amEl().hidden)amClick(e);});
+document.addEventListener('input',e=>{if(AM.on)amInput(e);});
+document.addEventListener('change',e=>{if(AM.on)amChangeEv(e);});
+document.addEventListener('keydown',e=>{if(!AM.on||amEl().hidden)return;const t=e.target;
+  if(t&&t.id==='am_addtxt'&&e.key==='Enter'){e.preventDefault();amEl().querySelector('[data-am="addok"]').click();return;}
+  if(AM.step!=='fenster'||(t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!t.readOnly))))return;
+  if(/^[0-9]$/.test(e.key)){amKey(e.key);e.preventDefault();}else if(e.key===','||e.key==='.'){amKey(',');e.preventDefault();}
+  else if(e.key==='Backspace'){amKey('bs');e.preventDefault();}else if(e.key==='Enter'){amKey('ok');e.preventDefault();}});
+document.getElementById('btnAm').onclick=amOpen;
+if(bauOn())setBau(false);
+if(AM.on)amOpen();
 </script>
 
 <script>

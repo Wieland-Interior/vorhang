@@ -121,7 +121,7 @@ Montage-Etiketten mit QR-Code
   Montagetermin, Bemerkung). Dort "Drucken" tippen.
 - Alle Etiketten eines Auftrags auf einmal: Reiter "Nähzettel" ->
   "Montage-Etiketten" (iPad) bzw. "Montage-Etiketten drucken" (Windows).
-- Etikettengröße oben auswählen (voreingestellt 102 × 156 mm hoch), außerdem Brother 62 mm Endlos, Dymo 99012,
+- Etikettengröße oben auswählen (voreingestellt 100 × 150 mm hoch = 10 × 15 cm; 102 × 156 mm gibt es weiterhin), außerdem Brother 62 mm Endlos, Dymo 99012,
   Dymo 99014, 100 × 50 mm oder A4-Bogen 2 × 4. Im Druckdialog dasselbe
   Papierformat und 100 % / ohne Rand wählen.
 - "je Schal ein Etikett": bei 2 Schals je ein Etikett "links" und "rechts".
@@ -388,3 +388,87 @@ Aufmaßblatt: Skizze und Fotos stehen rechts untereinander, die Angaben links.
 Stoffbild aus dem Internet: "🔎 Bild im Internet suchen" öffnet die Google-Bildersuche mit Lieferant (aus Vendoc) und Artikel.
 Passendes Bild kopieren (PC: Rechtsklick → "Bild kopieren", iPad: lange drücken → "Kopieren") und im Programm "📋 Bild einfügen" tippen
 (am PC geht auch Strg+V auf der Seite Berechnen). Bitte nur Bilder verwenden, die Sie verwenden dürfen.
+
+
+NÄHZETTEL: ZWEITER QR-CODE "GODEX"
+Rechts oben bei jeder Position stehen jetzt zwei QR-Codes:
+  HANDY  – wie bisher, öffnet das Montage-Etikett auf Handy/Tablet
+  GODEX  – für den GoDEX-Etikettendrucker im Stand-alone-Betrieb (ohne PC).
+Einrichtung siehe "GoDEX-Etikett einrichten.txt" im Windows-Paket.
+Nähzettel: Rechts oben steht nur noch EIN QR-Code "ETIKETT" – für den GoDEX-Drucker (Stand-alone).
+Der frühere Handy-QR-Code ist entfallen. Montage-Etikett: lange Kundennamen werden kleiner gesetzt, die Linie läuft nicht mehr durch den Namen.
+Nähzettel: Bei 2 Schals je Schal ein QR-Code ("◀ LINKS" / "RECHTS ▶") – der GoDEX druckt so das Etikett mit der richtigen Seite.
+GoDEX-QR-Code: am Ende steht zusätzlich die Druckmenge (Antwort auf die Frage "Print Quantity" des Druckers). Anleitung "GoDEX-Etikett einrichten.txt" mit genauen GoLabel-Schritten.
+
+NEU: Lieferadresse und Betreff
+- Im Auftragskopf gibt es zwei neue Felder: Lieferadresse und Betreff.
+- Beim Übernehmen eines Vendoc-Auftrags werden beide automatisch ausgefüllt.
+- Beide stehen oben im Kopf des Nähzettels.
+
+NEU: Kissen (Reiter „Kissen“)
+- Formen: eckig, rund, Nackenrolle, Sitzkissen mit Steg.
+- Rand: Keder (Kissenstoff), Paspel/Keder in anderem Stoff, Fransen-Borte, Biese, Stehsaum 2 cm.
+- Verschluss: Reißverschluss (Meterware + Schieber), Hotelverschluss oder zugenäht.
+- Nahtzugabe 1 cm rundum ist im Zuschnitt enthalten, Inlett wird 5 cm größer gerechnet (Schaumstoff genau nach Maß).
+- Stoffbedarf: Teile werden nebeneinander auf die Stoffbreite gelegt, mit Rapport, plus Schrägstreifen für Keder.
+- Kissen stehen auf dem Nähzettel (eigene Seite je Kissen, mit Skizze und GoDEX-QR „KISSEN“), auf der Zuschnittliste und der Materialliste.
+- „Kissen-Nähzettel drucken“ druckt nur die Kissen.
+- Kissen-Etikett: gleiche GoDEX-Vorlage. Bei Deckbreite/Fertighöhe steht dann B/H (D = Durchmesser, L = Länge, T = Tiefe), unten „KISSEN“.
+- Standardmaße (z. B. 40 × 40, 45 × 45, 50 × 50) oben in jeder Kissen-Karte einfach anklicken.
+- Sitzkissen: Steg des Bezugs wird 1 cm niedriger als der Schaumstoff zugeschnitten, damit er straff sitzt.
+- Kissen: Stoffbild wie beim Vorhang (Bild einfügen / im Internet suchen mit Lieferant aus Vendoc). Gleicher Stoff bei Vorhang und Kissen = gleiches Bild.
+
+NEU: alle Vorhangbänder aus dem Bandex-Shop (256 statt 108)
+- Dazu neue Bandarten: Flachfalte, Minifalte (Falte an Falte), Velours-Band, Stegband, Zwei-in-Einem-Band, Taschenband.
+
+NEU: Auftragssperre
+- Ist ein Auftrag an einem anderen PC oder iPad offen, steht in der Auftragsliste „offen an <Name>“.
+- Beim Öffnen so eines Auftrags fragt die App vorher. „OK“ öffnet trotzdem (dann gilt die zuletzt
+  gespeicherte Fassung), „Abbrechen“ lässt ihn zu.
+- Im Abgleich unter „Name dieses Geräts“ einen Namen eintragen, z. B. „iPad Werkstatt“ –
+  den sehen die anderen Geräte.
+- Wird die App verlassen oder ein anderer Auftrag geöffnet, ist der Auftrag wieder frei.
+  Ohne Lebenszeichen gilt er nach 6 Minuten automatisch als frei.
+
+NEU: Aufmaß vor Ort (ersetzt die Baustellen-Ansicht)
+Oben auf „📐 Aufmaß vor Ort“ tippen. Ein Fenster pro Bildschirm, große Tasten:
+1. Auftrag: Auftrags-Nr. eingeben – steht sie in der Vendoc-Auftragsliste, „Kunde und Adresse übernehmen“.
+   Einmal wählen, wie die Höhe gemessen wird (Fertighöhe oder Raumhöhe mit Abzügen). „Aufmaß starten“.
+2. Fenster messen: Bereich, Raum und Lage antippen (der nächste Raum wird vorgeschlagen, „＋“ für eigene).
+   Deckbreite über den Zahlenblock, „Weiter zur Höhe“, Höhe, Schals antippen.
+   „Wie vorher“ übernimmt die Maße vom vorigen Fenster. Foto und Notiz direkt beim Fenster.
+   Mit dem Bosch-Laser: Feld antippen, messen – der Wert wird eingetragen.
+   „Nächstes Fenster“ legt ein neues an und übernimmt Bereich, Raum, Stoff, Band und Saum.
+3. ☰ Liste: alle Fenster, gelb = Maß fehlt. Antippen springt hin.
+4. Abschließen: zeigt, was fehlt, und speichert. ✕ oben rechts führt jederzeit zur normalen Ansicht.
+Im Büro geht es in der normalen Ansicht weiter (Stoff, Band, Gleiter, Nähzettel) – es sind dieselben Daten.
+
+GEÄNDERT: Tabelle „Fenster erfassen“ springt nicht mehr
+Wird Bereich oder Raum geändert, ordnet sich die Tabelle erst neu, wenn man die Tabelle verlässt.
+Nach einem Neuaufbau ist die Tabelle kurz (⅓ Sekunde) gegen Antippen gesperrt, damit kein falsches Feld getroffen wird.
+
+NEU: Schiene im „Aufmaß vor Ort“
+Bei jedem Fenster unten der Abschnitt „Schiene“: Schiene antippen (oder „Andere Schiene wählen …“),
+Schienenlänge über den Zahlenblock (leer = Deckbreite), Läufe, Wand zu Wand (−1 cm), Farbe und Bögen.
+Nach der Höhe führt „Weiter zur Schiene“ direkt zur Länge. Das nächste Fenster übernimmt Schiene, Läufe und Farbe,
+„Wie vorher“ übernimmt auch Länge und Bögen. In der Liste steht die Schiene unter jedem Fenster.
+Außerdem: Die Bildschirm-Tastatur verschwindet nicht mehr schlagartig beim Wechsel zwischen Feldern
+(die Seite springt dadurch nicht mehr unter dem Finger weg).
+
+NEU: Fotos direkt aufnehmen oder aus der Bibliothek
+Beim Aufmaß vor Ort und in der Karte „Aufmaß vor Ort“: „📷 Foto aufnehmen“ öffnet sofort die Kamera,
+„🖼 Aus Bibliothek“ die Fotos-App (mehrere auf einmal möglich). Das Foto wird bei dem Fenster gespeichert,
+das gerade offen ist, und erscheint als kleines Bild darunter.
+
+
+NEU: Keine verlorenen Maße mehr + Verlauf („🕘 Verlauf“)
+1) Wird ein Auftrag auf zwei Geräten geändert (z. B. Surface auf der Baustelle ohne Internet und gleichzeitig
+   im Büro), werden die beiden Fassungen jetzt ZUSAMMENGEFÜHRT statt dass eine die andere überschreibt.
+   Maße, Fotos und Notizen gehen dabei nicht verloren. Es erscheint ein kurzer Hinweis.
+2) Knopf „🕘 Verlauf“ oben: zeigt frühere Stände des offenen Auftrags (Datum, Uhrzeit, Gerät, Anzahl Maße).
+   Stand antippen → rechts sieht man alle Fenster mit Maßen → „Diesen Stand wiederherstellen“.
+   Der jetzige Stand wird vorher selbst im Verlauf aufgehoben – man kann also immer wieder zurück.
+   Stände werden gemerkt: spätestens alle 10 Minuten beim Bearbeiten, sofort wenn Maße/Fenster gelöscht
+   werden, und bevor ein anderes Gerät einen Auftrag mit weniger Maßen überschreibt.
+   Der Verlauf liegt in der Cloud und ist auf jedem PC und iPad gleich.
+WICHTIG: Bitte ALLE Geräte aktualisieren (Server-Version und iPads), damit der Schutz überall greift.

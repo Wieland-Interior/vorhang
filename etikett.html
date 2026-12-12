@@ -26,11 +26,16 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 system-ui,-
 .lbl.hoch .tx{gap:1.4mm;flex:1 1 auto;min-height:0;overflow:hidden}
 .lbl.hoch .qrw{flex:0 0 auto}
 .lbl.hoch .kd{font-size:2.3em;-webkit-line-clamp:3;padding-bottom:2mm;border-bottom:.5mm solid #000;margin-bottom:1mm}
+.lbl.hoch .kd.l2{font-size:1.9em}.lbl.hoch .kd.l3{font-size:1.6em}
+.lbl.hoch .tx>*{flex-shrink:0}  /* nichts zusammenquetschen – sonst läuft die Linie durch den Kundennamen */
 .lbl.hoch .pos{font-size:1.5em}
 .lbl.hoch .mt{font-size:1.5em}.lbl.hoch .anz{font-size:1.45em}
 .lbl.hoch .ln{white-space:normal}
 .lbl.hoch .qrw{flex-direction:row;align-items:flex-end;gap:3mm;margin-top:auto}
 .lbl.hoch .qrw small{max-width:30mm}
+.lbl .qrbox{display:flex;flex-direction:column;align-items:center;gap:.6mm}
+.lbl .qrbox b{font-size:.8em;font-weight:800;letter-spacing:.04em}
+.lbl .qrbox small{font-size:.7em;color:#333;text-align:center}
 .lbl .pos{font-size:1.35em;font-weight:800;line-height:1.1;min-width:0}
 .lbl .pr{display:flex;flex-direction:column;align-items:flex-start;gap:1mm;margin-top:.6mm}
 .lbl .ber{flex:0 0 auto;max-width:100%;border:.7mm solid #000;border-radius:1.2mm;padding:.3mm 2mm .6mm;font-size:1.9em;font-weight:900;line-height:1.05;text-align:left;overflow-wrap:anywhere}
@@ -124,7 +129,7 @@ const QR=(()=>{
 })();
 
 const EMBED=/*DATA*/null;
-const SIZES=[['102x156','Etikett 102 × 156 mm (hoch)',102,156],['100x62','Brother 62 mm Endlos (100 × 62 mm)',100,62],['89x36','Dymo 99012 (89 × 36 mm)',89,36],['101x54','Dymo 99014 (101 × 54 mm)',101,54],
+const SIZES=[['100x150','Etikett 100 × 150 mm (hoch, 10 × 15 cm)',100,150],['102x156','Etikett 102 × 156 mm (hoch)',102,156],['100x62','Brother 62 mm Endlos (100 × 62 mm)',100,62],['89x36','Dymo 99012 (89 × 36 mm)',89,36],['101x54','Dymo 99014 (101 × 54 mm)',101,54],
   ['100x50','Etikett 100 × 50 mm',100,50],['a4','A4-Bogen 2 × 4 (105 × 74 mm)',105,74]];
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=x=>String(x).replace('.',',');
@@ -139,8 +144,8 @@ try{
 }catch(e){list=[];}
 const sizeSel=document.getElementById('size');
 SIZES.forEach(([id,t])=>sizeSel.insertAdjacentHTML('beforeend','<option value="'+id+'">'+t+'</option>'));
-sizeSel.value=(EMBED&&EMBED.size)||store('size')||'102x156';
-if(!sizeSel.value)sizeSel.value='102x156';
+sizeSel.value=(EMBED&&EMBED.size)||store('size')||'100x150';
+if(!sizeSel.value)sizeSel.value='100x150';
 document.getElementById('perSchal').checked=store('perSchal')!=='0';
 function seiten(n){return n===2?['links','rechts']:n===1?['']:Array.from({length:n},(_,i)=>'Schal '+(i+1)+' von '+n);}
 function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
@@ -148,10 +153,11 @@ function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
     s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
 function qrText(o){return base?base+'#'+b64u(JSON.stringify(o)):etikettTextPlain(o);}
 function labelHtml(o,schal,stueck,sz){
-  const [,,w,h]=sz,hoch=h>w,s=hoch?w/100*1.45:Math.min(h/62,1.15),q=hoch?Math.min(w*0.36,h*0.25):Math.min(h-6,w*0.34,34);
+  const gxa=o.gx||[],gi=Math.min(schal||0,Math.max(gxa.length-1,0)),gx=gxa[gi]||'',gxl=(o.gxl||[])[gi]||'ETIKETT';
+  const [,,w,h]=sz,hoch=h>w,s=hoch?Math.min(w/100*1.45,h/100*0.84):Math.min(h/62,1.15),q=hoch?Math.min(w*0.36,h*0.19):Math.min(h-6,w*0.34,34);
   const sch=(schal!=null?(o.s===2?(schal===0?'◀ links':'rechts ▶'):(o.s>2?'Schal '+(schal+1)+' von '+o.s:'')):'')+(stueck?(schal!=null&&o.s>1?' · ':'')+'Stück '+stueck:'');
   return '<div class="lbl'+(h<45?' klein':'')+(hoch?' hoch':'')+'" style="--w:'+w+'mm;--h:'+h+'mm;--s:'+s+';--q:'+q+'mm"><div class="tx">'+
-    '<div class="kd">'+esc(o.k||'—')+'</div>'+(o.a?'<div class="top">Auftrag '+esc(o.a)+'</div>':'')+
+    '<div class="kd'+((o.k||'').length>30?' l3':(o.k||'').length>18?' l2':'')+'">'+esc(o.k||'—')+'</div>'+(o.a?'<div class="top">Auftrag '+esc(o.a)+'</div>':'')+
     '<div class="pr">'+(o.e?'<div class="ber"><small>'+(o.e.indexOf(' · ')>=0?'Bereich · Raum':'Bereich')+'</small>'+esc(o.e)+'</div>':'')+'<div class="pos">Pos. '+esc(o.p)+(o.t?' · '+esc(o.t):'')+'</div></div>'+
     (sch?'<div class="sch">'+esc(sch)+'</div>':'')+
     '<div class="mt">'+(o.w?'<span>Deckbreite</span><b>'+fmt(o.w)+' cm</b>':'')+(o.h?'<span>Fertighöhe</span><b>'+fmt(o.h)+' cm</b>':'')+'</div>'+
@@ -161,7 +167,7 @@ function labelHtml(o,schal,stueck,sz){
     (o.m?'<div class="ln"><b>Montage: '+esc(o.m)+'</b></div>':'')+
     (o.st||o.bd?'<div class="ln opt">'+esc([o.st,o.bd].filter(Boolean).join(' · '))+'</div>':'')+
     (o.r?'<div class="ln opt">Bem.: '+esc(o.r)+'</div>':'')+
-    '</div><div class="qrw">'+QR.svg(qrText(o))+(hoch?'<small>Scannen für alle Angaben zu dieser Position</small>':'')+'</div></div>';}
+    '</div><div class="qrw">'+(gx&&hoch?'<div class="qrbox">'+QR.svg(qrText(o))+'<small>Handy: alle Angaben</small></div><div class="qrbox">'+QR.svg(gx)+'<b>'+esc(gxl)+'</b><small>GoDEX: scannen → Etikett drucken</small></div>':QR.svg(qrText(o))+(hoch?'<small>Scannen für alle Angaben zu dieser Position</small>':''))+'</div></div>';}
 function render(){
   const sz=SIZES.find(x=>x[0]===sizeSel.value)||SIZES[0],per=document.getElementById('perSchal').checked,sheet=document.getElementById('sheet');
   document.getElementById('pg')?.remove();
