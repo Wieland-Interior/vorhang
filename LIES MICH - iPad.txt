@@ -501,3 +501,5 @@ Passwörter werden nur als Prüfwert gespeichert, nicht lesbar.
 KORREKTUR Aufmaß vor Ort: Bei einem anderen Auftrag als beim letzten Aufmaß startet es wieder mit der Seite „Auftrag“ (Auftrags-Nr., Kunde, Adresse). In der Liste (☰) gibt es oben „Auftrag / Nr. ändern“.
 
 KORREKTUR Tastatur: Am Handy kommt nur noch die Tastatur des Handys (die Touch-Tastatur des Programms ist dort aus). Am iPad mit eingeschalteter Touch-Tastatur kommt auch im Aufmaß vor Ort nur noch eine Tastatur.
+
+NEU: Knopf „Fertig ✓“ im Aufmaß vor Ort – unten zwischen ← und „Nächstes Fenster“: führt direkt zu „Aufmaß abschließen“ (Übersicht, fehlende Maße, Speichern).

@@ -3832,6 +3832,7 @@ function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt
   h+=AM.confirmDel?'<div class="confirm">Fenster '+(S.sel+1)+' wirklich löschen? <button type="button" class="danger" data-am="delyes">Ja, löschen</button><button type="button" data-am="delno">Nein</button></div>'
     :'<button type="button" class="am-link" data-am="del">Dieses Fenster löschen</button>';
   h+='</div><div class="am-ft"><button type="button" data-am="prev" style="min-width:64px" aria-label="Voriges Fenster"'+(S.sel?'':' disabled')+'>←</button>'+
+    '<button type="button" data-am="ende" style="min-width:92px;font-weight:700" title="Aufmaß abschließen">Fertig ✓</button>'+
     '<button type="button" class="go" data-am="next">'+(S.sel<n-1?'Nächstes Fenster →':'Nächstes Fenster ＋')+'</button></div>';
   return h;}
 /* ---------- Spracheingabe im Aufmaß vor Ort ---------- */
