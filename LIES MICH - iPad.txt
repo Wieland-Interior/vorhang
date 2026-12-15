@@ -505,3 +505,5 @@ KORREKTUR Tastatur: Am Handy kommt nur noch die Tastatur des Handys (die Touch-T
 NEU: Knopf „Fertig ✓“ im Aufmaß vor Ort – unten zwischen ← und „Nächstes Fenster“: führt direkt zu „Aufmaß abschließen“ (Übersicht, fehlende Maße, Speichern).
 
 NEU: Aufmaß vor Ort fragt beim Öffnen „＋ Neues Aufmaß beginnen“ oder „Diesen Auftrag weiter messen“ (statt automatisch den zuletzt offenen Auftrag zu zeigen). Mitten in einem Aufmaß (ohne „Speichern und fertig“) geht es direkt beim Fenster weiter.
+
+NEU Zurück im Aufmaß vor Ort: Die Zurück-Taste bzw. Zurück-Wischgeste des Handys geht jetzt einen Schritt zurück (Liste → Fenster → Auftrag → Auswahl → normale Ansicht), statt die App zu verlassen. Zusätzlich oben links ein Knopf „‹“.

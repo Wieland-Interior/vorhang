@@ -3747,7 +3747,12 @@ function amOpen(){
   if(S.isSample){amNewOrder();AM.step='start';}
   else if(!hasContent())AM.step='start';
   else if(AM.oid!==S.orderId){AM.step='start';AM.wahl=true;}   /* nicht mitten in einem Aufmaß → fragen: neu oder weiter */
-  amStore();document.body.classList.add('am-open');amEl().hidden=false;amDraw();}
+  amStore();document.body.classList.add('am-open');amEl().hidden=false;amDraw();amHistPush();}
+/* Zurück-Taste/-Wischgeste des Handys: im Aufmaß einen Schritt zurück statt die App zu verlassen */
+function amHistPush(){try{if(!(history.state&&history.state.am))history.pushState({am:1},'');}catch(e){}}
+function amZurueck(){if(AM.step==='start'){if(AM.wahl||!hasContent()){amClose();return;}AM.wahl=true;amDraw();return;}
+  if(AM.step==='fenster'){amGo('start');return;}amGo('fenster');}
+window.addEventListener('popstate',()=>{if(!AM.on)return;const d=document.getElementById('ben');if(d){d.remove();amHistPush();return;}amZurueck();if(AM.on)amHistPush();});
 function amClose(){AM.on=false;amStore();amEl().hidden=true;document.body.classList.remove('am-open');
   quickSig='';S.view='calc';save();fillForm();render();window.scrollTo({top:0});}
 function amNewOrder(){const am=S.am;document.getElementById('yesNew').click();S.am=am;const p=S.pos[0];Object.assign(p,{name:'Fenster 1',schiene:'',hoehe:'',hmass:''});
@@ -3760,7 +3765,8 @@ function amNext(){const p=amP();
   S.pos.push(amNeu(p));amChange();amSel(S.pos.length-1);}
 function amAddPos(){S.pos.push(amNeu(S.pos[S.pos.length-1]));amChange();amSel(S.pos.length-1);}
 /* ---------- Zeichnen ---------- */
-function amHead(title,sub,left){return '<div class="am-hd">'+(left||'')+'<div class="t"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+
+function amHead(title,sub,left){if(left===undefined&&!(AM.step==='start'&&(AM.wahl||!hasContent())))left='<button type="button" class="am-ic" data-am="zurueck" title="Zurück" aria-label="Zurück">‹</button>';
+  return '<div class="am-hd">'+(left||'')+'<div class="t"><b>'+title+'</b>'+(sub?'<span>'+sub+'</span>':'')+'</div>'+
   '<button type="button" class="am-ic" data-am="close" title="Aufmaß beenden – zur normalen Ansicht" aria-label="Aufmaß beenden">✕</button></div>';}
 function amKopfSub(){const A=S.auftrag;return esc([A.kunde,A.nr].filter(Boolean).join(' · ')||'Neuer Auftrag');}
 function amDraw(){const el=amEl();if(!el||el.hidden)return;
@@ -3980,8 +3986,8 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
       const k=VD.kontakte.find(x=>vdAnz(x.name)===vdAnz(o.kunde));A.kundeVendoc=k?k.name:o.kunde;amChange();}amDraw();return;}
   if(a==='start'){S.isSample=false;if(!S.orderId)upsertOrder();amChange();amSel(Math.min(S.sel,S.pos.length-1));return;}
   if(a==='liste'){amGo('liste');return;}
+  if(a==='zurueck'){amZurueck();return;}
   if(a==='kopf'){amGo('start');return;}
-  if(a==='zurueck'){amGo('fenster');return;}
   if(a==='ende'){amGo('ende');return;}
   if(a==='add'){amAddPos();return;}
   if(a==='next'){amNext();return;}
