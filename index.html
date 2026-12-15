@@ -340,7 +340,10 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .pos{padding:14px 16px;border-bottom:1px dashed var(--line);display:flex;flex-direction:column;gap:10px}
 .pos:last-of-type{border-bottom:0}
 .pos-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
-.pos-h .kd{margin-left:auto;font-size:.8rem;line-height:1.25;color:var(--muted);text-align:right;white-space:nowrap}
+.pos-h .nm{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
+.pos-h .nm .tt{line-height:1.2;overflow-wrap:anywhere}
+.pos-h .kd{font-family:var(--sans,inherit);font-weight:400;font-size:.8rem;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.pos-h .qrc{flex:none}
 .pos-h .kd+.qrc{margin-left:0}
 .pos-h .qrc{margin-left:auto;line-height:0;display:flex;flex-direction:column;align-items:center}.pos-h .qrc svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
 .pos-h .qrc+.qrc{margin-left:6px}.pos-h .qrg svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
@@ -2037,7 +2040,7 @@ function kiSketch(k,c){c=c||kiCalc(k);const f=k.form||'eckig',B=num(k.b),H=num(k
   o.push('<text x="250" y="160" text-anchor="end" fill="#5d6879">'+esc([lab,vl].filter(Boolean).join(' · '))+'</text></svg>');return o.join('');}
 function kiSheetHTML(A){let h='';(A.kissen||[]).forEach((k,j)=>{const c=kiCalc(k),L=kiLines(k,c);let qg='';
   try{qg='<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Kissen-Etikett">'+QR.svg(kiGodexText(A,j,k,c))+'<small>KISSEN</small></span>';}catch(e){}
-  h+='<section class="pos kissen"><div class="pos-h"><span class="no">Kissen K'+(j+1)+'</span><span class="nm">'+esc(kiTitle(k))+'</span><span class="qty">'+c.n+' Stk</span><span class="kd">'+[A.kunde,A.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+qg+'</div>'+
+  h+='<section class="pos kissen"><div class="pos-h"><span class="no">Kissen K'+(j+1)+'</span><span class="nm"><span class="tt">'+esc(kiTitle(k))+'</span><small class="kd">'+[A.kunde,A.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('  ·  ')+'</small></span><span class="qty">'+c.n+' Stk</span>'+qg+'</div>'+
     '<div class="stoffline">'+(stoffBild(k)?'<img class="stoffimg" data-foto="'+esc(stoffBild(k))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(k.stoff||'—')+'</b> · Stoffbreite '+cm(num(k.stoffbreite)||140)+(num(k.rapport)?' · Rapport '+cm(num(k.rapport)):'')+'</span></div>'+
     '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(L.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(L.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+kvHTML(L.material)+'</div></div>'+
     '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(L.zuschnitt)+'<div class="cutsk">'+kiSketch(k,c)+'</div></div></div></div>'+
@@ -2535,7 +2538,7 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   (KI.length&&vorhangLeer()?[]:all).forEach(({q,r},i)=>{
     const P=posLines(q,r);
     if(multiN&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';
-    h+='<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+godexQrs(A,i,q,r)+'</div>'+
+    h+='<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm"><span class="tt">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span><small class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('  ·  ')+'</small></span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span>'+godexQrs(A,i,q,r)+'</div>'+
       (r.gedreht?'<div class="drehline">⟳ STOFF DREHEN – Höhenware quer verarbeiten, als Bahnen schneiden (Bahnbreite '+cm(num(q.stoffbreite))+')</div>':'')+
       '<div class="stoffline">'+(stoffBild(q)?'<img class="stoffimg" data-foto="'+esc(stoffBild(q))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(q.stoff||'—')+'</b> · '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' · Rapport '+cm(num(q.rapport)):'')+'</span></div>'+
       '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(P.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(P.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+(()=>{const pf=picFor(q);let f='<div class="sheetpics"><figure class="sheetpic">'+picHTML(pf)+'<figcaption>'+esc(pf.name)+'</figcaption></figure>';if(r.GL&&glPhoto(r.GL))f+='<figure class="sheetpic">'+glPic(r.GL)+'<figcaption>'+esc(glLabel(r.GL))+'</figcaption></figure>';return f+'</div>';})()+kvHTML(P.material)+'</div></div>'+

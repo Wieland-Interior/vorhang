@@ -509,3 +509,5 @@ NEU: Aufmaß vor Ort fragt beim Öffnen „＋ Neues Aufmaß beginnen“ oder �
 NEU Zurück im Aufmaß vor Ort: Die Zurück-Taste bzw. Zurück-Wischgeste des Handys geht jetzt einen Schritt zurück (Liste → Fenster → Auftrag → Auswahl → normale Ansicht), statt die App zu verlassen. Zusätzlich oben links ein Knopf „‹“.
 
 KORREKTUR Aufmaßblatt: Die Seite „Aufmaßblatt“ hat sich seit dem Aufmaß vor Ort über den ganzen Bildschirm gelegt (man kam nicht mehr zurück). Behoben – das Aufmaßblatt erscheint wieder normal mit „← Zurück“ und den Reitern.
+
+KORREKTUR Nähzettel: Bei langem Fenster-Namen oder langem Kundennamen verschwand ein QR-Code rechts aus dem Blatt. Jetzt steht der Name in zwei Zeilen, Kunde und Auftrags-Nr. klein darunter – alle QR-Codes bleiben sichtbar.
