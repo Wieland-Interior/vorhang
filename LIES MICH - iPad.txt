@@ -511,3 +511,5 @@ NEU Zurück im Aufmaß vor Ort: Die Zurück-Taste bzw. Zurück-Wischgeste des Ha
 KORREKTUR Aufmaßblatt: Die Seite „Aufmaßblatt“ hat sich seit dem Aufmaß vor Ort über den ganzen Bildschirm gelegt (man kam nicht mehr zurück). Behoben – das Aufmaßblatt erscheint wieder normal mit „← Zurück“ und den Reitern.
 
 KORREKTUR Nähzettel: Bei langem Fenster-Namen oder langem Kundennamen verschwand ein QR-Code rechts aus dem Blatt. Jetzt steht der Name in zwei Zeilen, Kunde und Auftrags-Nr. klein darunter – alle QR-Codes bleiben sichtbar.
+
+NEU Aufmaß vor Ort: Unter „Auftrags-Nr. (Vendoc)“ steht jetzt, wie viele Vendoc-Aufträge auf dem Gerät sind (mit Stand) – oder ein Hinweis, warum noch keine da sind (Cloud-Anmeldung / PC mit Vendoc muss laufen).

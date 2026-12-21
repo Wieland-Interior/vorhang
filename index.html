@@ -3803,6 +3803,9 @@ function amVStart(){const A=S.auftrag,neu=S.isSample||!hasContent(),n=neu?0:S.po
   if(hit)h+='<div class="am-card"><span class="am-ok">✓ in der Vendoc-Liste</span><br><b>'+esc(vdAnz(hit.kunde))+'</b><br><span class="muted">'+esc([hit.lieferadresse,hit.betreff].filter(Boolean).join(' · '))+'</span>'+
     ((A.kunde||'')!==vdAnz(hit.kunde)?'<div class="am-row2" style="margin-top:8px"><button type="button" class="primary" data-am="vdtake">Kunde und Adresse übernehmen</button></div>':'')+'</div>';
   if(sugg.length)h+='<div class="am-chips">'+sugg.map(o=>'<button type="button" data-amvd="'+esc(o.nr)+'">'+esc(o.nr+' · '+vdAnz(o.kunde))+'</button>').join('')+'</div>';
+  if(!hit&&!sugg.length){const vdn=(VD.auftraege||[]).length,st=(VD.stand&&VD.stand.auftraege)||'';
+    h+='<div class="am-card" style="font-size:.95rem">'+(vdn?(nr?'<b>Nicht in der Vendoc-Liste.</b> ':'')+'Auf diesem Gerät sind '+vdn+' Vendoc-Aufträge'+(st?' (Stand '+esc(st)+')':'')+'. Nummer oder Kundennamen eintippen → Vorschlag antippen.'
+      :'<b>Noch keine Vendoc-Aufträge auf diesem Gerät.</b> Die Liste kommt vom PC im Büro über die Cloud: Dieses Gerät muss oben bei „☁“ angemeldet sein, und ein PC mit Vendoc muss laufen. Kunde und Adresse kannst du solange auch eintippen.')+'</div>';}
   h+='<div class="am-f"><label class="am-lb" for="am_kunde">Kunde</label><input id="am_kunde" data-ama="kunde" value="'+esc(A.kunde||'')+'" autocomplete="off"></div>';
   h+='<div class="am-f"><label class="am-lb" for="am_adr">Lieferadresse / Baustelle</label><input id="am_adr" data-ama="lieferadresse" value="'+esc(A.lieferadresse||'')+'" autocomplete="off"></div>';
   h+='<div><p class="am-lb">Höhe wird gemessen als</p><div class="am-chips">'+Object.entries(HMODES).map(([k,l])=>'<button type="button" data-amhm="'+k+'" class="'+(k===hm?'on':'')+'">'+esc(l)+'</button>').join('')+'</div>'+
