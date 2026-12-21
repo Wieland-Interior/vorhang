@@ -3153,8 +3153,9 @@ function etikettText(o){const b=appBase();if(b)return b+'etikett.html#'+b64u(JSO
 const GODEX_SEP='\r';
 function godexSeite(s,schal){if(schal==null||s<2)return '';if(s===2)return schal===0?'◀ links':'rechts ▶';return 'Schal '+(schal+1)+' von '+s;}
 function godexFelder(o,schal){const f=x=>String(x).replace('.',','),s=o.s||1,q=o.q||1;
-  return [o.k||'',o.a||'',o.e||'','Pos. '+o.p+(o.t?' · '+o.t:''),o.w?f(o.w)+' cm':'',o.h?f(o.h)+' cm':'',
-    s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',o.r||'',godexSeite(s,schal)];}
+  const js=schal!=null&&s>1&&o.b;   /* Etikett für einen Schal: Deckbreite dieses Schals + gesamt */
+  return [o.k||'',o.a||'',o.e||'','Pos. '+o.p+(o.t?' · '+o.t:''),js?f(o.b)+' cm':(o.w?f(o.w)+' cm':''),o.h?f(o.h)+' cm':'',
+    js?s+' Schals, gesamt '+(o.w?f(o.w)+' cm':'-'):s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',o.r||'',godexSeite(s,schal)];}
 const GODEX_ZEICHEN={'·':'-','◀':'<','▶':'>','›':'>','–':'-','—':'-','„':'"','“':'"','”':'"','×':'x','Ø':'D'};
 const GODEX_MAX=[36,40,14,24,9,9,32,3,28,36,10,36,10];
 function godexText(o,schal){return godexPack(godexFelder(o,schal),o.q||1);}

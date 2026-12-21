@@ -515,3 +515,5 @@ KORREKTUR Nähzettel: Bei langem Fenster-Namen oder langem Kundennamen verschwan
 NEU Aufmaß vor Ort: Unter „Auftrags-Nr. (Vendoc)“ steht jetzt, wie viele Vendoc-Aufträge auf dem Gerät sind (mit Stand) – oder ein Hinweis, warum noch keine da sind (Cloud-Anmeldung / PC mit Vendoc muss laufen).
 
 NEU Etiketten: Bei „je Schal ein Etikett“ steht auf jedem Etikett „Deckbreite Schal“ (Breite dieses Schals) und „Deckbreite gesamt“ (ganze Schiene).
+
+NEU GoDEX-Etikett: Bei je einem Etikett pro Schal steht bei „Deckbreite“ jetzt die Breite DIESES Schals (z. B. 158,5 cm) und in der Zeile darunter „2 Schals, gesamt 300 cm“. Die Vorlage im Drucker muss dafür nicht geändert werden.
