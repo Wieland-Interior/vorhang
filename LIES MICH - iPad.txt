@@ -517,3 +517,24 @@ NEU Aufmaß vor Ort: Unter „Auftrags-Nr. (Vendoc)“ steht jetzt, wie viele Ve
 NEU Etiketten: Bei „je Schal ein Etikett“ steht auf jedem Etikett „Deckbreite Schal“ (Breite dieses Schals) und „Deckbreite gesamt“ (ganze Schiene).
 
 NEU GoDEX-Etikett: Bei je einem Etikett pro Schal steht bei „Deckbreite“ jetzt die Breite DIESES Schals (z. B. 158,5 cm) und in der Zeile darunter „2 Schals, gesamt 300 cm“. Die Vorlage im Drucker muss dafür nicht geändert werden.
+
+NEU GoDEX-Vorlage: Feld „Bereich · Raum“ bis 16 Zeichen, Schriftgröße 30 (vorher 14 Zeichen, Größe 34), Beschriftung „DECKBR. SCHAL“. WICHTIG: Diese Programmversion erst verteilen, wenn die neue Vorlage MONTAGE als AUTOFR im GoDEX-Drucker gespeichert ist – sonst verrutschen die Felder auf dem Etikett.
+
+NEU Giebel-, Schräg- und Rundbogenfenster (Sonderformen):
+- Berechnen → Maße → „Fensterform“: Rechteck, Schräge, Giebel oder Rundbogen. Dann die Höhen eingeben
+  (Schräge: links/rechts · Giebel: links/Spitze/rechts, Spitze ab links – leer = Mitte · Rundbogen: Seite/Scheitel).
+  Die Höhen misst man in derselben Art wie die normale Höhe (Fertighöhe oder Raumhöhe mit Abzügen).
+- Die Deckbreite wird wie immer WAAGRECHT an der Geraden gemessen. Die Länge entlang der Schräge bzw. des Bogens
+  rechnet das Programm selbst aus – danach richtet sich die Raffung (Stoffbreite, Band, Gleiter).
+- Nähzettel: neuer Block „Formzuschnitt“ je Schal mit Skizze und Tabelle „ab linker Kante → Zuschnitthöhe“
+  (Zugaben für Kopf, Saum und Einsprung sind drin). Neuer Reiter „Sonderformen“ mit eigenem Ausdruck und „In Vendoc ablegen“.
+- Etikett: Form (z. B. „Giebel 220/300/220“), Deckbreite je Schal waagrecht und die Breite entlang der Schräge.
+  GoDEX: Form steht im Feld Bemerkung – die Vorlage muss dafür nicht geändert werden.
+- Schiene: Ohne eigene Schienenlänge wird die Länge entlang der Form genommen, mit Hinweis „SCHRÄG / GIEBEL / GEBOGEN“.
+- Plissee: Typ „Sonderform“ → Form und Höhen eingeben, steht mit Skizze auf der Leha-Bestellung.
+- Aufmaß vor Ort (PC, iPad, Handy): Knöpfe „Fensterform“, danach die Höhen mit dem Zahlenblock.
+- Der „Formzuschnitt“ wird auf einer EIGENEN SEITE gedruckt (mit Kopfzeile Pos., Fenster, Kunde, Auftrag) – so kann das Blatt beim Zuschnitt neben dem Stoff liegen.
+
+Nähzettel-Kopf: Kunde und Auftragsnummer stehen wieder rechts (zwei Zeilen), langer Fenstername bricht links um.
+Korrektur: Fenster mit Sonderform werden im Nähzettel nicht mehr verkleinert gedruckt (der Formzuschnitt zählte fälschlich zur Seitenhöhe). Fensterform steht kurz, z. B. „Giebel 220 / 300 / 220 cm“.
+Nähzettel Sonderform übersichtlicher: Fertigmaß mit „Deckbreite“ und darunter „↳ entlang Schräge“, ebenso „Breite je Schal“. Formzuschnitt-Seite mit großer Zeichnung je Schal (Höhe über jedem Messpunkt) und Tabelle in voller Breite.

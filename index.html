@@ -342,7 +342,7 @@ tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .pos-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
 .pos-h .nm{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:2px}
 .pos-h .nm .tt{line-height:1.2;overflow-wrap:anywhere}
-.pos-h .kd{font-family:var(--sans,inherit);font-weight:400;font-size:.8rem;line-height:1.25;color:var(--muted);overflow-wrap:anywhere}
+.pos-h .kd{flex:0 1 auto;max-width:22%;font-family:var(--sans,inherit);font-weight:400;font-size:.8rem;line-height:1.25;color:var(--muted);text-align:right;overflow-wrap:anywhere}
 .pos-h .qrc{flex:none}
 .pos-h .kd+.qrc{margin-left:0}
 .pos-h .qrc{margin-left:auto;line-height:0;display:flex;flex-direction:column;align-items:center}.pos-h .qrc svg{width:24mm;height:24mm;max-width:120px;max-height:120px}
@@ -539,7 +539,9 @@ table.qt tr.grp .gs{color:var(--muted);margin:0 10px}
 #btnBau.on{background:#c2410c;border-color:#c2410c;color:#fff}
 .baubar{display:none;align-items:center;gap:10px;background:#fff1e6;border:1px solid #f0b48a;color:#7a2e0b;border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
 body.baustelle .baubar{display:flex}
-body.baustelle #v_sheet,body.baustelle #v_cut,body.baustelle #v_mat,body.baustelle #v_pl,body.baustelle #v_shop,body.baustelle #v_vendoc,
+.formfelder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end;margin-top:8px}
+.formfelder .formsk{grid-column:1/-1}.formfelder .formsk svg{max-width:100%;height:auto}
+body.baustelle #v_sheet,body.baustelle #v_cut,body.baustelle #v_mat,body.baustelle #v_pl,body.baustelle #v_fo,body.baustelle #v_shop,body.baustelle #v_vendoc,
 body.baustelle [data-view=calc] .sec-kopf,body.baustelle [data-view=calc] .sec-stoff,body.baustelle .resultcol [data-go="sheet"]{display:none!important}
 html.vb-pdf .vb-pdfstage table.cut{font-size:.86rem}
 html.vb-pdf .vb-pdfstage table.cut th{letter-spacing:.02em;padding:4px 5px;vertical-align:bottom}
@@ -694,6 +696,7 @@ body.am-open{overflow:hidden}
     <button class="view" role="tab" data-go="cut" id="v_cut">3 · Zuschnittliste</button>
     <button class="view" role="tab" data-go="mat" id="v_mat">4 · Materialliste</button>
     <button class="view" role="tab" data-go="ki" id="v_ki">Kissen</button>
+    <button class="view" role="tab" data-go="fo" id="v_fo">Sonderformen</button>
     <button class="view" role="tab" data-go="pl" id="v_pl">Plissee</button>
     <button class="view" role="tab" data-go="shop" id="v_shop">Werkstatt</button>
     <button class="view" role="tab" data-go="orders" id="v_orders">Gespeicherte Aufträge</button>
@@ -726,7 +729,7 @@ body.am-open{overflow:hidden}
         <div class="card sec sec-masse">
           <div class="card-h"><span class="stepno">1</span><h2>Maße</h2><span class="sum" id="sum1"></span></div>
           <div class="fields f2">
-            <div class="f"><label for="p_schiene">Deckbreite</label><div class="unit" data-u="cm"><input id="p_schiene" class="big" type="number" step="0.5" data-p="schiene"></div>
+            <div class="f"><label for="p_schiene" id="lbl_schiene">Deckbreite</label><div class="unit" data-u="cm"><input id="p_schiene" class="big" type="number" step="0.5" data-p="schiene"></div>
               <label class="cacheck"><input type="checkbox" id="p_ca" data-p="ca"> nur ca.-Maß (noch nachmessen)</label></div>
             <div class="f wide hbox">
               <span class="flabel">Höhe gemessen als</span>
@@ -739,6 +742,17 @@ body.am-open{overflow:hidden}
                 <div class="f" id="f_luft"><label for="p_luft">− Luft zum Boden</label><div class="unit" data-u="cm"><input id="p_luft" type="number" step="0.5" data-p="luft"></div><span class="hint">Saum bis Boden</span></div>
                 <div class="f hres" id="f_hres"><span class="flabel">= Fertighöhe</span><b id="hres">–</b></div>
               </div>
+            </div>
+            <div class="f wide formbox"><span class="flabel">Fensterform</span>
+              <select id="p_form" data-p="form" class="seg-src" hidden><option value="">Rechteck</option><option value="schraeg">Schräge</option><option value="giebel">Giebel</option><option value="bogen">Rundbogen</option></select>
+              <div class="formfelder" id="formFelder" hidden>
+                <div class="f" id="ff_fhL"><label for="p_fhL">Höhe links</label><div class="unit" data-u="cm"><input id="p_fhL" class="big" type="number" step="0.5" data-p="fhL"></div></div>
+                <div class="f" id="ff_fhS"><label for="p_fhS">Höhe Spitze</label><div class="unit" data-u="cm"><input id="p_fhS" class="big" type="number" step="0.5" data-p="fhS"></div></div>
+                <div class="f" id="ff_fhR"><label for="p_fhR">Höhe rechts</label><div class="unit" data-u="cm"><input id="p_fhR" class="big" type="number" step="0.5" data-p="fhR"></div></div>
+                <div class="f" id="ff_fxS"><label for="p_fxS">Spitze ab links</label><div class="unit" data-u="cm"><input id="p_fxS" type="number" step="0.5" data-p="fxS" placeholder="Mitte"></div></div>
+                <div class="formsk" id="formSk"></div>
+              </div>
+              <span class="hint" id="formHint"></span>
             </div>
             <div class="f wide"><span class="flabel">Aufteilung</span><select id="p_schals" data-p="schals" class="seg-src pics" hidden><option value="1">1 Schal</option><option value="2">2 Schals</option><option value="3">3 Schals</option><option value="4">4 Schals</option><option value="5">5 Schals</option><option value="6">6 Schals</option><option value="7">7 Schals</option><option value="8">8 Schals</option><option value="9">9 Schals</option><option value="10">10 Schals</option></select></div>
             <div class="f"><label for="p_stk">Gleiche Fenster</label><div class="unit" data-u="Stk"><input id="p_stk" type="number" min="1" step="1" data-p="stk"></div></div>
@@ -932,6 +946,12 @@ body.am-open{overflow:hidden}
       <span class="muted" style="font-size:.85rem">Kissen stehen auch auf Nähzettel, Zuschnitt- und Materialliste.</span><button class="primary" type="button" onclick="vbDruck()">Kissen-Nähzettel drucken / PDF</button></div>
     <div id="kiCards" class="no-print" style="display:flex;flex-direction:column;gap:12px"></div>
     <div id="kiSheet"></div>
+  </section>
+
+  <section data-view="fo" style="display:flex;flex-direction:column;gap:12px" hidden>
+    <div class="plbar no-print"><span class="muted" id="foSum"></span><span style="flex:1"></span>
+      <span class="muted" style="font-size:.85rem">Form einstellen: Berechnen → Maße → Fensterform. Deckbreite waagrecht an der Geraden messen.</span><button class="primary" type="button" onclick="vbDruck()">Sonderformen drucken / PDF</button></div>
+    <div id="foSheet"></div>
   </section>
 
   <section data-view="pl" style="display:flex;flex-direction:column;gap:12px" hidden>
@@ -1162,21 +1182,129 @@ const dispNum=v=>String(Math.round(v*10)/10).replace('.',',');
 function switchHmode(p,old,neu){old=old||'fertig';const fh=hoeheFertig(Object.assign({},p,{hmode:old}));p.hmode=neu;
   if(neu==='fertig'){if(fh>0)p.hoehe=dispNum(fh);}
   else if(old==='fertig'||!num(p.hmass)){if(fh>0)p.hmass=dispNum(fh+hoeheAbzuege(p,neu).reduce((s,[,v])=>s+v,0));}}
+/* ---------- Sonderformen: Schräge, Giebel, Rundbogen ---------- */
+const FORMEN=[['','Rechteck'],['schraeg','Schräge'],['giebel','Giebel'],['bogen','Rundbogen']];
+const FORM_TXT=Object.fromEntries(FORMEN);
+const fz0=v=>fmt(v,v===Math.trunc(v)?0:1);
+function formFertig(p,key){let v=num(p[key]);if(v<=0)return 0;if((p.hmode||'fertig')!=='fertig')v-=hoeheAbzuege(p).reduce((s,[,x])=>s+x,0);return v;}
+function formGeo(p){
+  const f=p.form||'';if(!['schraeg','giebel','bogen'].includes(f))return null;
+  const W=num(p.schiene);let L=formFertig(p,'fhL'),R=formFertig(p,'fhR'),S=formFertig(p,'fhS');
+  const g={form:f,W,ok:false,warn:'',knicke:[],txt:''};let fn;
+  if(W<=0){g.warn='Deckbreite fehlt.';return g;}
+  const cl=x=>Math.min(Math.max(x,0),W);
+  if(f==='schraeg'){
+    if(L<=0||R<=0){g.warn='Schräge: Höhe links und rechts eingeben.';return g;}
+    fn=x=>L+(R-L)*cl(x)/W;
+    g.txt='Schräge: links '+cm(L)+' · rechts '+cm(R);g.kurz='Schräge L'+fz0(L)+' R'+fz0(R);
+  }else if(f==='giebel'){
+    if(L<=0||R<=0||S<=0){g.warn='Giebel: Höhe links, Spitze und rechts eingeben.';return g;}
+    let xs=num(p.fxS);if(xs<=0||xs>=W)xs=W/2;
+    fn=x=>{x=cl(x);return x<=xs?L+(S-L)*x/xs:S+(R-S)*(x-xs)/(W-xs);};
+    g.knicke=[xs];g.xs=xs;
+    g.txt='Giebel: links '+cm(L)+' · Spitze '+cm(S)+' (bei '+cm(xs)+' von links) · rechts '+cm(R);
+    g.kurz='Giebel '+[L,S,R].map(fz0).join('/');
+  }else{
+    if(L<=0||S<=0){g.warn='Rundbogen: Höhe an der Seite und im Scheitel eingeben.';return g;}
+    if(S<L){const t=S;S=L;L=t;}
+    const st=S-L,h2=W/2;
+    if(st<=0)fn=()=>L;
+    else if(st<=h2){const rad=(h2*h2+st*st)/(2*st);fn=x=>L+Math.sqrt(Math.max(0,rad*rad-(cl(x)-h2)**2))-(rad-st);}
+    else fn=x=>L+st*Math.sqrt(Math.max(0,1-((cl(x)-h2)/h2)**2));
+    g.txt='Rundbogen: Seite '+cm(L)+' · Scheitel '+cm(S)+' (Stich '+cm(st)+')';
+    g.kurz='Bogen S'+fz0(L)+' M'+fz0(S);g.stich=st;
+  }
+  g.f=fn;const n=400,pts=[];for(let k=0;k<=n;k++){const x=W*k/n;pts.push([x,fn(x)]);}
+  g.hmax=Math.max(...pts.map(q=>q[1]));g.hmin=Math.min(...pts.map(q=>q[1]));
+  const cum=[0];for(let k=0;k<n;k++)cum.push(cum[k]+Math.hypot(pts[k+1][0]-pts[k][0],pts[k+1][1]-pts[k][1]));
+  g.laenge=cum[n];g._xs=pts.map(q=>q[0]);g._cum=cum;g.ok=true;return g;
+}
+function formXausS(g,sv){const xs=g._xs,cum=g._cum;if(sv<=0)return sv;if(sv>=cum[cum.length-1])return g.W+(sv-cum[cum.length-1]);
+  let lo=0,hi=cum.length-1;while(hi-lo>1){const mid=(lo+hi)>>1;if(cum[mid]<=sv)lo=mid;else hi=mid;}
+  const t=(sv-cum[lo])/((cum[hi]-cum[lo])||1);return xs[lo]+t*(xs[hi]-xs[lo]);}
+function formSausX(g,x){const xs=g._xs,cum=g._cum;if(x<=0)return x;if(x>=g.W)return cum[cum.length-1]+(x-g.W);
+  const k=Math.min(Math.floor(x/g.W*(xs.length-1)),xs.length-2),t=(x-xs[k])/((xs[k+1]-xs[k])||1);return cum[k]+t*(cum[k+1]-cum[k]);}
+function formZuschnitt(p,r,g){
+  if(!g||!g.ok)return [];
+  const W=g.W,fn=g.f,Ls=g.laenge,s=r.schals,ueb=s>1?num(p.ueberlapp):0,rueck=num(p.rueck);
+  const cw=(Ls+ueb*(s-1))/s,F=r.flach,sz=r.seiteZug,zuB=F+2*sz,schrumpf=num(p.schrumpf),zug=r.kopf+2*r.koepf+r.saumZug;
+  const cut=h=>Math.ceil((h+zug)*(1+schrumpf/100)-1e-9),step=g.form==='bogen'?20:50,out=[];
+  for(let i=0;i<s;i++){
+    let a=i*(cw-ueb),b=a+cw;if(i===0)a-=rueck;else if(i===s-1)b+=rueck;
+    const xv=v=>F>0?formXausS(g,a+Math.min(Math.max((v-sz)/F,0),1)*(b-a)):0;
+    const vs=new Set([0,zuB]);for(let v=step;v<zuB-5;v+=step)vs.add(v);
+    [0,W,...(g.knicke||[])].forEach(xk=>{const sk=formSausX(g,xk);if(a<sk&&sk<b&&b>a)vs.add(sz+(sk-a)/(b-a)*F);});
+    const st=[...vs].sort((x,y)=>x-y).map(v=>{const hf=fn(xv(v));return [Math.round(v*2)/2,cut(hf),Math.round(hf*10)/10];});
+    out.push({i,a,b,zuB,st,hmax:Math.max(...st.map(x=>x[1])),hmin:Math.min(...st.map(x=>x[1]))});
+  }
+  return out;
+}
+function formSvg(g,schals=1,w=220,h=120){
+  if(!g||!g.ok)return '';
+  const W=g.W,fn=g.f,hm=g.hmax||1,sc=Math.min((w-16)/W,(h-26)/hm),ox=(w-W*sc)/2,oy=h-8,n=60,f1=v=>v.toFixed(1);
+  let top=[];for(let k=0;k<=n;k++)top.push(f1(ox+W*k/n*sc)+','+f1(oy-fn(W*k/n)*sc));
+  const pts=f1(ox)+','+f1(oy)+' '+top.join(' ')+' '+f1(ox+W*sc)+','+f1(oy);
+  let lines='';for(let k=1;k<schals;k++){const x=ox+W*k/schals*sc;lines+='<line x1="'+f1(x)+'" y1="'+f1(oy)+'" x2="'+f1(x)+'" y2="'+f1(oy-fn(W*k/schals)*sc)+'" stroke="#888" stroke-dasharray="3 3"/>';}
+  const lab=(x,t,an)=>'<text x="'+f1(ox+x*sc+(an==='start'?3:an==='end'?-3:0))+'" y="'+f1(oy-fn(x)*sc-3)+'" font-size="9" text-anchor="'+an+'" fill="#333">'+esc(t)+'</text>';
+  let t=lab(0,fmt(fn(0),0),'start')+lab(W,fmt(fn(W),0),'end');
+  if(g.form==='giebel')t+=lab(g.xs,fmt(fn(g.xs),0),'middle');else if(g.form==='bogen')t+=lab(W/2,fmt(fn(W/2),0),'middle');
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polygon points="'+pts+'" fill="#e8eefb" stroke="#2d4a8c" stroke-width="1.5"/>'+lines+t+'</svg>';
+}
+function formSchalSvg(z,w=230,h=110){
+  /* nur der obere Teil, höher gezeichnet – Bruchlinie unten; Zuschnitthöhe über jedem Messpunkt */
+  const st=z.st;if(!st.length)return '';
+  const B=z.zuB||1,hm=Math.max(...st.map(x=>x[1]))||1,hn=Math.min(...st.map(x=>x[1])),y0=Math.max(0,hn-Math.max(30,(hm-hn)*0.6));
+  const tp=18,bot=16,sx=(w-12)/B,sy=(h-tp-bot)/((hm-y0)||1),ox=6,oy=h-bot,X=v=>ox+v*sx,Y=c=>oy-(c-y0)*sy,f1=v=>v.toFixed(1);
+  const pts=f1(X(0))+','+f1(oy)+' '+st.map(([v,c])=>f1(X(v))+','+f1(Y(c))).join(' ')+' '+f1(X(B))+','+f1(oy);
+  const marks=st.slice(1,-1).map(([v,c])=>'<line x1="'+f1(X(v))+'" y1="'+f1(oy)+'" x2="'+f1(X(v))+'" y2="'+f1(Y(c))+'" stroke="#c9b9a6" stroke-width=".7" stroke-dasharray="2 2"/>').join('');
+  let last=-1e9;const n=st.length,lab=st.map(([v,c],k)=>{if(k>0&&k<n-1&&(X(v)-last<30||X(st[n-1][0])-X(v)<30))return '';last=X(v);const an=k===0?'start':k===n-1?'end':'middle';return '<text x="'+f1(X(v)+(k===0?2:k===n-1?-2:0))+'" y="'+f1(Y(c)-4)+'" font-size="11" font-weight="700" text-anchor="'+an+'">'+fmt(c,0)+'</text>';}).join('');
+  const zz=Array.from({length:25},(_,k)=>f1(X(0)+k*(B*sx)/24)+','+f1(oy+(k%2?3:-3))).join(' ');
+  const brk='<polyline points="'+zz+'" fill="none" stroke="#b5651d" stroke-width="1"/><text x="'+f1(X(B/2))+'" y="'+f1(h-2)+'" font-size="9" fill="#777" text-anchor="middle">… gerade weiter bis zum Saum (unten gerade)</text>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'" viewBox="0 0 '+w+' '+h+'"><polygon points="'+pts+'" fill="#fff6e8" stroke="#b5651d" stroke-width="1.6"/>'+marks+lab+brk+'</svg>';
+}
+const FORM_CSS=".fz{break-before:page;page-break-before:always}.fz .fzkopf{display:flex;justify-content:space-between;gap:10px;border-bottom:2px solid #b5651d;padding-bottom:3px;margin-bottom:5px;font-size:10pt}.fz .fzkopf b{font-size:11.5pt}"+
+  ".fz{margin-top:6px;border:1.5px solid #b5651d;border-radius:6px;padding:6px 8px;break-inside:avoid}"+
+  ".fz h3{margin:0 0 4px;font-size:10.5pt;color:#b5651d}.fz .fzh{display:flex;flex-direction:column;gap:4px}.fz .fzh>div:first-child{display:flex;gap:14px;align-items:flex-end}.fz svg{max-width:100%;height:auto}"+
+  ".fz .fzs{display:flex;flex-direction:column;gap:2px;margin-top:4px}.fz .fzs{margin-top:10px}.fz .fzs b.t{font-size:11pt}"+
+  ".fzt{border-collapse:collapse;font-size:10pt;margin-top:3px}.fzt th,.fzt td{border:1px solid #bbb;padding:2px 6px;text-align:center;white-space:nowrap}"+
+  ".fzt th{background:#f5efe6;text-align:left}.fz .fzn{font-size:8.5pt;color:#444;margin-top:3px}";
+try{document.head.insertAdjacentHTML('beforeend','<style id="formCss">'+FORM_CSS+'</style>');}catch(e){}
+function formTabelle(z,je=9){let h='';for(let k=0;k<z.st.length;k+=je){const t=z.st.slice(k,k+je);
+  h+='<table class="fzt"><tr><th>ab linker Kante</th>'+t.map(([v])=>'<td>'+fz0(v)+'</td>').join('')+'</tr><tr><th>Zuschnitthöhe</th>'+t.map(([,c])=>'<td><b>'+fmt(c,0)+'</b></td>').join('')+'</tr></table>';}
+  return h;}
+function formZeile(g){const f=g.form,fn=g.f,W=g.W;
+  if(f==='schraeg')return 'Schräge '+fmt(fn(0),0)+' → '+fmt(fn(W),0)+' cm';
+  if(f==='giebel')return 'Giebel '+fmt(fn(0),0)+' / '+fmt(fn(g.xs),0)+' / '+fmt(fn(W),0)+' cm'+(Math.abs(g.xs-W/2)<0.5?'':' · Spitze bei '+cm(g.xs));
+  return 'Rundbogen '+fmt(fn(0),0)+' / Scheitel '+fmt(fn(W/2),0)+' cm';}
+function formBlockHtml(q,r,kopf=''){
+  const g=r.form;if(!g)return '';
+  if(!g.ok)return '<div class="fz">'+kopf+'<h3>Formzuschnitt – '+esc(FORM_TXT[g.form])+'</h3><div class="fzn">'+esc(g.warn)+'</div></div>';
+  const s=r.schals,names=s>1?(s===2?['◀ links','rechts ▶']:Array.from({length:s},(_,k)=>'Schal '+(k+1))):['Schal'];
+  const teile=(r.formZ||[]).map(z=>'<div class="fzs"><b class="t">'+esc(names[z.i])+' · Zuschnitt '+cm(z.zuB)+' breit · '+cm(z.hmin)+' bis '+cm(z.hmax)+' hoch</b>'+formSchalSvg(z,640,190)+formTabelle(z)+'</div>').join('');
+  return '<div class="fz">'+kopf+'<h3>Formzuschnitt – '+esc(FORM_TXT[g.form])+'</h3><div class="fzh"><div>'+formSvg(g,s,260,150)+'<div class="fzn">'+esc(g.txt)+'<br>Deckbreite waagrecht: <b>'+cm(g.W)+'</b> · entlang Schräge/Bogen: <b>'+cm(Math.round(g.laenge))+'</b></div></div>'+
+    '<div style="flex:1;min-width:0">'+teile+'</div></div><div class="fzn">Höhen ab linker Schnittkante des fertig zusammengenähten Schals gemessen '+
+    '(Vorderseite oben, so wie er vor dem Fenster hängt). Unten gerade (Saum), oben entlang der Punkte schneiden. Zugaben für Kopf, Saum und Einsprung sind enthalten.</div></div>';
+}
 function calc(p){
   const H=HEADS[p.kopfart]||HEADS.wellen, w=[];
   const schals=Math.max(1,Math.round(num(p.schals))), stk=Math.max(1,Math.round(num(p.stk)));
-  const schiene=num(p.schiene), hoehe=hoeheFertig(p), faktor=Math.max(1,num(p.faktor));
+  const schiene=num(p.schiene), faktor=Math.max(1,num(p.faktor));
+  let hoehe=hoeheFertig(p);
+  const geo=formGeo(p), fok=!!(geo&&geo.ok);
+  if(fok) hoehe=geo.hmax;                 // Sonderform: Schnitt nach der höchsten Stelle
   const ueb=schals>1?num(p.ueberlapp):0, rueck=num(p.rueck);
   const seite=num(p.seite), seiteZug=seite*2;
   const saum=num(p.saum);
   const saumZug=p.saumart==='doppelt'?saum*2:p.saumart==='einfach'?saum+1:2;
   const kopf=num(p.kopf), schrumpf=num(p.schrumpf), rap=num(p.rapport), sb=num(p.stoffbreite), naht=num(p.naht);
-  const fertigB=(schiene+ueb*(schals-1))/schals+rueck;
+  const breite=fok?geo.laenge:schiene;     // Sonderform: Raffung entlang der Schräge / des Bogens
+  const fertigB=(breite+ueb*(schals-1))/schals+rueck;
   const flach=fertigB*faktor;
   const zuB=flach+2*seiteZug;
   const koepf=Math.max(0,num(p.koepfchen));
   let schnitt=Math.ceil((hoehe+kopf+2*koepf+saumZug)*(1+schrumpf/100)-1e-9);
-  const r={H,schals,stk,fertigB,flach,zuB,saumZug,seiteZug,kopf,koepf,warns:w,halbeJe:0,halbe:0,hoeheFertig:hoehe};
+  const r={H,schals,stk,fertigB,flach,zuB,saumZug,seiteZug,kopf,koepf,warns:w,halbeJe:0,halbe:0,hoeheFertig:hoehe,form:geo};
+  if(geo&&!geo.ok) w.push(geo.warn);
   const hm=p.hmode||'fertig';
   if(hm!=='fertig'&&!num(p.hmass)) w.push('Gemessene Raumhöhe eingeben.');
   else if(hm!=='fertig'&&hoehe<=0) w.push('Die Abzüge sind größer als die gemessene Höhe.');
@@ -1234,6 +1362,7 @@ function calc(p){
   r.blei=p.saumart==='blei'?up10(flach*schals*stk+10):0;
   r.kosten=num(p.preis)*r.stoffCm/100;
   if(rap>0 && ware==='bahn') r.rapNote='Bahnen musterpassend schneiden, Rapport '+cm(rap)+' beachten.';
+  if(fok){ r.formZ=formZuschnitt(p,r,geo); r.deckJe=(schiene+ueb*(schals-1))/schals+rueck; }
   return r;
 }
 
@@ -1301,6 +1430,18 @@ function syncVis(){
   document.getElementById('f_schabz').hidden=!(hm==='roh'||hm==='ohneSchiene');
   document.getElementById('hmassHint').textContent=HMODE_HINT[hm];
   const fh=hoeheFertig(p),hr=document.getElementById('hres');hr.textContent=num(p.hmass)?cm(fh):'–';hr.classList.toggle('bad',fh<=0);
+  formUi(p);
+}
+const FORM_LBL={schraeg:{fhL:'Höhe links',fhR:'Höhe rechts'},giebel:{fhL:'Höhe links',fhS:'Höhe Spitze',fhR:'Höhe rechts',fxS:'Spitze ab links'},bogen:{fhL:'Höhe Seite (Bogenanfang)',fhS:'Höhe Scheitel (Mitte)'}};
+function formUi(p){
+  const fo=p.form||'',box=document.getElementById('formFelder'),hint=document.getElementById('formHint');if(!box)return;
+  document.getElementById('lbl_schiene').textContent=fo?'Deckbreite (waagrecht)':'Deckbreite';
+  box.hidden=!fo;
+  if(!fo){hint.textContent='';return;}
+  const lb=FORM_LBL[fo]||{};['fhL','fhS','fhR','fxS'].forEach(k=>{const f=document.getElementById('ff_'+k);f.hidden=!lb[k];if(lb[k])f.querySelector('label').textContent=lb[k];});
+  const g=formGeo(p),hm=(p.hmode||'fertig')!=='fertig'?' Höhen wie die Raumhöhe messen – die Abzüge werden abgezogen.':'';
+  document.getElementById('formSk').innerHTML=g&&g.ok?formSvg(g,Math.max(1,Math.round(num(p.schals))),170,100):'';
+  hint.textContent=(g&&g.ok?g.txt+' · Länge entlang Schräge/Bogen '+cm(Math.round(g.laenge))+' (danach wird die Raffung gerechnet).':((g&&g.warn)||''))+' Deckbreite waagrecht an der Geraden messen.'+hm;
 }
 document.querySelectorAll('[data-a]').forEach(el=>el.addEventListener('input',()=>{S.auftrag[el.dataset.a]=el.value;save();render();}));
 document.getElementById('a_status').addEventListener('change',e=>{S.auftrag.status=e.target.value;S.isSample=false;save();render();});
@@ -1312,6 +1453,9 @@ document.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()
   if(k==='ware'){p.stoffbreite=el.value==='hoehe'?300:140;fillForm();}
   if(k==='schTyp'){const R=schById(el.value);if(R&&!R.lauf.includes(Math.trunc(num(p.schLauf))))p.schLauf=R.lauf[0];schEigSig='';}
   if(k==='saumart'){syncVis();}
+  if(['fhL','fhS','fhR'].includes(k)&&p.form){const mx=Math.max(num(p.fhL),num(p.fhS),num(p.fhR)),hk=(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';
+    if(mx>0&&num(p[hk])!==mx){p[hk]=mx;const e=document.getElementById('p_'+hk);if(e)e.value=mx;}}
+  if(['form','fhL','fhS','fhR','fxS','schiene','schals'].includes(k))syncVis();
   if((k==='faktor'||k==='kopfart')&&S.pos.length>1){tfOpen=true;if(k==='kopfart')document.getElementById('tf_kopf').checked=true;}
   save();render();
 }));
@@ -1736,11 +1880,12 @@ function schGlOk(R,gl){if(!R||!gl||gl.t==='eigen')return null;if(gl.t==='welle')
   const codes=new Set();[R.gl].concat(R.glOpt||[]).forEach(c=>String(c).split('+').forEach(x=>codes.add(x.trim())));return codes.has(gl.a);}
 const schBogKey=(R,k,lauf)=>k==='rund'?(lauf===2&&(R.bog||{}).rund2?'rund2':'rund1'):k;
 function schCalc(q){const R=schById(q.schTyp);if(!R)return null;
-  let raw=num(q.schL);const ausDeck=raw<=0;if(ausDeck)raw=num(q.schiene);const w2w=!!q.schW2W&&!ausDeck;
+  const geo=formGeo(q),fo=geo&&geo.ok?geo.form:'';
+  let raw=num(q.schL);const ausDeck=raw<=0;if(ausDeck)raw=fo?Math.round(geo.laenge):num(q.schiene);const w2w=!!q.schW2W&&!ausDeck;
   const L=Math.round((w2w?raw-1:raw)*10)/10;let lauf=Math.trunc(num(q.schLauf))||R.lauf[0];if(!R.lauf.includes(lauf))lauf=R.lauf[0];
   const stk=Math.max(1,Math.trunc(num(q.stk))||1),schals=Math.max(1,Math.trunc(num(q.schals))||1);
   const wand=q.montageart==='wand'&&R.mont!=='decke';
-  const r={R,L,ausDeck,w2w,lauf,stk,wand,lief:q.schLief||'stange',farbe:String(q.schFarbe||'weiß').trim()||'weiß',teile:[],trN:0,trNr:'',trTxt:'',tpmEst:false,end:0,fest:0,verb:0,ueb:0,bog:{}};
+  const r={R,L,ausDeck,w2w,lauf,stk,wand,lief:q.schLief||'stange',farbe:String(q.schFarbe||'weiß').trim()||'weiß',teile:[],trN:0,trNr:'',trTxt:'',tpmEst:false,end:0,fest:0,verb:0,ueb:0,bog:{},form:fo};
   if(L<=0)return r;
   const k=Math.max(1,Math.ceil(L/SCH_STANGE-1e-9)),t=Math.round(L/k*10)/10;
   for(let i=0;i<k-1;i++)r.teile.push(t);r.teile.push(Math.round((L-t*(k-1))*10)/10);
@@ -1751,7 +1896,8 @@ function schCalc(q){const R=schById(q.schTyp);if(!R)return null;
   for(const [key] of SCH_BOG){const n=Math.trunc(num(q['schB_'+key]));if(n>0)r.bog[key]=n*stk;}
   return r;}
 function schKurz(q,c){c=c!==undefined?c:schCalc(q);if(!c)return '';if(c.L<=0)return 'Leha '+c.R.n;
-  return 'Leha '+c.R.n+' · '+(c.lauf===2?'2-läufig':'1-läufig')+' · '+cm(c.L)+(c.w2w?' (Mauerlichte − 1 cm)':'')+' · '+c.farbe;}
+  return 'Leha '+c.R.n+' · '+(c.lauf===2?'2-läufig':'1-läufig')+' · '+cm(c.L)+(c.w2w?' (Mauerlichte − 1 cm)':'')+' · '+c.farbe+
+  ({schraeg:' · SCHRÄG (Gelenk an den Knicken)',giebel:' · GIEBEL (Gelenk an der Spitze)',bogen:' · GEBOGEN (Bogen biegen lassen, Schablone mitgeben)'}[c.form||'']||'');}
 function schPack(pieces){const bars=[];
   const sorted=pieces.slice().sort((a,b)=>(b[0]-a[0])||(a[1]<b[1]?-1:a[1]>b[1]?1:0));
   for(const [ln,lab] of sorted){let put=false;for(const b of bars){const need=ln+(b.p.length?SCH_KERF:0);if(b.used+need<=SCH_STANGE+1e-9){b.p.push([ln,lab]);b.used+=need;put=true;break;}}
@@ -1819,10 +1965,10 @@ document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&
 function vbDruck(){const v=S.view||'calc',A=S.auftrag;
   if(!window.VBDruck){window.print();return;}
   const sec=document.querySelector('section[data-view="'+v+'"]:not(.card)')||document.querySelector('[data-view="'+v+'"]');
-  const nm={aufmass:'Aufmass',sheet:'Naehzettel',cut:'Zuschnittliste',pl:'Plissee-Bestellung',mat:'Materialliste',ki:'Kissen-Naehzettel'}[v]||'Druck';
+  const nm={aufmass:'Aufmass',sheet:'Naehzettel',cut:'Zuschnittliste',pl:'Plissee-Bestellung',mat:'Materialliste',ki:'Kissen-Naehzettel',fo:'Sonderformen'}[v]||'Druck';
   const safe=t=>String(t||'').replace(/[^0-9A-Za-zÄÖÜäöüß_-]+/g,'_').replace(/^_+|_+$/g,'');
   VBDruck.print({root:sec,name:[nm,safe(A.kunde),safe(A.nr)].filter(Boolean).join('_'),
-    breakBefore:(v==='sheet'||v==='ki')?'.pos~.pos:not(.bhead+.pos),.pos~.bhead':null}).catch(()=>{});}
+    breakBefore:(v==='sheet'||v==='ki'||v==='fo')?'.pos~.pos:not(.bhead+.pos),.pos~.bhead,.fz':null}).catch(()=>{});}
 window.__vbReady=true;undoTrack();
 /* ---------- Baustellen-Ansicht (je Gerät) ---------- */
 const BAU_VIEWS=['calc','aufmass','orders'];
@@ -1858,6 +2004,8 @@ const plNew=name=>({id:'p'+Date.now().toString(16)+String(Math.floor(Math.random
 function plBestell(pl){const b=num(pl.b),h=num(pl.h);if((pl.messart||'glas')==='fertig')return [b,h];const a=plAbz()[pl.montage||'']||{};
   return [b?Math.round(Math.max(0,b-num(a.b))*10)/10:0,h?Math.round(Math.max(0,h-num(a.h))*10)/10:0];}
 function plAbzugTxt(pl){if((pl.messart||'glas')==='fertig')return '';const a=plAbz()[pl.montage||'']||{},ab=num(a.b),ah=num(a.h);if(!ab&&!ah)return 'Leha zieht ab';return 'abzgl. B '+cm(ab)+' / H '+cm(ah);}
+function plFormGeo(pl){if(pl.typ!=='sonder'||!pl.pform)return null;
+  return formGeo({schiene:pl.b,form:pl.pform,fhL:pl.pL,fhS:pl.pS,fhR:pl.pR,fxS:pl.pX,hmode:'fertig'});}
 function plTitle(pl,i){const b=(pl.bereich||'').trim();return (i!=null?'Pl. '+(i+1)+' · ':'')+(b?b+' · ':'')+(pl.name||'Plissee');}
 const plStk=pl=>Math.max(1,Math.trunc(num(pl.stk))||1);
 function plSumme(A){const L=A.plissee||[];const n=L.reduce((a,p)=>a+plStk(p),0),e=L.reduce((a,p)=>a+plStk(p)*num(p.preis),0);return [n,Math.round(e*100)/100];}
@@ -1868,7 +2016,8 @@ function plOrderHTML(){const A=S.auftrag,L=A.plissee||[];if(!L.length)return '';
     '<div class="meta"><span>Kommission</span> <b>'+esc(A.kunde||'—')+'</b><br><span>Auftrag</span> <b>'+esc(A.nr||'—')+'</b><br><span>Datum</span> '+dDE(today)+(A.montage?'<br><span>Montage am</span> <b>'+dDE(A.montage)+'</b>':'')+'</div></div>'+
     '<table><tr><th>Nr.</th><th>Raum / Fenster</th><th class="n">Stk</th><th>Typ</th><th>Montage</th><th class="n">Gemessen</th><th class="n">Bestellmaß B × H</th><th>Stoff</th><th>Profil</th><th>Bedienung</th></tr>';
   L.forEach((p,i)=>{const stk=plStk(p),[bb,hh]=plBestell(p),pr=num(p.preis);tot+=pr*stk;
-    h+='<tr><td>'+(i+1)+'</td><td>'+esc(plTitle(p))+'</td><td class="n">'+stk+'</td><td>'+esc(plLabel(PL_TYPEN,p.typ))+'</td><td>'+esc(plLabel(PL_MONTAGE,p.montage))+(num(p.glt)?'<div class="sub">Glasleistentiefe '+fmt(num(p.glt),0)+' mm</div>':'')+'</td>'+
+    h+='<tr><td>'+(i+1)+'</td><td>'+esc(plTitle(p))+'</td><td class="n">'+stk+'</td><td>'+esc(plLabel(PL_TYPEN,p.typ))+(()=>{const gg=plFormGeo(p);
+      return gg&&gg.ok?'<div class="sub"><b>'+esc(gg.txt)+'</b></div>'+formSvg(gg,1,150,80):(p.typ==='sonder'?'<div class="sub" style="color:#b91c1c">Form/Höhen fehlen</div>':'');})()+'</td><td>'+esc(plLabel(PL_MONTAGE,p.montage))+(num(p.glt)?'<div class="sub">Glasleistentiefe '+fmt(num(p.glt),0)+' mm</div>':'')+'</td>'+
       '<td class="n">'+cm(num(p.b))+' × '+cm(num(p.h))+'<div class="sub">'+esc(plLabel(PL_MESSART,p.messart))+'</div></td><td class="n"><b>'+cm(bb)+' × '+cm(hh)+'</b><div class="sub">'+esc(plAbzugTxt(p))+'</div></td>'+
       '<td>'+esc(p.stoff||'—')+'</td><td>'+esc(p.farbe||'')+'</td><td>'+esc(plLabel(PL_BED,p.bed))+(p.seite?' · '+esc(p.seite):'')+'</td></tr>'+
       (String(p.notiz||'').trim()?'<tr><td></td><td colspan="9" class="sub" style="color:var(--s8)">'+esc(p.notiz)+'</td></tr>':'');});
@@ -1894,10 +2043,15 @@ function plCardInner(p,i){const sel=(k,lst)=>'<select data-pl="'+i+':'+k+'">'+ls
     '<div class="f"><label>Profilfarbe</label>'+inp('farbe','list="plFarben" autocomplete="off"')+'</div>'+
     '<div class="f"><label>Bedienung</label>'+sel('bed',PL_BED)+'</div>'+
     '<div class="f"><label>Bedienseite</label>'+sel('seite',PL_SEITEN)+'</div>'+
-    '<div class="f wide"><label>Notiz für Leha</label>'+inp('notiz','autocomplete="off"')+'</div></div>'+
+    '<div class="f wide"><label>Notiz für Leha</label>'+inp('notiz','autocomplete="off"')+'</div>'+
+    '<div class="f plsonder" data-plsonder="'+i+'"'+(p.typ==='sonder'?'':' hidden')+'><label>Sonderform</label>'+sel('pform',[['','–']].concat(FORMEN.slice(1)))+'</div>'+
+    [['pL','Höhe links / Seite'],['pS','Höhe Spitze / Scheitel'],['pR','Höhe rechts'],['pX','Spitze ab links (leer = Mitte)']].map(([k,l])=>
+      '<div class="f plsonder" data-plsonder="'+i+'"'+(p.typ==='sonder'?'':' hidden')+'><label>'+l+'</label>'+nu(k,'cm')+'</div>').join('')+'</div>'+
     '<div class="plinfo" data-plinfo="'+i+'"></div><div data-plwarn="'+i+'" style="display:flex;flex-direction:column;gap:6px;margin-top:6px"></div>';}
 function plInfo(i){const p=(S.auftrag.plissee||[])[i];if(!p)return;const [bb,hh]=plBestell(p),at=plAbzugTxt(p);
-  const el=document.querySelector('[data-plinfo="'+i+'"]');if(el)el.innerHTML=(bb&&hh?'Bestellmaß '+cm(bb)+' × '+cm(hh):'Bestellmaß –')+(at?' <span>· '+esc(at)+'</span>':'')+(plStk(p)>1?' <span>· '+plStk(p)+' Stk</span>':'');
+  const gg=p.typ==='sonder'?plFormGeo(p):null;
+  const el=document.querySelector('[data-plinfo="'+i+'"]');if(el)el.innerHTML=(bb&&hh?'Bestellmaß '+cm(bb)+' × '+cm(hh):'Bestellmaß –')+(at?' <span>· '+esc(at)+'</span>':'')+(plStk(p)>1?' <span>· '+plStk(p)+' Stk</span>':'')+
+    (p.typ==='sonder'?'<br>'+esc(gg&&gg.ok?gg.txt:((gg&&gg.warn)||'Sonderform wählen und Höhen eingeben (Breite waagrecht an der Geraden).')):'');
   const w=document.querySelector('[data-plwarn="'+i+'"]');if(w)w.innerHTML=plWarn(p).map(t=>'<div class="warn">'+esc(t)+'</div>').join('');
   const t=document.querySelector('[data-pltitle="'+i+'"]');if(t)t.textContent=plTitle(p);}
 function plSumUpd(){const [n,e]=plSumme(S.auftrag);document.getElementById('plSum').textContent=n?n+' Plissee'+(n===1?'':'s'):'';
@@ -1908,7 +2062,10 @@ function renderPl(force){const L=S.auftrag.plissee||[];const box=document.getEle
     box.innerHTML=(L.length?L.map((p,i)=>'<div class="card sec sec-pl">'+plCardInner(p,i)+'</div>').join(''):'<p class="muted">Noch keine Plissees in diesem Auftrag. „+ Plissee“ legt eines an – Maße, Montage, Stoff und Bedienung je Fenster.</p>')+
       '<datalist id="plBereiche">'+BEREICHE.map(b=>'<option value="'+b+'">').join('')+'</datalist><datalist id="plFarben">'+PL_FARBEN.map(b=>'<option value="'+b+'">').join('')+'</datalist>';
     box.querySelectorAll('[data-pl]').forEach(el=>el.addEventListener('input',()=>{const [i,k]=el.dataset.pl.split(':');const p=S.auftrag.plissee[+i];if(!p)return;
-      p[k]=el.value;S.isSample=false;plSig=S.orderId+'|'+JSON.stringify(S.auftrag.plissee);plInfo(+i);plSumUpd();document.getElementById('plOrder').innerHTML=plOrderHTML();save();}));
+      p[k]=el.value;
+      if(k==='typ')box.querySelectorAll('[data-plsonder="'+i+'"]').forEach(f=>f.hidden=el.value!=='sonder');
+      if(['pL','pS','pR'].includes(k)&&p.typ==='sonder'){const mx=Math.max(num(p.pL),num(p.pS),num(p.pR));if(mx>0&&num(p.h)!==mx){p.h=mx;const he=box.querySelector('[data-pl="'+i+':h"]');if(he)he.value=mx;}}
+      S.isSample=false;plSig=S.orderId+'|'+JSON.stringify(S.auftrag.plissee);plInfo(+i);plSumUpd();document.getElementById('plOrder').innerHTML=plOrderHTML();save();}));
     box.querySelectorAll('[data-pldel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pldel;if(b.dataset.sure){S.auftrag.plissee.splice(i,1);save();renderPl(true);}else{b.dataset.sure='1';b.textContent='Wirklich löschen?';}});
     box.querySelectorAll('[data-pldup]').forEach(b=>b.onclick=()=>{const i=+b.dataset.pldup,c=clone(S.auftrag.plissee[i]);c.id=plNew().id;c.name=(c.name||'Plissee')+' (Kopie)';S.auftrag.plissee.splice(i+1,0,c);save();renderPl(true);});
     L.forEach((p,i)=>plInfo(i));}
@@ -2040,7 +2197,7 @@ function kiSketch(k,c){c=c||kiCalc(k);const f=k.form||'eckig',B=num(k.b),H=num(k
   o.push('<text x="250" y="160" text-anchor="end" fill="#5d6879">'+esc([lab,vl].filter(Boolean).join(' · '))+'</text></svg>');return o.join('');}
 function kiSheetHTML(A){let h='';(A.kissen||[]).forEach((k,j)=>{const c=kiCalc(k),L=kiLines(k,c);let qg='';
   try{qg='<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Kissen-Etikett">'+QR.svg(kiGodexText(A,j,k,c))+'<small>KISSEN</small></span>';}catch(e){}
-  h+='<section class="pos kissen"><div class="pos-h"><span class="no">Kissen K'+(j+1)+'</span><span class="nm"><span class="tt">'+esc(kiTitle(k))+'</span><small class="kd">'+[A.kunde,A.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('  ·  ')+'</small></span><span class="qty">'+c.n+' Stk</span>'+qg+'</div>'+
+  h+='<section class="pos kissen"><div class="pos-h"><span class="no">Kissen K'+(j+1)+'</span><span class="nm"><span class="tt">'+esc(kiTitle(k))+'</span></span><span class="qty">'+c.n+' Stk</span><span class="kd">'+[A.kunde,A.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+qg+'</div>'+
     '<div class="stoffline">'+(stoffBild(k)?'<img class="stoffimg" data-foto="'+esc(stoffBild(k))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(k.stoff||'—')+'</b> · Stoffbreite '+cm(num(k.stoffbreite)||140)+(num(k.rapport)?' · Rapport '+cm(num(k.rapport)):'')+'</span></div>'+
     '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(L.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(L.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+kvHTML(L.material)+'</div></div>'+
     '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(L.zuschnitt)+'<div class="cutsk">'+kiSketch(k,c)+'</div></div></div></div>'+
@@ -2407,7 +2564,11 @@ function posRestTxt(r){const cnt=new Map();(r.stReste||[]).forEach(([w])=>{if(w>
   if(!cnt.size)return '';return [...cnt.entries()].sort((a,b)=>b[0]-a[0]).map(([w,n])=>n+' × '+cm(w)).join(' · ');}
 function posLines(p,r){
   const L={};
-  L.fertig=[['Deckbreite',cm(num(p.schiene))],['Aufteilung',r.schals+(r.schals===1?' Schal':' Schals')],['Fertigbreite je Schal',cm(r.fertigB)],['Fertighöhe',cm(r.hoeheFertig)]];
+  const gf=r.form||{},aufteil=['Aufteilung',r.schals+(r.schals===1?' Schal':' Schals')];
+  if(gf.ok){const sch=gf.form==='bogen'?'↳ entlang Bogen':'↳ entlang Schräge';
+    L.fertig=[['Fensterform',formZeile(gf)],['Deckbreite',cm(num(p.schiene))],[sch,cm(Math.round(gf.laenge))],aufteil,
+      ['Breite je Schal',cm(r.deckJe)],[sch,cm(r.fertigB)],['Fertighöhe',cm(gf.hmin).slice(0,-3)+' bis '+cm(r.hoeheFertig)]];}
+  else L.fertig=[['Deckbreite',cm(num(p.schiene))],aufteil,['Fertigbreite je Schal',cm(r.fertigB)],['Fertighöhe',cm(r.hoeheFertig)]];
   if(num(p.ueberlapp)&&r.schals>1)L.fertig.push(['Überlappung je Stoß',cm(num(p.ueberlapp))]);
   if(num(p.rueck))L.fertig.push(['Rückführung je Schal',cm(num(p.rueck))]);
   if((p.hmode||'fertig')!=='fertig'){L.fertig.push(['Raumhöhe gemessen',cm(num(p.hmass))+' · '+HMODES_SHORT[p.hmode]]);L.fertig.push(['Abzüge',hoeheAbzuege(p).map(([k,v])=>k+' '+cm(v)).join(' + ')]);}
@@ -2431,6 +2592,10 @@ function posLines(p,r){
   if(r.gleiter){L.material.push([r.glName+(r.GL?'':' ca.'),r.gleiter+' Stk']);if(r.GL&&r.GL.t==='roller')L.material.push(['Leha 4806 Metallhaken',r.gleiter+' Stk']);}
   if(r.oesen)L.material.push(['Ösen gesamt',(r.oesen*r.schals*r.stk)+' Stk']);
   if(r.blei)L.material.push(['Bleiband',m(r.blei)]);
+  const g=r.form;
+  if(g&&g.ok){
+    L.zuschnitt.push(['Formzuschnitt','oben '+(g.form==='bogen'?'im Bogen':'schräg')+' – Höhen je Schal siehe „Formzuschnitt“']);}
+  else if(g)L.fertig.unshift(['Fensterform',FORM_TXT[g.form]+' – Maße fehlen']);
   return L;
 }
 const KV_INFO=new Set(['Raumhöhe gemessen','Abzüge']);
@@ -2538,18 +2703,28 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   (KI.length&&vorhangLeer()?[]:all).forEach(({q,r},i)=>{
     const P=posLines(q,r);
     if(multiN&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';
-    h+='<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm"><span class="tt">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span><small class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('  ·  ')+'</small></span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span>'+godexQrs(A,i,q,r)+'</div>'+
-      (r.gedreht?'<div class="drehline">⟳ STOFF DREHEN – Höhenware quer verarbeiten, als Bahnen schneiden (Bahnbreite '+cm(num(q.stoffbreite))+')</div>':'')+
-      '<div class="stoffline">'+(stoffBild(q)?'<img class="stoffimg" data-foto="'+esc(stoffBild(q))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(q.stoff||'—')+'</b> · '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' · Rapport '+cm(num(q.rapport)):'')+'</span></div>'+
-      '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(P.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(P.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+(()=>{const pf=picFor(q);let f='<div class="sheetpics"><figure class="sheetpic">'+picHTML(pf)+'<figcaption>'+esc(pf.name)+'</figcaption></figure>';if(r.GL&&glPhoto(r.GL))f+='<figure class="sheetpic">'+glPic(r.GL)+'<figcaption>'+esc(glLabel(r.GL))+'</figcaption></figure>';return f+'</div>';})()+kvHTML(P.material)+'</div></div>'+
-      '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(P.zuschnitt)+(()=>{const sk=sketch(q,r);return sk?'<div class="cutsk">'+sk+'</div>':'';})()+'</div></div></div>'+
-      (r.rapNote?'<div class="note">'+esc(r.rapNote)+'</div>':'')+(q.bem?'<div class="note">'+esc(q.bem)+'</div>':'')+'</section>';
+    h+=posSecHtml(q,r,i,P);
   });
   h+=kiSheetHTML(A);
   h+='<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';
   document.getElementById('sheet').innerHTML=h;fillFotoImgs(document.getElementById('sheet'));
+  foSheetUpd(all);
 }
 
+function foSheetUpd(all){const el=document.getElementById('foSheet');if(!el)return;const A=S.auftrag,L=all.map((x,i)=>Object.assign({i},x)).filter(x=>x.q.form);
+  const sum=document.getElementById('foSum');if(sum)sum.textContent=L.length?L.length+' Fenster mit Sonderform':'';
+  if(!L.length){el.innerHTML='<div class="card muted">Noch kein Fenster mit Sonderform in diesem Auftrag. Im Reiter „Berechnen“ bei Maße → Fensterform Schräge, Giebel oder Rundbogen wählen und die Höhen eingeben – die Deckbreite wird wie immer waagrecht an der Geraden gemessen.</div>';return;}
+  el.innerHTML='<article class="sheet"><div class="sheet-head"><div class="hl">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+'<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Sonderformen (Schräge · Giebel · Rundbogen)</div></div></div>'+
+    '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Fertig bis</span><b>'+dDE(A.termin)+'</b></div></div>'+
+    L.map(x=>posSecHtml(x.q,x.r,x.i)).join('')+'<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';fillFotoImgs(el);}
+function posSecHtml(q,r,i,P){P=P||posLines(q,r);const A=S.auftrag;
+  return '<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm"><span class="tt">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span></span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+godexQrs(A,i,q,r)+'</div>'+
+      (r.gedreht?'<div class="drehline">⟳ STOFF DREHEN – Höhenware quer verarbeiten, als Bahnen schneiden (Bahnbreite '+cm(num(q.stoffbreite))+')</div>':'')+
+      '<div class="stoffline">'+(stoffBild(q)?'<img class="stoffimg" data-foto="'+esc(stoffBild(q))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(q.stoff||'—')+'</b> · '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' · Rapport '+cm(num(q.rapport)):'')+'</span></div>'+
+      '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(P.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(P.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+(()=>{const pf=picFor(q);let f='<div class="sheetpics"><figure class="sheetpic">'+picHTML(pf)+'<figcaption>'+esc(pf.name)+'</figcaption></figure>';if(r.GL&&glPhoto(r.GL))f+='<figure class="sheetpic">'+glPic(r.GL)+'<figcaption>'+esc(glLabel(r.GL))+'</figcaption></figure>';return f+'</div>';})()+kvHTML(P.material)+'</div></div>'+
+      '<div class="bcol"><div class="blk b2"><h3>Zuschnitt</h3>'+kvHTML(P.zuschnitt)+(()=>{const sk=sketch(q,r);return sk?'<div class="cutsk">'+sk+'</div>':'';})()+'</div></div></div>'+
+      (r.rapNote?'<div class="note">'+esc(r.rapNote)+'</div>':'')+(q.bem?'<div class="note">'+esc(q.bem)+'</div>':'')+'</section>'+formBlockHtml(q,r,'<div class="fzkopf"><b>Pos. '+(i+1)+' · '+esc(posTitle(q))+'</b><span>'+esc(A.kunde||'—')+' · Auftrag '+esc(A.nr||'—')+' · Formzuschnitt</span></div>');
+}
 function sheetText(){
   const A=S.auftrag, out=[];
   out.push('NÄHZETTEL – '+(A.betrieb||''));
@@ -3141,23 +3316,24 @@ const QR=(()=>{
 /* ---------- Montage-Etiketten ---------- */
 const n1=x=>Math.round((+x||0)*10)/10;
 function etikettObj(A,i,q,r){const o={k:A.kunde||'',a:A.nr||'',p:i+1,e:bOf(q).replace(/ › /g,' · '),t:q.name||'Fenster',s:r.schals,q:r.stk,b:n1(r.fertigB),h:n1(r.hoeheFertig),w:n1(num(q.schiene))};
+  if(r.form&&r.form.ok){o.b=n1(r.deckJe);o.sb=n1(r.fertigB);o.fo=r.form.kurz;}   /* b = Deckbreite je Schal waagrecht, sb = entlang der Schräge */
   if(r.gleiter)o.g=r.glName;if(A.montage)o.m=dDE(A.montage);
   if(q.montageart)o.ma=({decke:'Decke',wand:'Wand',nische:'Nische / Laibung'}[q.montageart]||q.montageart)+(num(q.abstand)?' · Abstand '+String(n1(num(q.abstand))).replace('.',',')+' cm':'');if((q.bem||'').trim())o.r=q.bem.trim().slice(0,60);
   for(const k of Object.keys(o))if(o[k]===''||o[k]==null)delete o[k];return o;}
 const b64u=s=>{const by=new TextEncoder().encode(s);let bin='';by.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');};
 function appBase(){const u=S.appUrl||'';return u&&!u.endsWith('/')?u+'/':u;}
 function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
-  return ['Kunde: '+(o.k||''),o.a&&('Auftrag: '+o.a),o.e&&('Bereich: '+o.e),'Pos. '+o.p+': '+(o.t||''),o.w&&('Deckbreite '+f(o.w)+' cm'),o.h&&('Fertighöhe '+f(o.h)+' cm'),
+  return ['Kunde: '+(o.k||''),o.a&&('Auftrag: '+o.a),o.e&&('Bereich: '+o.e),'Pos. '+o.p+': '+(o.t||''),o.fo&&('Form: '+o.fo),o.w&&('Deckbreite '+f(o.w)+' cm'),o.h&&('Fertighöhe '+f(o.h)+' cm'),o.sb&&('Entlang Schräge je Schal '+f(o.sb)+' cm'),
     s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
 function etikettText(o){const b=appBase();if(b)return b+'etikett.html#'+b64u(JSON.stringify(o));return etikettTextPlain(o);}
 const GODEX_SEP='\r';
 function godexSeite(s,schal){if(schal==null||s<2)return '';if(s===2)return schal===0?'◀ links':'rechts ▶';return 'Schal '+(schal+1)+' von '+s;}
 function godexFelder(o,schal){const f=x=>String(x).replace('.',','),s=o.s||1,q=o.q||1;
-  const js=schal!=null&&s>1&&o.b;   /* Etikett für einen Schal: Deckbreite dieses Schals + gesamt */
+  const js=s>1&&o.b;   /* mehrere Schals: „DECKBR. SCHAL“ = Breite eines Schals, darunter gesamt */
   return [o.k||'',o.a||'',o.e||'','Pos. '+o.p+(o.t?' · '+o.t:''),js?f(o.b)+' cm':(o.w?f(o.w)+' cm':''),o.h?f(o.h)+' cm':'',
-    js?s+' Schals, gesamt '+(o.w?f(o.w)+' cm':'-'):s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',o.r||'',godexSeite(s,schal)];}
+    js?s+' Schals, gesamt '+(o.w?f(o.w)+' cm':'-'):s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',[o.fo?o.fo+(o.sb?' schräg '+f(o.sb):''):'',o.r||''].filter(Boolean).join(' · '),godexSeite(s,schal)];}
 const GODEX_ZEICHEN={'·':'-','◀':'<','▶':'>','›':'>','–':'-','—':'-','„':'"','“':'"','”':'"','×':'x','Ø':'D'};
-const GODEX_MAX=[36,40,14,24,9,9,32,3,28,36,10,36,10];
+const GODEX_MAX=[36,40,16,24,9,9,32,3,28,36,10,36,10];
 function godexText(o,schal){return godexPack(godexFelder(o,schal),o.q||1);}
 function godexPack(felder,menge){return felder.map((v,i)=>String(v).replace(/[·◀▶›–—„“”×Ø]/g,c=>GODEX_ZEICHEN[c]).split(/\s+/).filter(Boolean).join(' ').slice(0,GODEX_MAX[i]).trim()||'-').join(GODEX_SEP)+GODEX_SEP+String(Math.trunc(num(menge))||1)+GODEX_SEP;}
 function godexQrListe(o){const s=o.s||1;if(s>=2&&s<=4){const lab=s===2?(i=>i===0?'◀ LINKS':'RECHTS ▶'):(i=>'SCHAL '+(i+1));return [...Array(s)].map((_,i)=>[lab(i),godexText(o,i)]);}return [['ETIKETT',godexText(o)]];}
@@ -3455,7 +3631,7 @@ function sySnapshot(){const snap={};
   return snap;}
 const sySaved=d=>{const v=(d&&d.savedAt)||0;return v&&v<1e11?v*1000:v;};
 /* ---------- Schutz vor Datenverlust: Zusammenführen + Verlauf ---------- */
-const MASS_KEYS=['schiene','hoehe','hmass','schL','abstand'].concat(SCH_BOG.map(([k])=>'schB_'+k));
+const MASS_KEYS=['schiene','hoehe','hmass','schL','abstand','fhL','fhS','fhR','fxS'].concat(SCH_BOG.map(([k])=>'schB_'+k));
 const posKey=p=>['bereich','raum','name'].map(k=>String((p&&p[k])||'').trim().toLowerCase()).join('|');
 function orderGehalt(o){const P=(o&&o.pos)||[];let n=P.length;P.forEach(q=>{if(q)MASS_KEYS.forEach(k=>{if(num(q[k])>0)n++;});});return n;}
 function orderMerge(win,lose){const m=clone(win),wp=Array.isArray(m.pos)?m.pos:[],used=new Set();let n=0;
@@ -3464,6 +3640,7 @@ function orderMerge(win,lose){const m=clone(win),wp=Array.isArray(m.pos)?m.pos:[
     if(j<0){if(MASS_KEYS.some(f=>num(lp[f])>0)||(lp.fotos&&lp.fotos.length)){wp.push(clone(lp));used.add(wp.length-1);n++;}continue;}
     used.add(j);const q=wp[j];
     MASS_KEYS.forEach(f=>{if(!(num(q[f])>0)&&num(lp[f])>0){q[f]=lp[f];n++;}});
+    if(!q.form&&lp.form)q.form=lp.form;
     const fo=(q.fotos||[]).slice();(lp.fotos||[]).forEach(x=>{if(!fo.includes(x)){fo.push(x);n++;}});q.fotos=fo;
     ['mnotiz','bem','skizze','montageart','schTyp'].forEach(f=>{if(!q[f]&&lp[f]){q[f]=lp[f];n++;}});}
   const A=m.auftrag||(m.auftrag={});for(const [k,v] of Object.entries((lose&&lose.auftrag)||{}))if(v&&!A[k]){A[k]=v;n++;}
@@ -3733,7 +3910,10 @@ const amEl=()=>document.getElementById('am');
 const amP=()=>S.pos[S.sel];
 const amHKey=p=>(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';
 const amHVal=p=>num(p[amHKey(p)]);
-const amFehlt=p=>!(num(p.schiene)>0)||!(amHVal(p)>0);
+const amFehlt=p=>{if(p.form){const g=formGeo(p);return !(g&&g.ok);}return !(num(p.schiene)>0)||!(amHVal(p)>0);};
+const AM_FORMF={schraeg:[['fhL','Höhe links'],['fhR','Höhe rechts']],giebel:[['fhL','Höhe links'],['fhS','Höhe Spitze'],['fhR','Höhe rechts'],['fxS','Spitze ab links']],bogen:[['fhL','Höhe Seite'],['fhS','Höhe Scheitel']]};
+const amReihe=p=>['schiene'].concat(AM_FORMF[p.form]?AM_FORMF[p.form].map(x=>x[0]):['h']);
+function amFormMax(p){if(!p.form)return;const mx=Math.max(num(p.fhL),num(p.fhS),num(p.fhR));if(mx>0)p[amHKey(p)]=mx;}
 const amNumTxt=v=>{const n=num(v);return n>0?String(Math.round(n*10)/10).replace('.',','):'';};
 function amNextRaum(r){r=String(r||'');const m=r.match(/(\d+)(\D*)$/);if(!m)return '';const n=String(+m[1]+1).padStart(m[1].length,'0');return r.slice(0,m.index)+n+m[2];}
 function amUniq(a){const s=new Set(),o=[];a.forEach(x=>{x=String(x||'').trim();if(x&&!s.has(x)){s.add(x);o.push(x);}});return o;}
@@ -3763,7 +3943,7 @@ function amNewOrder(){const am=S.am;document.getElementById('yesNew').click();S.
   if(S.am&&S.am.hmode){p.hmode=S.am.hmode;['boden','schieneAbz','luft'].forEach(k=>{if(S.am[k]!=null)p[k]=S.am[k];});}
   S.sel=0;S.isSample=false;save();}
 function amGo(step){AM.step=step;AM.add='';AM.confirmDel=false;AM.notiz=false;amStore();amDraw();const b=amEl().querySelector('.am-bd');if(b)b.scrollTop=0;}
-function amSel(i){AM.buf=null;S.sel=Math.max(0,Math.min(S.pos.length-1,i));AM.f=amFehlt(amP())&&num(amP().schiene)>0?'h':'schiene';AM.fresh=true;AM.add='';AM.confirmDel=false;AM.notiz=!!amP().mnotiz;save();amGo('fenster');}
+function amSel(i){AM.buf=null;S.sel=Math.max(0,Math.min(S.pos.length-1,i));AM.f=amFehlt(amP())&&num(amP().schiene)>0?amReihe(amP())[1]:'schiene';AM.fresh=true;AM.add='';AM.confirmDel=false;AM.notiz=!!amP().mnotiz;save();amGo('fenster');}
 function amNext(){const p=amP();
   if(S.sel<S.pos.length-1){amSel(S.sel+1);return;}
   S.pos.push(amNeu(p));amChange();amSel(S.pos.length-1);}
@@ -3832,9 +4012,14 @@ function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt
   h+='<div><p class="am-lb">Fenster / Lage</p><div class="am-chips">'+lagen.map(l=>'<button type="button" data-amset="name" data-val="'+esc(l)+'" class="'+(l===(p.name||'')?'on':'')+'">'+esc(l)+'</button>').join('')+
     '<button type="button" data-amadd="name" aria-label="Lage eintippen">＋</button></div>'+amAddBox('name')+'</div>';
   const hlab=hm==='fertig'?'Fertighöhe':'Höhe gemessen';
-  h+='<div class="am-m"><div><p class="am-lb">Deckbreite</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="schiene" aria-label="Deckbreite" class="'+(AM.f==='schiene'?'act':'')+(num(p.schiene)>0?'':' miss')+'" value="'+amNumTxt(p.schiene)+'"></div></div>'+
-    '<div><p class="am-lb">'+hlab+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="h" aria-label="'+hlab+'" class="'+(AM.f==='h'?'act':'')+(amHVal(p)>0?'':' miss')+'" value="'+amNumTxt(amHVal(p))+'"></div>'+
-    (hm!=='fertig'?'<div class="am-res">'+esc(HMODES_SHORT[hm])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'')+'</div>':'')+'</div></div>';
+  const fo=AM_FORMF[p.form]?p.form:'';
+  h+='<div class="am-m"><div><p class="am-lb">'+(fo?'Deckbreite waagrecht':'Deckbreite')+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="schiene" aria-label="Deckbreite" class="'+(AM.f==='schiene'?'act':'')+(num(p.schiene)>0?'':' miss')+'" value="'+amNumTxt(p.schiene)+'"></div></div>'+
+    (fo?'</div>':'<div><p class="am-lb">'+hlab+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="h" aria-label="'+hlab+'" class="'+(AM.f==='h'?'act':'')+(amHVal(p)>0?'':' miss')+'" value="'+amNumTxt(amHVal(p))+'"></div>'+
+    (hm!=='fertig'?'<div class="am-res">'+esc(HMODES_SHORT[hm])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'')+'</div>':'')+'</div></div>');
+  h+='<div><p class="am-lb">Fensterform</p><div class="am-chips">'+FORMEN.map(([k,l])=>'<button type="button" data-amform="'+k+'" class="'+((p.form||'')===k?'on':'')+'">'+l+'</button>').join('')+'</div></div>';
+  if(fo){const g=formGeo(p);
+    h+='<div class="am-m" style="flex-wrap:wrap">'+AM_FORMF[fo].map(([k,l])=>'<div><p class="am-lb">'+l+(hm!=='fertig'&&k!=='fxS'?' (gemessen)':'')+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="'+k+'" aria-label="'+l+'" class="'+(AM.f===k?'act':'')+(num(p[k])>0||k==='fxS'?'':' miss')+'" value="'+amNumTxt(p[k])+'"'+(k==='fxS'?' placeholder="Mitte"':'')+'></div></div>').join('')+'</div>'+
+      '<div class="am-res">'+(g&&g.ok?esc(g.txt)+' · entlang der Form '+cm(Math.round(g.laenge)):'Höhen eingeben – Deckbreite waagrecht an der Geraden messen.')+'</div>';}
   if(AM.f!=='schL')h+=amMicBtn()+amKeypad(p);
   h+='<div><p class="am-lb">Aufteilung</p><div class="am-seg">'+[1,2,3,4].map(s=>'<button type="button" data-amschals="'+s+'" class="'+(num(p.schals)===s?'on':'')+'">'+s+(s===1?' Schal':' Schals')+'</button>').join('')+
     '<button type="button" data-amschals="+" class="'+(num(p.schals)>4?'on':'')+'">'+(num(p.schals)>4?num(p.schals):'mehr')+'</button></div></div>';
@@ -3914,7 +4099,7 @@ function amMic(){if(!AM_SR){alert('Spracheingabe gibt es in diesem Browser leide
 function amKeypad(p){return '<div class="am-kp">'+['7','8','9','bs','4','5','6','clr','1','2','3',',','0','ok'].map(k=>{
       if(k==='bs')return '<button type="button" class="fn" data-amk="bs" aria-label="Löschen">⌫</button>';
       if(k==='clr')return '<button type="button" class="fn" data-amk="clr">C</button>';
-      if(k==='ok')return '<button type="button" class="ok" data-amk="ok">'+(AM.f==='schiene'?'Weiter zur Höhe ↓':AM.f==='h'&&schById(p.schTyp)?'Weiter zur Schiene ↓':'Fertig ✓')+'</button>';
+      if(k==='ok'){const rh=amReihe(p),ix=rh.indexOf(AM.f);return '<button type="button" class="ok" data-amk="ok">'+(ix>=0&&ix<rh.length-1?'Weiter zur Höhe ↓':AM.f===rh[rh.length-1]&&schById(p.schTyp)?'Weiter zur Schiene ↓':'Fertig ✓')+'</button>';}
       if(k==='0')return '<button type="button" class="z" data-amk="0">0</button>';
       return '<button type="button" data-amk="'+k+'">'+k+'</button>';}).join('')+'</div>';}
 function amSchiene(p){const R=schById(p.schTyp),used=amUniq(S.pos.map(q=>q.schTyp)).filter(id=>schById(id));
@@ -3951,18 +4136,19 @@ function amVEnde(){const f=S.pos.filter(amFehlt),ca=S.pos.filter(q=>q.ca&&!amFeh
   h+='</div><div class="am-ft"><button type="button" data-am="liste" style="flex:1">Zur Liste</button><button type="button" class="go" data-am="fertig">Speichern und fertig</button></div>';return h;}
 function amThumbs(){document.querySelectorAll('#am [data-amimg]').forEach(async img=>{try{const v=await FDB.get(img.dataset.amimg);if(v)img.src=v;}catch(e){}});}
 /* ---------- Eingaben ---------- */
-function amSetNum(key,val){const p=amP();if(key==='h')key=amHKey(p);/* schiene, schL bleiben */p[key]=val===''?'':num(val);amChange();}
+function amSetNum(key,val){const p=amP();if(key==='h')key=amHKey(p);/* schiene, schL bleiben */p[key]=val===''?'':num(val);if(['fhL','fhS','fhR'].includes(key))amFormMax(p);amChange();}
 function amKey(k){const p=amP();
-  if(k==='ok'){if(AM.f==='schiene'){AM.f='h';}else if(AM.f==='h'&&schById(p.schTyp)){AM.f='schL';}else{AM.f='';}AM.fresh=true;AM.buf=null;amDraw();
+  const rh=amReihe(p),ix=rh.indexOf(AM.f);
+  if(k==='ok'){if(ix>=0&&ix<rh.length-1){AM.f=rh[ix+1];}else if(AM.f===rh[rh.length-1]&&schById(p.schTyp)){AM.f='schL';}else{AM.f='';}AM.fresh=true;AM.buf=null;amDraw();
     if(AM.f==='schL'){const e=document.getElementById('amSch');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});}return;}
-  if(!AM.f){AM.f=num(p.schiene)>0?'h':'schiene';AM.fresh=true;AM.buf=null;amDraw();}
-  const key=AM.f==='h'?amHKey(p):AM.f==='schL'?'schL':'schiene',alt=num(p[key])>0?String(num(p[key])):'';
+  if(!AM.f){AM.f=num(p.schiene)>0?rh[1]:'schiene';AM.fresh=true;AM.buf=null;amDraw();}
+  const key=AM.f==='h'?amHKey(p):AM.f,alt=num(p[key])>0?String(num(p[key])):'';
   let s=AM.fresh?'':(AM.buf!=null?AM.buf:alt);
   if(k==='clr')s='';
   else if(k==='bs'){if(AM.fresh)s=alt;s=s.slice(0,-1);}
   else if(k===','){if(!s.includes('.'))s=(s||'0')+'.';}
   else if(/^\d$/.test(k)){if(s.replace('.','').length<6)s+=k;}
-  AM.fresh=false;AM.buf=s;p[key]=s===''?'':num(s);amChange();amUpdNum(s);}
+  AM.fresh=false;AM.buf=s;p[key]=s===''?'':num(s);if(['fhL','fhS','fhR'].includes(key))amFormMax(p);amChange();amUpdNum(s);}
 function amUpdNum(s){const p=amP(),inp=document.querySelector('#am .am-big input.act');if(!inp){amDraw();return;}
   if(AM.f==='schL'){inp.value=s.replace('.',',');const k=document.getElementById('amSchKurz');if(k)k.textContent=schKurz(p)||'';return;}
   inp.value=s.replace('.',',');inp.classList.toggle('miss',!(num(s)>0));
@@ -3980,6 +4166,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(d.amlauf){p.schLauf=+d.amlauf;amChange();amDraw();return;}
   if(d.amfarbe){p.schFarbe=d.amfarbe;amChange();amDraw();return;}
   if(d.ambog){const k='schB_'+d.ambog;p[k]=Math.max(0,(num(p[k])||0)+(+d.d));if(!p[k])p[k]='';amChange();amDraw();return;}
+  if(d.amform!=null){p.form=d.amform;if(p.form)amFormMax(p);AM.f=p.form&&num(p.schiene)>0?amReihe(p)[1]:AM.f;AM.fresh=true;AM.buf=null;amChange();amDraw();return;}
   if(d.ammont){p.montageart=p.montageart===d.ammont?'':d.ammont;amChange();amDraw();return;}
   if(d.amhm){const neu=d.amhm;S.am=Object.assign(S.am||{},{hmode:neu});
     S.pos.forEach(q=>{if(!(amHVal(q)>0)){q.hmode=neu;['boden','schieneAbz','luft'].forEach(k=>{if(S.am[k]!=null)q[k]=S.am[k];});}});amChange();amDraw();return;}
@@ -4000,7 +4187,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(a==='next'){amNext();return;}
   if(a==='mic'){amMic();return;}
   if(a==='prev'){if(S.sel>0)amSel(S.sel-1);return;}
-  if(a==='wievor'&&S.sel>0){const v=S.pos[S.sel-1];['schiene','hoehe','hmass','hmode','boden','schieneAbz','luft','schals','montageart','schTyp','schL','schLauf','schW2W','schFarbe','schLief'].concat(SCH_BOG.map(([k])=>'schB_'+k)).forEach(k=>p[k]=v[k]);AM.fresh=true;amChange();amDraw();return;}
+  if(a==='wievor'&&S.sel>0){const v=S.pos[S.sel-1];['schiene','hoehe','hmass','hmode','boden','schieneAbz','luft','schals','montageart','form','fhL','fhS','fhR','fxS','schTyp','schL','schLauf','schW2W','schFarbe','schLief'].concat(SCH_BOG.map(([k])=>'schB_'+k)).forEach(k=>p[k]=v[k]);AM.fresh=true;amChange();amDraw();return;}
   if(a==='foto'){document.getElementById('am_foto').click();return;}
   if(a==='bib'){document.getElementById('am_bib').click();return;}
   if(a==='notiz'){AM.notiz=true;amDraw();const ta=document.getElementById('am_notiz');if(ta)ta.focus();return;}
@@ -4017,7 +4204,7 @@ function amInput(e){const t=e.target;if(!amEl().contains(t))return;const d=t.dat
   if(d.amnotiz!=null){amP().mnotiz=t.value;amChange();return;}
   if(d.amf){/* Laser schreibt direkt ins Feld */const v=t.value;AM.f=d.amf;amSetNum(d.amf,v);AM.fresh=true;
     t.classList.toggle('miss',!(num(v)>0));const p=amP();const res=t.closest('.am-big').parentElement.querySelector('.am-res');if(res&&d.amf==='h')res.innerHTML=esc(HMODES_SHORT[p.hmode])+(amHVal(p)>0?' → Fertighöhe <b>'+fmt(hoeheFertig(p),1)+' cm</b>':'');
-    if(d.amf==='schiene'&&num(v)>0){AM.f='h';setTimeout(amDraw,600);}else if(d.amf==='schL'){const k=document.getElementById('amSchKurz');if(k)k.textContent=schKurz(amP())||'';}return;}
+    const rh=amReihe(p),ix=rh.indexOf(d.amf);if(ix>=0&&ix<rh.length-1&&num(v)>0){AM.f=rh[ix+1];setTimeout(amDraw,600);}else if(d.amf==='schL'){const k=document.getElementById('amSchKurz');if(k)k.textContent=schKurz(amP())||'';}return;}
 }
 function amChangeEv(e){const t=e.target;if(!amEl().contains(t))return;
   if(t.matches('[data-amca]')){amP().ca=t.checked;amChange();return;}
