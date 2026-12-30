@@ -552,3 +552,10 @@ NEU v101: Ungleiche Aufteilung (2 Schals verschieden breit)
   Etiketten: „Deckbreite Schal“ zeigt die Breite genau dieses Schals.
 
 v102: Ungleiche Aufteilung mit Rapport – der Zuschlag fürs Mustersuchen (1 Rapport) wird nur noch einmal je Fenster gerechnet (vorher doppelt). Schnittlänge auf ganze Rapporte und „musterpassend schneiden“ wie bisher.
+
+NEU v103: Giebelfenster an der Spitze geteilt
+- Bei Giebel mit 2 Schals wird jetzt an der Giebelspitze geteilt (auch bei Spitze außermittig): der linke Schal steigt nur an,
+  der rechte fällt nur ab. Unter „Breite der Schals“ kann man auf „gleich breit“ oder „ungleich“ umstellen.
+- Rundbogen und Schräge: Teilung in der Mitte (beim Rundbogen = am Scheitel).
+- Formzuschnitt-Tabelle mit drei Zeilen: „Stoff flach ab links“ (am ungerafften Stoff gemessen), „am Fenster bei“
+  (wo diese Stelle später hängt) und „Zuschnitthöhe“. Je Schal steht, von wo bis wo er am Fenster hängt und auf wie viel Schiene er gerafft wird.
