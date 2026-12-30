@@ -150,9 +150,10 @@ document.getElementById('perSchal').checked=store('perSchal')!=='0';
 function seiten(n){return n===2?['links','rechts']:n===1?['']:Array.from({length:n},(_,i)=>'Schal '+(i+1)+' von '+n);}
 function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
   return ['Kunde: '+(o.k||''),o.a&&('Auftrag: '+o.a),o.e&&('Bereich: '+o.e),'Pos. '+o.p+': '+(o.t||''),o.fo&&('Form: '+o.fo),o.w&&((o.s>1?'Deckbreite gesamt ':'Deckbreite ')+f(o.w)+' cm'),o.sb&&('Entlang Schräge je Schal '+f(o.sb)+' cm'),o.h&&('Fertighöhe '+f(o.h)+' cm'),
-    s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
+    s+(s===1?' Schal':' Schals')+(o.bl?' ungleich: links '+f(o.bl[0])+' cm, rechts '+f(o.bl[1])+' cm':o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
 function qrText(o){return base?base+'#'+b64u(JSON.stringify(o)):etikettTextPlain(o);}
 function labelHtml(o,schal,stueck,sz){
+  if(o.bl&&schal!=null&&o.bl[schal]!=null)o=Object.assign({},o,{b:o.bl[schal]});   /* ungleiche Aufteilung: Breite dieses Schals */
   const gxa=o.gx||[],gi=Math.min(schal||0,Math.max(gxa.length-1,0)),gx=gxa[gi]||'',gxl=(o.gxl||[])[gi]||'ETIKETT';
   const [,,w,h]=sz,hoch=h>w,s=hoch?Math.min(w/100*1.45,h/100*0.84):Math.min(h/62,1.15),q=hoch?Math.min(w*0.36,h*0.19):Math.min(h-6,w*0.34,34);
   const sch=(schal!=null?(o.s===2?(schal===0?'◀ links':'rechts ▶'):(o.s>2?'Schal '+(schal+1)+' von '+o.s:'')):'')+(stueck?(schal!=null&&o.s>1?' · ':'')+'Stück '+stueck:'');
@@ -161,7 +162,7 @@ function labelHtml(o,schal,stueck,sz){
     '<div class="pr">'+(o.e?'<div class="ber"><small>'+(o.e.indexOf(' · ')>=0?'Bereich · Raum':'Bereich')+'</small>'+esc(o.e)+'</div>':'')+'<div class="pos">Pos. '+esc(o.p)+(o.t?' · '+esc(o.t):'')+'</div></div>'+
     (sch?'<div class="sch">'+esc(sch)+'</div>':'')+
     '<div class="mt">'+(schal!=null&&o.s>1&&o.b?'<span>Deckbreite Schal</span><b>'+fmt(o.b)+' cm</b>':'')+(o.w?'<span>'+(o.s>1?'Deckbreite gesamt':'Deckbreite')+'</span><b>'+fmt(o.w)+' cm</b>':'')+(o.h?'<span>'+(o.fo?'Fertighöhe max.':'Fertighöhe')+'</span><b>'+fmt(o.h)+' cm</b>':'')+(o.sb?'<span>Entlang Schräge</span><b>'+fmt(o.sb)+' cm</b>':'')+'</div>'+(o.fo?'<div class="sch">'+esc(o.fo)+'</div>':'')+
-    '<div class="anz"><b>'+o.s+(o.s===1?' Schal':' Schals')+'</b>'+(o.b&&!(schal!=null&&o.s>1)?' <span>je '+fmt(o.b)+' cm breit</span>':'')+(o.q>1?' <b>· '+o.q+' Stück</b>':'')+'</div>'+
+    '<div class="anz"><b>'+o.s+(o.s===1?' Schal':' Schals')+'</b>'+(o.bl&&schal==null?' <span>ungleich: links '+fmt(o.bl[0])+' · rechts '+fmt(o.bl[1])+' cm</span>':o.b&&!(schal!=null&&o.s>1)?' <span>je '+fmt(o.b)+' cm breit</span>':'')+(o.q>1?' <b>· '+o.q+' Stück</b>':'')+'</div>'+
     (o.ma?'<div class="ln"><b>Montage an: '+esc(o.ma)+'</b></div>':'')+
     (o.g?'<div class="ln">Gleiter: '+esc(o.g)+'</div>':'')+
     (o.m?'<div class="ln"><b>Montage: '+esc(o.m)+'</b></div>':'')+

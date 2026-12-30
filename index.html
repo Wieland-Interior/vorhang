@@ -539,8 +539,11 @@ table.qt tr.grp .gs{color:var(--muted);margin:0 10px}
 #btnBau.on{background:#c2410c;border-color:#c2410c;color:#fff}
 .baubar{display:none;align-items:center;gap:10px;background:#fff1e6;border:1px solid #f0b48a;color:#7a2e0b;border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
 body.baustelle .baubar{display:flex}
+.unglfelder{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end;margin-top:8px}
 .formfelder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end;margin-top:8px}
 .formfelder .formsk{grid-column:1/-1}.formfelder .formsk svg{max-width:100%;height:auto}
+.appver{font-size:.55em;font-weight:600;color:var(--muted);margin-left:.35em;letter-spacing:.02em;vertical-align:middle}
+@media (max-width:600px){header.top h1{flex-wrap:wrap}.appver{flex-basis:100%;margin:2px 0 0;font-size:.45em}}
 body.baustelle #v_sheet,body.baustelle #v_cut,body.baustelle #v_mat,body.baustelle #v_pl,body.baustelle #v_fo,body.baustelle #v_shop,body.baustelle #v_vendoc,
 body.baustelle [data-view=calc] .sec-kopf,body.baustelle [data-view=calc] .sec-stoff,body.baustelle .resultcol [data-go="sheet"]{display:none!important}
 html.vb-pdf .vb-pdfstage table.cut{font-size:.86rem}
@@ -650,7 +653,7 @@ body.am-open{overflow:hidden}
 
 <div class="wrap">
   <header class="top no-print">
-    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung</h1>
+    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung <small id="appVer" class="appver">v102</small></h1>
     <div class="row">
       <button class="link savestate" id="syncState" type="button" title="Abgleich mit der Cloud"></button>
       <span class="savestate" id="saveState"></span>
@@ -755,6 +758,18 @@ body.am-open{overflow:hidden}
               <span class="hint" id="formHint"></span>
             </div>
             <div class="f wide"><span class="flabel">Aufteilung</span><select id="p_schals" data-p="schals" class="seg-src pics" hidden><option value="1">1 Schal</option><option value="2">2 Schals</option><option value="3">3 Schals</option><option value="4">4 Schals</option><option value="5">5 Schals</option><option value="6">6 Schals</option><option value="7">7 Schals</option><option value="8">8 Schals</option><option value="9">9 Schals</option><option value="10">10 Schals</option></select></div>
+            <div class="f wide unglbox" id="unglBox" hidden><span class="flabel">Breite der Schals</span>
+              <select id="p_teilung" data-p="teilung" class="seg-src" hidden><option value="">gleich breit</option><option value="ungleich">ungleich (z. B. rechts nur 1 Bahn)</option></select>
+              <div class="unglfelder" id="unglFelder" hidden>
+                <div class="f"><label for="p_breiteR">Rechter Schal: Deckbreite</label><div class="unit" data-u="cm"><input id="p_breiteR" class="big" type="number" step="0.5" data-p="breiteR"></div></div>
+                <div class="f" style="justify-content:flex-end"><label class="check"><input type="checkbox" id="p_rechts1B" data-p="rechts1B"> rechts genau 1 Bahn</label></div>
+              </div>
+              <div class="unglfelder">
+                <div class="f"><label for="p_platzL">Platz neben dem Fenster links</label><div class="unit" data-u="cm"><input id="p_platzL" type="number" step="1" data-p="platzL" placeholder="optional"></div></div>
+                <div class="f"><label for="p_platzR">Platz neben dem Fenster rechts</label><div class="unit" data-u="cm"><input id="p_platzR" type="number" step="1" data-p="platzR" placeholder="optional"></div></div>
+              </div>
+              <span class="hint" id="unglHint" style="white-space:pre-line"></span>
+            </div>
             <div class="f"><label for="p_stk">Gleiche Fenster</label><div class="unit" data-u="Stk"><input id="p_stk" type="number" min="1" step="1" data-p="stk"></div></div>
           </div>
           <details class="more">
@@ -1080,7 +1095,8 @@ function newPos(name){return {name:name||'Neues Fenster',schiene:200,hoehe:250,s
   kopfart:'wellen',faktor:2.2,kopf:10,saumart:'doppelt',saum:10,seite:2.5,schrumpf:0,
   stoff:'',ware:'hoehe',stoffbreite:300,rapport:0,naht:2,preis:0,halb:true,halbSeite:'aussen',koepfchen:0,gleiter:'',bem:'',
   hmode:'fertig',hmass:'',boden:1.5,schieneAbz:3,luft:1,geschnitten:false,genaeht:false,bereich:'',raum:'',montageart:'',abstand:'',mnotiz:'',fotos:[],skizze:null,
-  schTyp:'',schL:'',schW2W:false,schLauf:'',schLief:'stange',schFarbe:'',schUeb:''};}
+  schTyp:'',schL:'',schW2W:false,schLauf:'',schLief:'stange',schFarbe:'',schUeb:'',
+  teilung:'',breiteR:'',rechts1B:false,platzL:'',platzR:''};}
 function sample(){
   const a=newPos('Wohnzimmer – Terrassentür');
   Object.assign(a,{bereich:'EG',schiene:280,hoehe:248,stoff:'Beispiel: Leinenoptik natur',ware:'hoehe',stoffbreite:300,preis:29.9,ueberlapp:8,bem:'Beispiel – Saum mit Eckgewicht, Bleiband nicht nötig.'});
@@ -1285,7 +1301,44 @@ function formBlockHtml(q,r,kopf=''){
     '<div style="flex:1;min-width:0">'+teile+'</div></div><div class="fzn">Höhen ab linker Schnittkante des fertig zusammengenähten Schals gemessen '+
     '(Vorderseite oben, so wie er vor dem Fenster hängt). Unten gerade (Saum), oben entlang der Punkte schneiden. Zugaben für Kopf, Saum und Einsprung sind enthalten.</div></div>';
 }
+/* ---------- ungleiche Aufteilung: 2 Schals mit verschiedener Breite ---------- */
+const unglAktiv=p=>p.teilung==='ungleich'&&Math.max(1,Math.round(num(p.schals)))===2&&!p.form;
+function bahn1Breite(p){const sb=num(p.stoffbreite);if(sb<=0)return null;const faktor=Math.max(1,num(p.faktor));
+  if(p.ware==='hoehe'){const saum=num(p.saum),sz=p.saumart==='doppelt'?saum*2:p.saumart==='einfach'?saum+1:2,ko=Math.max(0,num(p.koepfchen||0));
+    const sn=Math.ceil((hoeheFertig(p)+num(p.kopf)+2*ko+sz)*(1+num(p.schrumpf)/100)-1e-9);if(!(sn>sb))return null;}
+  const w=(sb-4*num(p.seite))/faktor-num(p.ueberlapp)/2-num(p.rueck);return w>0?Math.floor(w*2+1e-9)/2:null;}
+function unglBreiten(p){const W=num(p.schiene);let hint='',wr;
+  if(p.rechts1B){wr=bahn1Breite(p);if(wr==null){hint='Rechts 1 Bahn geht nur bei Bahnenware (oder gedrehter Höhenware) – Breite rechts eingeben.';wr=num(p.breiteR);}}
+  else wr=num(p.breiteR);
+  if(!(wr>0)){wr=W/2;hint=hint||'Breite des rechten Schals eingeben.';}
+  if(wr>=W){hint='Der rechte Schal ist breiter als die ganze Deckbreite.';wr=W/2;}
+  return [W-wr,wr,hint];}
+function unglTeile(p){const [wl,wr,hint]=unglBreiten(p),ueb=num(p.ueberlapp),hs=p.halbSeite||'aussen';
+  const mk=(side,w)=>Object.assign({},p,{schals:1,schiene:w+ueb/2,teilung:'',ueberlapp:0,_seite:side,_deck:w,_ges:num(p.schiene),_ueb:ueb,
+    halbSeite:hs==='aussen'?side:hs==='innen'?(side==='links'?'rechts':'links'):hs});
+  return [mk('links',wl),mk('rechts',wr),wl,wr,hint];}
+const UNGL_SUMME=['stoffCm','bandLen','gleiter','blei','kosten','bahnenGes','ganze','halbe','teile','halbieren','restHalb','stN','stBahnen','stEigen'];
+const paketBreite=r=>Math.round((r.flach||0)/5.5);
 function calc(p){
+  if(!unglAktiv(p)){const r=calcBasis(p);
+    if(num(p.platzL)||num(p.platzR)){const pk=paketBreite(r);[['links','platzL'],['rechts','platzR']].forEach(([side,k])=>{const pl=num(p[k]);
+      if(pl&&r.schals>=(side==='rechts'?2:1)&&pk>pl+0.5)r.warns.push('Platz '+side+' '+cm(pl)+' – der Schal braucht zusammengeschoben ca. '+cm(pk)+' und hängt ins Fenster.');});}
+    return r;}
+  const [pl,pr,wl,wr,hint]=unglTeile(p),rl=calcBasis(pl),rr=calcBasis(pr);
+  if(num(p.rapport)>0){   /* Zuschlag fürs Mustersuchen (1 Rapport) nur einmal je Fenster – beim linken Schal */
+    rr.stoffCm=rr.ware==='bahn'?up10(rr.bahnenGes*rr.schnitt):up10(rr.zuschnittJe*rr.stk);rr.kosten=num(p.preis)*rr.stoffCm/100;rr.rapEinmal=true;}
+  const r=Object.assign({},rl);
+  UNGL_SUMME.forEach(k=>{if(k in rl||k in rr)r[k]=(rl[k]||0)+(rr[k]||0);});
+  r.schals=2;r.warns=[];[...(hint?[hint]:[]),...rl.warns,...rr.warns].forEach(x=>{if(!r.warns.includes(x))r.warns.push(x);});
+  r.ungl={L:rl,R:rr,pL:pl,pR:pr,wL:wl,wR:wr};r.oesenGes=(rl.oesen||0)*rl.stk+(rr.oesen||0)*rr.stk;
+  [['links',rl,'platzL'],['rechts',rr,'platzR']].forEach(([side,rx,k])=>{rx.paket=paketBreite(rx);const pz=num(p[k]);
+    if(pz&&rx.paket>pz+0.5)r.warns.push('Platz '+side+' '+cm(pz)+' – der '+(side==='links'?'linke':'rechte')+' Schal braucht zusammengeschoben ca. '+cm(rx.paket)+' und hängt ins Fenster.');});
+  return r;}
+function posTeile(q,r){const u=r.ungl;if(!u)return [[q,r,'']];
+  [u.L,u.R].forEach(x=>{if(x.restAn===undefined)x.restAn=null;if(x.restVon===undefined)x.restVon=null;});
+  return [[Object.assign({},u.pL,{name:(q.name||'Fenster')+' – linker Schal'}),u.L,' – linker Schal'],[Object.assign({},u.pR,{name:(q.name||'Fenster')+' – rechter Schal'}),u.R,' – rechter Schal']];}
+function posItems(RS){RS=RS||calcAll();const out=[];S.pos.forEach((q,i)=>posTeile(q,RS[i]).forEach(([qq,rr],j)=>out.push({i,q:qq,r:rr,q0:q,r0:RS[i],j})));return out;}
+function calcBasis(p){
   const H=HEADS[p.kopfart]||HEADS.wellen, w=[];
   const schals=Math.max(1,Math.round(num(p.schals))), stk=Math.max(1,Math.round(num(p.stk)));
   const schiene=num(p.schiene), faktor=Math.max(1,num(p.faktor));
@@ -1418,8 +1471,17 @@ function fillForm(){
   if(typeof vdInfos==='function')vdInfos();
   if(typeof renderStoffBild==='function')renderStoffBild();
 }
+function unglUi(p){const box=document.getElementById('unglBox');if(!box)return;
+  const zwei=Math.max(1,Math.round(num(p.schals)))===2&&!p.form;box.hidden=!zwei;if(!zwei)return;
+  const ug=p.teilung==='ungleich';document.getElementById('unglFelder').hidden=!ug;
+  if(ug&&p.rechts1B){const w1=bahn1Breite(p);if(w1!=null&&num(p.breiteR)!==w1){p.breiteR=w1;document.getElementById('p_breiteR').value=w1;}}
+  const r=calc(p),u=r.ungl;
+  const t=u?'Links '+cm(u.wL)+' · rechts '+cm(u.wR)+' Deckbreite  →  Bahnen: links '+(u.L.bahnenJe?bahnFmt(u.L.bahnenJe):'–')+' · rechts '+(u.R.bahnenJe?bahnFmt(u.R.bahnenJe):'–')+
+    '\nZusammengeschoben braucht der Schal ca.: links '+cm(u.L.paket)+' · rechts '+cm(u.R.paket):'Zusammengeschoben braucht jeder Schal ca. '+cm(paketBreite(r))+'.';
+  const warn=r.warns.filter(x=>x.startsWith('Platz ')||x.startsWith('Rechts 1 Bahn')||x.includes('rechten Schals')||x.includes('rechte Schal ist breiter'));
+  const h=document.getElementById('unglHint');h.textContent=t+(warn.length?'\n⚠ '+warn.join('\n⚠ '):'');h.style.color=warn.length?'var(--bad,#b91c1c)':'';}
 function syncVis(){
-  const p=cur();
+  const p=cur();unglUi(p);
   document.getElementById('lbl_stoffbreite').textContent=p.ware==='hoehe'?'Stoffhöhe':'Stoffbreite';
   const wEff=calc(p).ware;document.querySelectorAll('.bahnOnly').forEach(el=>el.hidden=wEff!=='bahn');
   document.getElementById('saumField').hidden=p.saumart==='blei';
@@ -1455,7 +1517,8 @@ document.querySelectorAll('[data-p]').forEach(el=>el.addEventListener('input',()
   if(k==='saumart'){syncVis();}
   if(['fhL','fhS','fhR'].includes(k)&&p.form){const mx=Math.max(num(p.fhL),num(p.fhS),num(p.fhR)),hk=(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';
     if(mx>0&&num(p[hk])!==mx){p[hk]=mx;const e=document.getElementById('p_'+hk);if(e)e.value=mx;}}
-  if(['form','fhL','fhS','fhR','fxS','schiene','schals'].includes(k))syncVis();
+  if(k==='breiteR'&&p.rechts1B){p.rechts1B=false;document.getElementById('p_rechts1B').checked=false;}
+  if(['form','fhL','fhS','fhR','fxS','schiene','schals','teilung','breiteR','rechts1B','platzL','platzR','stoffbreite','ware','faktor','seite','ueberlapp','rueck'].includes(k))syncVis();
   if((k==='faktor'||k==='kopfart')&&S.pos.length>1){tfOpen=true;if(k==='kopfart')document.getElementById('tf_kopf').checked=true;}
   save();render();
 }));
@@ -2563,11 +2626,28 @@ const saumText=p=>p.saumart==='blei'?'Rollsaum mit Bleiband':(p.saumart==='doppe
 function posRestTxt(r){const cnt=new Map();(r.stReste||[]).forEach(([w])=>{if(w>=0.5){const k=Math.round(w*10)/10;cnt.set(k,(cnt.get(k)||0)+1);}});
   if(!cnt.size)return '';return [...cnt.entries()].sort((a,b)=>b[0]-a[0]).map(([w,n])=>n+' × '+cm(w)).join(' · ');}
 function posLines(p,r){
+  const u=r.ungl;if(!u)return posLinesBasis(p,r);
+  const LL=posLinesBasis(u.pL,u.L),LR=posLinesBasis(u.pR,u.R),LC=posLinesBasis(Object.assign({},p,{teilung:''}),r),out={},skip=['Deckbreite','Aufteilung','Deckbreite dieser Schal'];
+  for(const sec of ['fertig','zuschnitt','naehen']){const a=LL[sec]||[],b=LR[sec]||[],bd=new Map(b),ad=new Map(a);let rows=[];
+    a.forEach(([k,v])=>{if(skip.includes(k))return;let w=bd.get(k);
+      if(k==='Fertigbreite'){v=v.split(' (')[0];w=(w||'–').split(' (')[0];k='Fertigbreite je Schal';}
+      if(k==='Genähte Teile gesamt'){v=v.split(' ')[0];w=(w||'–').split(' ')[0];k='Genähte Teile je Schal';}
+      rows.push([k,w===v?v:'◀ '+v+' · '+(w==null?'–':w)+' ▶']);});
+    b.forEach(([k,v])=>{if(!ad.has(k)&&!skip.includes(k))rows.push([k,'◀ – · '+v+' ▶']);});
+    if(sec==='fertig'){rows=[['Deckbreite',cm(num(p.schiene))],['Aufteilung','2 Schals ungleich: ◀ '+cm(u.wL)+' · '+cm(u.wR)+' ▶'],...rows];
+      rows.push(['Paket zusammengeschoben','◀ ca. '+cm(u.L.paket)+' · ca. '+cm(u.R.paket)+' ▶']);}
+    if(sec==='zuschnitt'){const cg=new Map(LC.zuschnitt||[]);rows=rows.map(([k,v])=>(k.startsWith('Stoff gesamt')||k==='Zuschnitte')&&cg.has(k)?[k,cg.get(k)]:[k,v]);}
+    out[sec]=rows;}
+  for(const k in LC)if(!(k in out))out[k]=LC[k];
+  return out;}
+function posLinesBasis(p,r){
   const L={};
   const gf=r.form||{},aufteil=['Aufteilung',r.schals+(r.schals===1?' Schal':' Schals')];
   if(gf.ok){const sch=gf.form==='bogen'?'↳ entlang Bogen':'↳ entlang Schräge';
     L.fertig=[['Fensterform',formZeile(gf)],['Deckbreite',cm(num(p.schiene))],[sch,cm(Math.round(gf.laenge))],aufteil,
       ['Breite je Schal',cm(r.deckJe)],[sch,cm(r.fertigB)],['Fertighöhe',cm(gf.hmin).slice(0,-3)+' bis '+cm(r.hoeheFertig)]];}
+  else if(p._seite)L.fertig=[['Deckbreite dieser Schal',cm(p._deck)],['Aufteilung',(p._seite==='links'?'◀ linker Schal':'rechter Schal ▶')+' von 2 (ungleich) · gesamt '+cm(p._ges)],
+    ['Fertigbreite',cm(r.fertigB)+(p._ueb?' (mit '+cm(p._ueb/2)+' Überlappung)':'')],['Fertighöhe',cm(r.hoeheFertig)]];
   else L.fertig=[['Deckbreite',cm(num(p.schiene))],aufteil,['Fertigbreite je Schal',cm(r.fertigB)],['Fertighöhe',cm(r.hoeheFertig)]];
   if(num(p.ueberlapp)&&r.schals>1)L.fertig.push(['Überlappung je Stoß',cm(num(p.ueberlapp))]);
   if(num(p.rueck))L.fertig.push(['Rückführung je Schal',cm(num(p.rueck))]);
@@ -2590,7 +2670,7 @@ function posLines(p,r){
   if(r.schlaufen)L.naehen.push(['Schlaufen je Schal',r.schlaufen+' Stk']);
   L.material=[[r.bandName,m(r.bandLen)]];
   if(r.gleiter){L.material.push([r.glName+(r.GL?'':' ca.'),r.gleiter+' Stk']);if(r.GL&&r.GL.t==='roller')L.material.push(['Leha 4806 Metallhaken',r.gleiter+' Stk']);}
-  if(r.oesen)L.material.push(['Ösen gesamt',(r.oesen*r.schals*r.stk)+' Stk']);
+  if(r.oesen)L.material.push(['Ösen gesamt',(r.oesenGes!=null?r.oesenGes:r.oesen*r.schals*r.stk)+' Stk']);
   if(r.blei)L.material.push(['Bleiband',m(r.blei)]);
   const g=r.form;
   if(g&&g.ok){
@@ -2667,7 +2747,7 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   L.push(['grp','Zubehör']);
   L.push([r.B?'Bandex '+r.B.n:r.H.band,m(r.bandLen)]);
   if(r.gleiter)L.push([r.GL?glLabel(r.GL):'Gleiter / Haken',r.gleiter+' Stk']);
-  if(r.oesen)L.push(['Ösen',(r.oesen*r.schals*r.stk)+' Stk']);
+  if(r.oesen)L.push(['Ösen',(r.oesenGes!=null?r.oesenGes:r.oesen*r.schals*r.stk)+' Stk']);
   if(r.blei)L.push(['Bleiband',m(r.blei)]);
   document.getElementById('r_list').innerHTML=L.map(x=>x[0]==='grp'?'<div class="grp">'+x[1]+'</div>':'<div class="rl"><span>'+esc(x[0])+'</span><span>'+esc(x[1])+'</span></div>').join('');
   document.getElementById('r_warns').innerHTML=(p.ca?'<div class="warn" style="border-color:#d62828;background:#ffcf33;color:#3a2600;font-weight:700">⚠ Nur ca.-Maß – vor dem Zuschnitt nachmessen und dann das Häkchen „ca.“ entfernen.</div>':'')+(r.warns.length?r.warns.map(t=>'<div class="warn">'+esc(t)+'</div>').join(''):(p.ca?'':'<div class="okmsg">✓ Berechnung ohne Auffälligkeiten</div>'));
@@ -2700,10 +2780,10 @@ function render(){if(typeof renderStoffBild==='function')try{renderStoffBild();}
   let h='<article class="sheet"><div class="ruler" aria-hidden="true"></div><div class="sheet-head"><div class="hl">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+'<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Nähzettel</div></div></div>'+
     '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Datum</span><span>'+dDE(A.datum)+'</span><span>Fertig bis</span><b>'+dDE(A.termin)+'</b>'+(A.montage?'<span>Montage am</span><b>'+dDE(A.montage)+'</b>':'')+(A.naeher?'<span>Näherei</span><span>'+esc(A.naeher)+'</span>':'')+((A.lieferadresse||'').trim()?'<span>Lieferadresse</span><b>'+esc(A.lieferadresse.trim())+'</b>':'')+((A.betreff||'').trim()?'<span>Betreff</span><b>'+esc(A.betreff.trim())+'</b>':'')+'</div></div>';
   const multiN=bMulti(),KI=A.kissen||[];
-  (KI.length&&vorhangLeer()?[]:all).forEach(({q,r},i)=>{
+  (KI.length&&vorhangLeer()?[]:posItems(RS)).forEach(({q,r,i,q0,r0,j})=>{
     const P=posLines(q,r);
-    if(multiN&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';
-    h+=posSecHtml(q,r,i,P);
+    if(multiN&&j===0&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';
+    h+=posSecHtml(q,r,i,P,q0,r0,j);
   });
   h+=kiSheetHTML(A);
   h+='<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';
@@ -2717,8 +2797,8 @@ function foSheetUpd(all){const el=document.getElementById('foSheet');if(!el)retu
   el.innerHTML='<article class="sheet"><div class="sheet-head"><div class="hl">'+(logoSrc()?'<img class="sheet-logo" src="'+logoSrc()+'" alt="Logo">':'')+'<div><div class="lbl">'+esc(A.betrieb||'Werkstatt')+'</div><div class="t">Sonderformen (Schräge · Giebel · Rundbogen)</div></div></div>'+
     '<div class="meta"><span>Kunde</span><b>'+esc(A.kunde||'—')+'</b><span>Auftrag</span><b>'+esc(A.nr||'—')+'</b><span>Fertig bis</span><b>'+dDE(A.termin)+'</b></div></div>'+
     L.map(x=>posSecHtml(x.q,x.r,x.i)).join('')+'<div class="sign"><div>Zugeschnitten</div><div>Genäht</div><div>Kontrolliert</div></div></article>';fillFotoImgs(el);}
-function posSecHtml(q,r,i,P){P=P||posLines(q,r);const A=S.auftrag;
-  return '<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm"><span class="tt">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span></span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+godexQrs(A,i,q,r)+'</div>'+
+function posSecHtml(q,r,i,P,q0,r0,tj){P=P||posLines(q,r);const A=S.auftrag;
+  return '<section class="pos"><div class="pos-h"><span class="no">Pos. '+(i+1)+'</span><span class="nm"><span class="tt">'+esc(posTitle(q))+(q.ca?'<span class="cabadge">CA.-MASS – NICHT ZUSCHNEIDEN</span>':'')+'</span></span><span class="qty">'+(r.stk>1?r.stk+' Fenster × ':'')+r.schals+(r.schals===1?' Schal':' Schals')+' = '+(r.stk*r.schals)+' Stk</span><span class="kd">'+[S.auftrag.kunde,S.auftrag.nr].map(x=>String(x||'').trim()).filter(Boolean).map(esc).join('<br>')+'</span>'+godexQrs(A,i,q0||q,r0||r,(r0&&r0.ungl)?tj:null)+'</div>'+
       (r.gedreht?'<div class="drehline">⟳ STOFF DREHEN – Höhenware quer verarbeiten, als Bahnen schneiden (Bahnbreite '+cm(num(q.stoffbreite))+')</div>':'')+
       '<div class="stoffline">'+(stoffBild(q)?'<img class="stoffimg" data-foto="'+esc(stoffBild(q))+'" alt="Stoff">':'')+'<span><span class="muted">Stoff:</span> <b>'+esc(q.stoff||'—')+'</b> · '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' · Rapport '+cm(num(q.rapport)):'')+'</span></div>'+
       '<div class="blocks"><div class="bcol"><div class="blk b1"><h3>Fertigmaß</h3>'+kvHTML(P.fertig)+'</div><div class="blk b3"><h3>Nähen</h3>'+kvHTML(P.naehen)+'</div><div class="blk b4"><h3>Material</h3>'+(()=>{const pf=picFor(q);let f='<div class="sheetpics"><figure class="sheetpic">'+picHTML(pf)+'<figcaption>'+esc(pf.name)+'</figcaption></figure>';if(r.GL&&glPhoto(r.GL))f+='<figure class="sheetpic">'+glPic(r.GL)+'<figcaption>'+esc(glLabel(r.GL))+'</figcaption></figure>';return f+'</div>';})()+kvHTML(P.material)+'</div></div>'+
@@ -2730,7 +2810,7 @@ function sheetText(){
   out.push('NÄHZETTEL – '+(A.betrieb||''));
   out.push('Kunde: '+(A.kunde||'—')+'   Auftrag: '+(A.nr||'—')+'   Datum: '+dDE(A.datum)+'   Fertig bis: '+dDE(A.termin));
   if(A.naeher)out.push('Näherei: '+A.naeher);
-  const RS=calcAll();S.pos.forEach((q,i)=>{const r=RS[i],L=posLines(q,r);
+  posItems().forEach(({q,r,i})=>{const L=posLines(q,r);
     out.push('','------------------------------------------------','POS. '+(i+1)+': '+posTitle(q)+'   ('+(r.stk*r.schals)+' Stk)');
     out.push('Stoff: '+(q.stoff||'—')+' | '+wareText(q,r)+cm(num(q.stoffbreite))+(num(q.rapport)?' | Rapport '+cm(num(q.rapport)):''));
     for(const [t,a] of [['FERTIGMASS',L.fertig],['ZUSCHNITT',L.zuschnitt],['NÄHEN',L.naehen],['MATERIAL',L.material]]){
@@ -2752,7 +2832,7 @@ function cutOrder(){try{return localStorage.getItem('vb-cutorder')==='stoff'?'st
 function setCutOrder(v){try{localStorage.setItem('vb-cutorder',v);}catch(e){}render();}
 function zuschnittGruppen(order){order=order||cutOrder();
   const groups=[];
-  const RS=calcAll();S.pos.forEach((q,i)=>{const r=RS[i];
+  posItems().forEach(({q,r,i})=>{
     const key=[(q.stoff||'').trim()||'(ohne Bezeichnung)',r.ware,num(q.stoffbreite),num(q.rapport),r.gedreht].join('|');
     let g=order==='stoff'?groups.find(x=>x.key===key):(groups.length&&groups[groups.length-1].key===key?groups[groups.length-1]:null);
     if(!g){g={key,stoff:(q.stoff||'').trim()||'(ohne Bezeichnung)',ware:r.ware,gedreht:r.gedreht,sb:num(q.stoffbreite),rap:num(q.rapport),rows:[],stoffCm:0,bahnen:0,teile:0,zuschnitte:0,sparCm:0,sparBahnen:0};groups.push(g);}
@@ -3179,7 +3259,7 @@ const VD_POS_HEAD=['Positionsnummer','LV PosNr','Positionsnotiz','Nähauftrag JA
 const VD_AUF_HEAD=['Belegnummer','Belegdatum','Kunde','Lieferadresse','Betreff','Lieferdatum'];
 function vdMaterial(q,r){const out=[['Stoff: '+((q.stoff||'').trim()||'(ohne Bezeichnung)'),q.stoff||'Stoff',r.stoffCm/100,'lfm'],[r.bandName,r.bandName,r.bandLen/100,'lfm']];
   if(r.gleiter){out.push([r.glName,r.glName,r.gleiter,'Stk']);if(r.GL&&r.GL.t==='roller')out.push(['Leha 4806 Metallhaken','Leha 4806 Metallhaken',r.gleiter,'Stk']);}
-  if(r.oesen)out.push(['Ösen','Ösen',r.oesen*r.schals*r.stk,'Stk']);
+  if(r.oesen)out.push(['Ösen','Ösen',(r.oesenGes!=null?r.oesenGes:r.oesen*r.schals*r.stk),'Stk']);
   if(r.blei)out.push(['Bleiband','Bleiband',r.blei/100,'lfm']);
   return out;}
 const r2=x=>Math.round(x*100+1e-9)/100;
@@ -3316,6 +3396,7 @@ const QR=(()=>{
 /* ---------- Montage-Etiketten ---------- */
 const n1=x=>Math.round((+x||0)*10)/10;
 function etikettObj(A,i,q,r){const o={k:A.kunde||'',a:A.nr||'',p:i+1,e:bOf(q).replace(/ › /g,' · '),t:q.name||'Fenster',s:r.schals,q:r.stk,b:n1(r.fertigB),h:n1(r.hoeheFertig),w:n1(num(q.schiene))};
+  if(r.ungl){o.bl=[n1(r.ungl.L.fertigB),n1(r.ungl.R.fertigB)];o.b=o.bl[0];}   /* ungleiche Aufteilung: Breite je Schal */
   if(r.form&&r.form.ok){o.b=n1(r.deckJe);o.sb=n1(r.fertigB);o.fo=r.form.kurz;}   /* b = Deckbreite je Schal waagrecht, sb = entlang der Schräge */
   if(r.gleiter)o.g=r.glName;if(A.montage)o.m=dDE(A.montage);
   if(q.montageart)o.ma=({decke:'Decke',wand:'Wand',nische:'Nische / Laibung'}[q.montageart]||q.montageart)+(num(q.abstand)?' · Abstand '+String(n1(num(q.abstand))).replace('.',',')+' cm':'');if((q.bem||'').trim())o.r=q.bem.trim().slice(0,60);
@@ -3324,11 +3405,12 @@ const b64u=s=>{const by=new TextEncoder().encode(s);let bin='';by.forEach(b=>bin
 function appBase(){const u=S.appUrl||'';return u&&!u.endsWith('/')?u+'/':u;}
 function etikettTextPlain(o){const f=x=>String(x).replace('.',','),s=o.s||1;
   return ['Kunde: '+(o.k||''),o.a&&('Auftrag: '+o.a),o.e&&('Bereich: '+o.e),'Pos. '+o.p+': '+(o.t||''),o.fo&&('Form: '+o.fo),o.w&&('Deckbreite '+f(o.w)+' cm'),o.h&&('Fertighöhe '+f(o.h)+' cm'),o.sb&&('Entlang Schräge je Schal '+f(o.sb)+' cm'),
-    s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
+    o.bl?'2 Schals ungleich: links '+f(o.bl[0])+' cm, rechts '+f(o.bl[1])+' cm':s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),(o.q||1)>1&&(o.q+' Stück'),o.ma&&('Montage an: '+o.ma),o.g&&('Gleiter: '+o.g),o.m&&('Montage: '+o.m),o.r&&('Bem.: '+o.r)].filter(Boolean).join('\n');}
 function etikettText(o){const b=appBase();if(b)return b+'etikett.html#'+b64u(JSON.stringify(o));return etikettTextPlain(o);}
 const GODEX_SEP='\r';
 function godexSeite(s,schal){if(schal==null||s<2)return '';if(s===2)return schal===0?'◀ links':'rechts ▶';return 'Schal '+(schal+1)+' von '+s;}
-function godexFelder(o,schal){const f=x=>String(x).replace('.',','),s=o.s||1,q=o.q||1;
+function godexFelder(o,schal){if(o.bl&&schal!=null&&o.bl[schal]!=null)o=Object.assign({},o,{b:o.bl[schal]});   /* ungleiche Aufteilung */
+  const f=x=>String(x).replace('.',','),s=o.s||1,q=o.q||1;
   const js=s>1&&o.b;   /* mehrere Schals: „DECKBR. SCHAL“ = Breite eines Schals, darunter gesamt */
   return [o.k||'',o.a||'',o.e||'','Pos. '+o.p+(o.t?' · '+o.t:''),js?f(o.b)+' cm':(o.w?f(o.w)+' cm':''),o.h?f(o.h)+' cm':'',
     js?s+' Schals, gesamt '+(o.w?f(o.w)+' cm':'-'):s+(s===1?' Schal':' Schals')+(o.b?' je '+f(o.b)+' cm breit':''),String(q),o.ma||'',o.g||'',o.m||'',[o.fo?o.fo+(o.sb?' schräg '+f(o.sb):''):'',o.r||''].filter(Boolean).join(' · '),godexSeite(s,schal)];}
@@ -3337,7 +3419,7 @@ const GODEX_MAX=[36,40,16,24,9,9,32,3,28,36,10,36,10];
 function godexText(o,schal){return godexPack(godexFelder(o,schal),o.q||1);}
 function godexPack(felder,menge){return felder.map((v,i)=>String(v).replace(/[·◀▶›–—„“”×Ø]/g,c=>GODEX_ZEICHEN[c]).split(/\s+/).filter(Boolean).join(' ').slice(0,GODEX_MAX[i]).trim()||'-').join(GODEX_SEP)+GODEX_SEP+String(Math.trunc(num(menge))||1)+GODEX_SEP;}
 function godexQrListe(o){const s=o.s||1;if(s>=2&&s<=4){const lab=s===2?(i=>i===0?'◀ LINKS':'RECHTS ▶'):(i=>'SCHAL '+(i+1));return [...Array(s)].map((_,i)=>[lab(i),godexText(o,i)]);}return [['ETIKETT',godexText(o)]];}
-function godexQrs(A,i,q,r){try{return godexQrListe(etikettObj(A,i,q,r)).map(([lab,t])=>'<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Montage-Etikett">'+QR.svg(t)+'<small>'+esc(lab)+'</small></span>').join('');}catch(e){return '';}}
+function godexQrs(A,i,q,r,nur){try{let l=godexQrListe(etikettObj(A,i,q,r));if(nur!=null)l=l.slice(nur,nur+1);return l.map(([lab,t])=>'<span class="qrc qrg" title="Am GoDEX-Drucker scannen: druckt das Montage-Etikett">'+QR.svg(t)+'<small>'+esc(lab)+'</small></span>').join('');}catch(e){return '';}}
 function etikettQr(A,i,q,r){try{return QR.svg(etikettText(etikettObj(A,i,q,r)));}catch(e){return '';}}
 (()=>{if(/^https:$/.test(location.protocol)||location.hostname==='localhost'){const b=location.href.split('#')[0].split('?')[0].replace(/[^/]*$/,'');
   if(S.appUrl!==b){S.appUrl=b;try{localStorage.setItem(STORE,JSON.stringify(S))}catch(e){}}}})();
@@ -3459,7 +3541,7 @@ function renderAufmass(){const A=S.auftrag,RS=calcAll(),el=document.getElementBy
   S.pos.forEach((q,i)=>{const r=RS[i];if(multiA&&(i===0||bOf(q)!==bOf(S.pos[i-1])))h+='<div class="bhead">'+esc(bLabel(bOf(q)))+'</div>';const kv=[['Deckbreite',cm(num(q.schiene))],
       [(q.hmode||'fertig')==='fertig'?'Fertighöhe':'Höhe gemessen',(q.hmode||'fertig')==='fertig'?cm(r.hoeheFertig):cm(num(q.hmass))+' ('+HMODES_SHORT[q.hmode]+')'],
       ...((q.hmode||'fertig')!=='fertig'?[['Fertighöhe',cm(r.hoeheFertig)]]:[]),
-      ['Aufteilung',r.schals+(r.schals===1?' Schal':' Schals')+(r.stk>1?' · '+r.stk+' Stück':'')],
+      ['Aufteilung',r.schals+(r.schals===1?' Schal':' Schals')+(r.ungl?' ungleich: links '+cm(r.ungl.wL)+' · rechts '+cm(r.ungl.wR):'')+(r.stk>1?' · '+r.stk+' Stück':'')],
       ...(q.montageart?[['Montage',MONTAGE[q.montageart]+(q.abstand?' · Abstand '+cm(num(q.abstand)):'')]]:[]),
       ...(q.mnotiz?[['Untergrund',q.mnotiz]]:[]),
       ...(schKurz(q)?[['Schiene',schKurz(q)]]:[]),
@@ -3631,7 +3713,7 @@ function sySnapshot(){const snap={};
   return snap;}
 const sySaved=d=>{const v=(d&&d.savedAt)||0;return v&&v<1e11?v*1000:v;};
 /* ---------- Schutz vor Datenverlust: Zusammenführen + Verlauf ---------- */
-const MASS_KEYS=['schiene','hoehe','hmass','schL','abstand','fhL','fhS','fhR','fxS'].concat(SCH_BOG.map(([k])=>'schB_'+k));
+const MASS_KEYS=['schiene','hoehe','hmass','schL','abstand','fhL','fhS','fhR','fxS','breiteR','platzL','platzR'].concat(SCH_BOG.map(([k])=>'schB_'+k));
 const posKey=p=>['bereich','raum','name'].map(k=>String((p&&p[k])||'').trim().toLowerCase()).join('|');
 function orderGehalt(o){const P=(o&&o.pos)||[];let n=P.length;P.forEach(q=>{if(q)MASS_KEYS.forEach(k=>{if(num(q[k])>0)n++;});});return n;}
 function orderMerge(win,lose){const m=clone(win),wp=Array.isArray(m.pos)?m.pos:[],used=new Set();let n=0;

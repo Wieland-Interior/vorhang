@@ -538,3 +538,17 @@ NEU Giebel-, Schräg- und Rundbogenfenster (Sonderformen):
 Nähzettel-Kopf: Kunde und Auftragsnummer stehen wieder rechts (zwei Zeilen), langer Fenstername bricht links um.
 Korrektur: Fenster mit Sonderform werden im Nähzettel nicht mehr verkleinert gedruckt (der Formzuschnitt zählte fälschlich zur Seitenhöhe). Fensterform steht kurz, z. B. „Giebel 220 / 300 / 220 cm“.
 Nähzettel Sonderform übersichtlicher: Fertigmaß mit „Deckbreite“ und darunter „↳ entlang Schräge“, ebenso „Breite je Schal“. Formzuschnitt-Seite mit großer Zeichnung je Schal (Höhe über jedem Messpunkt) und Tabelle in voller Breite.
+
+NEU v100: Versionsnummer sichtbar – am PC in der Titelleiste („Vorhangberechnung v100 – Stand …“), am iPad/Handy oben neben „Vorhang·berechnung“. PC und iPad haben bei gleichem Stand dieselbe Nummer.
+
+NEU v101: Ungleiche Aufteilung (2 Schals verschieden breit)
+- Berechnen → Maße → Aufteilung „2“ → „Breite der Schals“: gleich breit / ungleich.
+- Bei „ungleich“: Deckbreite des rechten Schals eingeben ODER „rechts genau 1 Bahn“ anhaken – dann rechnet das
+  Programm die Breite aus Bahnbreite, Raffung, Seitensaum und Überlappung (nur bei Bahnenware oder gedrehter Höhenware).
+  Der linke Schal bekommt den Rest der Deckbreite.
+- Optional „Platz neben dem Fenster links/rechts“: Das Programm zeigt, wie viel Platz jeder Schal zusammengeschoben
+  braucht (ca. Stoffbreite ÷ 5,5) und warnt, wenn er ins Fenster hängt.
+- Nähzettel und Zuschnittliste: je Schal ein eigener Abschnitt mit eigenen Bahnen, Zuschnitt, Band und GoDEX-Code.
+  Etiketten: „Deckbreite Schal“ zeigt die Breite genau dieses Schals.
+
+v102: Ungleiche Aufteilung mit Rapport – der Zuschlag fürs Mustersuchen (1 Rapport) wird nur noch einmal je Fenster gerechnet (vorher doppelt). Schnittlänge auf ganze Rapporte und „musterpassend schneiden“ wie bisher.
