@@ -559,3 +559,13 @@ NEU v103: Giebelfenster an der Spitze geteilt
 - Rundbogen und Schräge: Teilung in der Mitte (beim Rundbogen = am Scheitel).
 - Formzuschnitt-Tabelle mit drei Zeilen: „Stoff flach ab links“ (am ungerafften Stoff gemessen), „am Fenster bei“
   (wo diese Stelle später hängt) und „Zuschnitthöhe“. Je Schal steht, von wo bis wo er am Fenster hängt und auf wie viel Schiene er gerafft wird.
+
+NEU v105 (iPad/Handy): „📐 Im Foto messen (A4-Blatt)“ – bei Maße (unter Deckbreite) und im Aufmaß vor Ort.
+1. Ein A4-Blatt flach an die Scheibe/den Rahmen halten oder kleben, Foto machen (oder ein Foto des Fensters wählen).
+2. Einmal mitten auf das A4-Blatt tippen – die App findet die Ecken selbst (auf Bruchteile eines Bildpunkts genau).
+   Klappt das nicht (zu wenig Kontrast), „A4-Ecken selbst antippen“.
+3. Die 4 Ecken des Fensterrahmens antippen – daraus wird die Schrägstellung des Fotos herausgerechnet.
+   (Giebel: unten links, oben links an der Seite, oben rechts an der Seite, unten rechts. Rundbogen: bis zum Bogenanfang.)
+4. Maß wählen (Breite, Höhe, bei Sonderform die Höhen) und Anfang/Ende antippen. Mit ＋ vergrößern, Punkte lassen sich verschieben (Lupe).
+5. „Maße übernehmen“ – die Werte kommen als ca.-Maß ins Programm (Nähzettel: „CA.-MASS – NICHT ZUSCHNEIDEN“), das Foto wird beim Fenster gespeichert.
+Genauigkeit mit automatisch erkanntem Blatt etwa ± 0,5 cm bei 2 m, von Hand angetippt ± 1–2 cm (wird angezeigt). Vor dem Zuschneiden mit dem Laser nachmessen.

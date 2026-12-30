@@ -539,6 +539,20 @@ table.qt tr.grp .gs{color:var(--muted);margin:0 10px}
 #btnBau.on{background:#c2410c;border-color:#c2410c;color:#fff}
 .baubar{display:none;align-items:center;gap:10px;background:#fff1e6;border:1px solid #f0b48a;color:#7a2e0b;border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
 body.baustelle .baubar{display:flex}
+.fm{position:fixed;inset:0;z-index:2000;background:#111;color:#fff;display:flex;flex-direction:column}
+.fm-top{display:flex;align-items:center;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top));background:#1b2331;flex-wrap:wrap}
+.fm-top button,.fm-ft button,.fm-ziele button{min-height:40px;padding:6px 12px;border-radius:8px;border:1px solid #55607a;background:#2a3447;color:#fff;font:inherit}
+.fm-step{font-weight:700;color:#ffd38a}
+.fm-start{padding:18px;max-width:760px}.fm-start p{line-height:1.45}.fm-src{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.fm-src .ft{width:96px;height:72px;padding:0;overflow:hidden;border-radius:8px;border:1px solid #55607a;background:#222}.fm-src .ft img{width:100%;height:100%;object-fit:cover}
+.fm-wrap{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#000}
+.fm-stage{position:relative;width:100%;touch-action:pan-x pan-y}.fm-img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.fm-svg{position:absolute;inset:0;width:100%;height:100%}.fm-svg [data-pt]{cursor:grab}
+.fm-bar{background:#1b2331;padding:8px 10px;padding-bottom:max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.fm-ziele{display:flex;flex-wrap:wrap;gap:6px}.fm-ziele button.on{background:#c2560f;border-color:#c2560f}
+.fm-info{font-size:.85rem;color:#c9d2e3}.fm-ft{display:flex;gap:8px;align-items:center}.fm-ft .primary{background:#2d4a8c;border-color:#2d4a8c}.fm-ft .primary:disabled{opacity:.45}
+.fm-lupe{position:fixed;width:150px;height:150px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;z-index:2001;background:#000}
+.fm-btn{margin-top:6px;min-height:38px;padding:6px 12px;border-radius:8px;border:1px solid var(--line,#d6dce6);background:var(--surface,#fff);font:inherit;cursor:pointer}
 .seg button[hidden]{display:none!important}
 .unglfelder{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;align-items:end;margin-top:8px}
 .formfelder{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end;margin-top:8px}
@@ -654,7 +668,7 @@ body.am-open{overflow:hidden}
 
 <div class="wrap">
   <header class="top no-print">
-    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung <small id="appVer" class="appver">v103</small></h1>
+    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung <small id="appVer" class="appver">v105</small></h1>
     <div class="row">
       <button class="link savestate" id="syncState" type="button" title="Abgleich mit der Cloud"></button>
       <span class="savestate" id="saveState"></span>
@@ -734,7 +748,8 @@ body.am-open{overflow:hidden}
           <div class="card-h"><span class="stepno">1</span><h2>Maße</h2><span class="sum" id="sum1"></span></div>
           <div class="fields f2">
             <div class="f"><label for="p_schiene" id="lbl_schiene">Deckbreite</label><div class="unit" data-u="cm"><input id="p_schiene" class="big" type="number" step="0.5" data-p="schiene"></div>
-              <label class="cacheck"><input type="checkbox" id="p_ca" data-p="ca"> nur ca.-Maß (noch nachmessen)</label></div>
+              <label class="cacheck"><input type="checkbox" id="p_ca" data-p="ca"> nur ca.-Maß (noch nachmessen)</label>
+              <button type="button" class="fm-btn" id="btnFotoMessen">📐 Im Foto messen (A4-Blatt)</button></div>
             <div class="f wide hbox">
               <span class="flabel">Höhe gemessen als</span>
               <select id="p_hmode" data-p="hmode" class="seg-src" hidden><option value="fertig">Fertighöhe</option><option value="roh">Raumhöhe ohne Boden u. Schiene</option><option value="ohneBoden">Raumhöhe ohne Boden</option><option value="ohneSchiene">Raumhöhe ohne Schiene</option><option value="schieneBoden">Raumhöhe Schiene bis Boden</option></select>
@@ -3555,7 +3570,170 @@ async function openSkizze(){const p=cur();let bg=(p.skizze&&p.skizze.bg&&(p.foto
     bgNone:()=>{bg=null;},
     onDone:st=>{p.skizze=(st.length||bg)?{w:1000,h:700,grid:1,s:st,...(bg?{bg}:{})}:null;S.isSample=false;save();renderAufmassCard(true);render();syncSoon();}});}
 document.getElementById('skPrev').onclick=openSkizze;
+document.getElementById('btnFotoMessen').onclick=()=>{const q=cur();fotoMessen(q,neu=>{fmUebernehmen(q,neu);save();fillForm();render();renderAufmassCard(true);syncSoon();});};
 document.getElementById('skPrev').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openSkizze();}};
+/* ---------- Im Foto messen: A4-Blatt als Referenz (Entzerrung über 4 Ecken) ---------- */
+function fmHomographie(src,dst){/* 4 Punktpaare → 3×3-Matrix (Bild → Ebene) */
+  const A=[],b=[];for(let i=0;i<4;i++){const [x,y]=src[i],[u,v]=dst[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y]);b.push(u);A.push([0,0,0,x,y,1,-v*x,-v*y]);b.push(v);}
+  const n=8;for(let c=0;c<n;c++){let mx=c;for(let r=c+1;r<n;r++)if(Math.abs(A[r][c])>Math.abs(A[mx][c]))mx=r;
+    [A[c],A[mx]]=[A[mx],A[c]];[b[c],b[mx]]=[b[mx],b[c]];const d=A[c][c];if(Math.abs(d)<1e-12)return null;
+    for(let r=0;r<n;r++){if(r===c)continue;const f=A[r][c]/d;for(let k=c;k<n;k++)A[r][k]-=f*A[c][k];b[r]-=f*b[c];}}
+  const h=b.map((v,i)=>v/A[i][i]);return [[h[0],h[1],h[2]],[h[3],h[4],h[5]],[h[6],h[7],1]];}
+function fmEntzerrung(a4,re,w,h){/* Fluchtlinie aus dem großen Rechteck (Fensterrahmen) + Maßstab aus dem A4-Blatt (kleinste Quadrate) – viel stabiler als nur das kleine Blatt */
+  const hp=p=>[p[0],p[1],1],X=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],L=(a,b)=>X(hp(a),hp(b));
+  let P=[[1,0,0],[0,1,0],[0,0,1]];
+  if(re&&re.length===4){const v1=X(L(re[0],re[1]),L(re[3],re[2])),v2=X(L(re[0],re[3]),L(re[1],re[2])),l=X(v1,v2);if(Math.abs(l[2])>1e-12)P=[[1,0,0],[0,1,0],[l[0]/l[2],l[1]/l[2],1]];}
+  const src=a4.map(q=>fmMap(P,q)),dst=[[0,0],[w,0],[w,h],[0,h]];
+  /* affin: dst = [x y 1]·X (3×2), Normalgleichungen */
+  const M=src.map(([x,y])=>[x,y,1]),MtM=[[0,0,0],[0,0,0],[0,0,0]],Mtd=[[0,0],[0,0],[0,0]];
+  M.forEach((r,i)=>{for(let a=0;a<3;a++){for(let b=0;b<3;b++)MtM[a][b]+=r[a]*r[b];Mtd[a][0]+=r[a]*dst[i][0];Mtd[a][1]+=r[a]*dst[i][1];}});
+  const inv=m=>{const [a,b,c]=m[0],[d,e,f]=m[1],[g,h2,i]=m[2],A=e*i-f*h2,B=-(d*i-f*g),C=d*h2-e*g,det=a*A+b*B+c*C;if(Math.abs(det)<1e-18)return null;
+    return [[A/det,-(b*i-c*h2)/det,(b*f-c*e)/det],[B/det,(a*i-c*g)/det,-(a*f-c*d)/det],[C/det,-(a*h2-b*g)/det,(a*e-b*d)/det]];};
+  const Mi=inv(MtM);if(!Mi)return null;const Xm=[0,1,2].map(a=>[0,1].map(k=>Mi[a][0]*Mtd[0][k]+Mi[a][1]*Mtd[1][k]+Mi[a][2]*Mtd[2][k]));
+  const A=[[Xm[0][0],Xm[1][0],Xm[2][0]],[Xm[0][1],Xm[1][1],Xm[2][1]],[0,0,1]];
+  return [0,1,2].map(i=>[0,1,2].map(j=>A[i][0]*P[0][j]+A[i][1]*P[1][j]+A[i][2]*P[2][j]));}
+function fmMap(H,[x,y]){const w=H[2][0]*x+H[2][1]*y+H[2][2];return [(H[0][0]*x+H[0][1]*y+H[0][2])/w,(H[1][0]*x+H[1][1]*y+H[1][2])/w];}
+function fmZiele(p){const f=p.form||'',hk=(p.hmode||'fertig')==='fertig'?'hoehe':'hmass',hl=(p.hmode||'fertig')==='fertig'?'Fertighöhe':'Höhe (wie gewählt gemessen)';
+  if(f==='giebel')return [['schiene','Breite'],['fhL','Höhe links'],['fhS','Höhe Spitze'],['fhR','Höhe rechts'],['fxS','Spitze ab links']];
+  if(f==='schraeg')return [['schiene','Breite'],['fhL','Höhe links'],['fhR','Höhe rechts']];
+  if(f==='bogen')return [['schiene','Breite'],['fhL','Höhe Seite'],['fhS','Höhe Scheitel']];
+  return [['schiene','Breite'],[hk,hl]];}
+/* A4-Blatt selbst erkennen: 1 Tipp ins Blatt → Fläche wachsen lassen → 4 Ecken → Kanten mit Unterpixel-Genauigkeit → Ecken als Schnittpunkte */
+function fmA4Erkennen(img,seed){
+  const W=img.naturalWidth,H=img.naturalHeight,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,W,H).data,g=new Float32Array(W*H);for(let i=0,j=0;i<W*H;i++,j+=4)g[i]=0.299*d[j]+0.587*d[j+1]+0.114*d[j+2];
+  const sx=Math.round(seed[0]),sy=Math.round(seed[1]);if(sx<2||sy<2||sx>W-3||sy>H-3)return null;
+  /* Helligkeit des Blatts am Tipp (Median 7×7) */
+  const ns=[];for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)ns.push(g[(sy+dy)*W+sx+dx]);ns.sort((a,b)=>a-b);const ref=ns[24];
+  /* Fläche wachsen lassen: Pixel ähnlich hell wie das Blatt */
+  const tol=Math.max(18,ref*0.18),inn=new Uint8Array(W*H),st=[sy*W+sx];inn[sy*W+sx]=1;let n=0;const maxN=W*H*0.35;
+  while(st.length){const i=st.pop();n++;if(n>maxN)return null;const px=i%W,py=(i-px)/W;
+    for(const k of [i-1,i+1,i-W,i+W]){if(k<0||k>=W*H||inn[k])continue;const kx=k%W;if(Math.abs(kx-px)>1)continue;if(Math.abs(g[k]-ref)<=tol){inn[k]=1;st.push(k);}}}
+  if(n<400)return null;
+  /* Randpunkte sammeln */
+  const rand=[];for(let y=1;y<H-1;y++)for(let xx=1;xx<W-1;xx++){const i=y*W+xx;if(inn[i]&&(!inn[i-1]||!inn[i+1]||!inn[i-W]||!inn[i+W]))rand.push([xx,y]);}
+  if(rand.length<40)return null;
+  /* grobe Ecken: Extrempunkte in den 4 Diagonalrichtungen */
+  const ext=f=>rand.reduce((b,p)=>f(p)>f(b)?p:b,rand[0]);
+  let C=[ext(p=>-p[0]-p[1]),ext(p=>p[0]-p[1]),ext(p=>p[0]+p[1]),ext(p=>-p[0]+p[1])];
+  const L=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);if(Math.min(L(C[0],C[1]),L(C[1],C[2]),L(C[2],C[3]),L(C[3],C[0]))<12)return null;
+  /* je Kante: Punkte entlang der groben Linie, senkrecht dazu die stärkste Helligkeitskante suchen (Unterpixel per Parabel), Gerade durchlegen */
+  const gs=(qx,qy)=>{const px=qx-0.5,py=qy-0.5,x0=Math.floor(px),y0=Math.floor(py),fx=px-x0,fy=py-y0;   /* Pixel k liegt bei k…k+1, Mitte k+0,5 */if(x0<0||y0<0||x0>=W-1||y0>=H-1)return 0;const i=y0*W+x0;
+    return g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+W]*(1-fx)*fy+g[i+W+1]*fx*fy;};
+  const linien=[];
+  for(let k=0;k<4;k++){const a=C[k],b=C[(k+1)%4],len=L(a,b),ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len,nx=-uy,ny=ux;const pts=[];
+    const N=Math.max(12,Math.min(120,Math.round(len/3))),R=Math.max(4,Math.round(len*0.04));
+    for(let s=1;s<N;s++){const t=0.12+0.76*s/N,px=a[0]+(b[0]-a[0])*t,py=a[1]+(b[1]-a[1])*t;
+      let best=-1,bi=0;const pr=[];for(let o=-R;o<=R;o++){pr.push(gs(px+nx*o,py+ny*o));}
+      for(let o=1;o<pr.length-1;o++){const gr=Math.abs(pr[o+1]-pr[o-1]);if(gr>best){best=gr;bi=o;}}
+      if(bi<=1||bi>=pr.length-2||best<10)continue;
+      const gm=Math.abs(pr[bi]-pr[bi-2]),g0=Math.abs(pr[bi+1]-pr[bi-1]),gp=Math.abs(pr[bi+2]-pr[bi]),den=gm-2*g0+gp,off=den?0.5*(gm-gp)/den:0;
+      const o=bi-R+Math.max(-0.5,Math.min(0.5,off));pts.push([px+nx*o,py+ny*o]);}
+    if(pts.length<6)return null;
+    /* Gerade durch die Kantenpunkte (Hauptachse), Ausreißer einmal entfernen */
+    const fit=P=>{const mx=P.reduce((s,p)=>s+p[0],0)/P.length,my=P.reduce((s,p)=>s+p[1],0)/P.length;let sxx=0,sxy=0,syy=0;P.forEach(([px,py])=>{sxx+=(px-mx)**2;sxy+=(px-mx)*(py-my);syy+=(py-my)**2;});
+      const th=0.5*Math.atan2(2*sxy,sxx-syy);return {mx,my,dx:Math.cos(th),dy:Math.sin(th)};};
+    let f=fit(pts);const dist=p=>Math.abs((p[0]-f.mx)*f.dy-(p[1]-f.my)*f.dx);const ds=pts.map(dist).sort((a,b)=>a-b),lim=Math.max(0.8,ds[Math.floor(ds.length*0.8)]*2);
+    f=fit(pts.filter(p=>dist(p)<=lim));linien.push(f);}
+  const cut=(l1,l2)=>{const det=l1.dx*l2.dy-l1.dy*l2.dx;if(Math.abs(det)<1e-9)return null;const t=((l2.mx-l1.mx)*l2.dy-(l2.my-l1.my)*l2.dx)/det;return [l1.mx+l1.dx*t,l1.my+l1.dy*t];};
+  const E=[cut(linien[3],linien[0]),cut(linien[0],linien[1]),cut(linien[1],linien[2]),cut(linien[2],linien[3])];
+  if(E.some(e=>!e))return null;
+  /* Plausibel? Ecken nahe den groben Ecken, Fläche passt zur gewachsenen Fläche, Tipp deutlich innen */
+  if(E.some((e,i)=>L(e,C[i])>Math.max(8,L(C[0],C[2])*0.08)))return null;
+  let fl=0;for(let i=0;i<4;i++){const a=E[i],b=E[(i+1)%4];fl+=a[0]*b[1]-b[0]*a[1];}fl=Math.abs(fl)/2;
+  if(Math.abs(fl-n)>0.12*fl)return null;
+  const innen=[0,1,2,3].map(i=>{const a=E[i],b=E[(i+1)%4],l=L(a,b);return ((b[0]-a[0])*(seed[1]-a[1])-(b[1]-a[1])*(seed[0]-a[0]))/l;});
+  if(!(innen.every(v=>v>4)||innen.every(v=>v<-4)))return null;
+  return E;}
+async function fotoMessen(p,fertig){
+  const ov=document.createElement('div');ov.className='fm no-print';ov.id='fm';
+  const ids=(p.fotos||[]).slice(-6);
+  ov.innerHTML='<div class="fm-top"><b>📐 Im Foto messen</b><span class="fm-step" data-step></span><span style="flex:1"></span>'+
+    '<button type="button" data-a="zin" title="vergrößern">＋</button><button type="button" data-a="zout" title="verkleinern">－</button><button type="button" data-a="x">Abbrechen</button></div>'+
+    '<div class="fm-start"><p>Ein <b>A4-Blatt</b> flach an die Scheibe oder den Rahmen halten bzw. kleben – in derselben Ebene wie das, was gemessen wird. Fenster möglichst gerade und ganz aufs Bild.</p>'+
+    '<div class="fm-src"><label class="photo-btn">📷 Foto aufnehmen<input type="file" accept="image/*" capture="environment" data-in hidden></label><label class="photo-btn">🖼 Aus Bibliothek<input type="file" accept="image/*" data-in hidden></label>'+
+    ids.map(id=>'<button type="button" class="ft" data-fid="'+esc(id)+'"><img data-foto="'+esc(id)+'" alt=""></button>').join('')+'</div></div>'+
+    '<div class="fm-wrap" hidden><div class="fm-stage"><img class="fm-img" alt="Foto"><svg class="fm-svg"></svg></div></div>'+
+    '<div class="fm-bar" hidden><div class="fm-ziele"></div><div class="fm-info muted"></div><div class="fm-ft"><button type="button" data-a="a4neu">Neu beginnen</button><button type="button" data-a="a4hand">A4-Ecken selbst antippen</button><span style="flex:1"></span><button type="button" class="primary" data-a="ok" disabled>Maße übernehmen (ca.)</button></div></div>'+
+    '<canvas class="fm-lupe" width="150" height="150" hidden></canvas>';
+  document.body.appendChild(ov);fillFotoImgs(ov);
+  const img=ov.querySelector('.fm-img'),svg=ov.querySelector('.fm-svg'),stage=ov.querySelector('.fm-stage'),wrap=ov.querySelector('.fm-wrap'),lupe=ov.querySelector('.fm-lupe'),stepEl=ov.querySelector('[data-step]');
+  let a4=[],a4hand=false,a4auto=false,re=[],reSkip=false,H=null,quer=false,ziel=null,mess={},zoom=1,neuId=null,neuUri=null,fotoId=null,drag=null;
+  const ZIELE=fmZiele(p),A4N=['oben links','oben rechts','unten rechts','unten links'];
+  const reFertig=()=>re.length===4||reSkip;
+  const reTxt=p.form==='giebel'?'Rahmen-Rechteck (unten links, oben links an der Seite, oben rechts an der Seite, unten rechts)':p.form==='bogen'?'Rahmen-Rechteck bis zum Bogenanfang':'Fensterrahmen';
+  const step=()=>{if(a4.length<4)return a4hand?'A4-Blatt: Ecke '+(a4.length+1)+' von 4 antippen ('+A4N[a4.length]+')':'Einmal mitten auf das A4-Blatt tippen – die Ecken findet die App selbst';
+    if(!reFertig())return 'Fenster: Ecke '+(re.length+1)+' von 4 antippen ('+A4N[re.length]+') – '+reTxt;
+    if(!ziel)return 'Was messen? Unten ein Maß wählen, dann Anfang und Ende antippen';const m=mess[ziel]||[];
+    return (ZIELE.find(z=>z[0]===ziel)||[,''])[1]+': '+(m.length===0?'Anfang antippen':m.length===1?'Ende antippen':'fertig – Punkte lassen sich verschieben');};
+  const cmDist=(a,b)=>{if(!H)return 0;const [x1,y1]=fmMap(H,a),[x2,y2]=fmMap(H,b);return Math.hypot(x2-x1,y2-y1);};
+  const wert=k=>{const m=mess[k];return m&&m.length===2?Math.round(cmDist(m[0],m[1])*2)/2:null;};
+  function setH(){if(a4.length<4||!reFertig()){H=null;return;}const top=Math.hypot(a4[1][0]-a4[0][0],a4[1][1]-a4[0][1]),li=Math.hypot(a4[3][0]-a4[0][0],a4[3][1]-a4[0][1]);
+    quer=top>li;const w=quer?29.7:21,h=quer?21:29.7;H=fmEntzerrung(a4,re.length===4?re:null,w,h);}
+  const a4px=()=>a4.length<4?0:Math.min(Math.hypot(a4[1][0]-a4[0][0],a4[1][1]-a4[0][1]),Math.hypot(a4[3][0]-a4[0][0],a4[3][1]-a4[0][1]))*(img.getBoundingClientRect().width/img.naturalWidth)*zoom/zoom;
+  function draw(){const W=img.naturalWidth,Hh=img.naturalHeight;if(!W)return;svg.setAttribute('viewBox','0 0 '+W+' '+Hh);const r=Math.max(W,Hh)/120,f=v=>v.toFixed(1);
+    let s='';if(a4.length){s+='<polygon points="'+a4.map(q=>q.join(',')).join(' ')+'" fill="rgba(45,74,138,.18)" stroke="#2d4a8c" stroke-width="'+f(r/3)+'"/>';
+      a4.forEach((q,i)=>s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(r)+'" fill="#2d4a8c" fill-opacity=".35" stroke="#fff" stroke-width="'+f(r/4)+'" data-pt="a4:'+i+'"/><text x="'+f(q[0]+r*1.3)+'" y="'+f(q[1]-r*1.3)+'" font-size="'+f(r*2.2)+'" fill="#fff" stroke="#2d4a8c" stroke-width="'+f(r/5)+'" paint-order="stroke">'+(i+1)+'</text>');}
+    if(re.length){s+='<polygon points="'+re.map(q=>q.join(',')).join(' ')+'" fill="none" stroke="#ffd38a" stroke-width="'+f(r/3)+'" stroke-dasharray="'+f(r)+' '+f(r/2)+'"/>';
+      re.forEach((q,i)=>s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(r)+'" fill="#ffd38a" fill-opacity=".35" stroke="#fff" stroke-width="'+f(r/4)+'" data-pt="re:'+i+'"/>');}
+    ZIELE.forEach(([k,l],zi)=>{const m=mess[k]||[];const col=['#c2560f','#0f7b3e','#8a2d7b','#b5651d','#1e6fb0'][zi%5];
+      if(m.length===2)s+='<line x1="'+f(m[0][0])+'" y1="'+f(m[0][1])+'" x2="'+f(m[1][0])+'" y2="'+f(m[1][1])+'" stroke="'+col+'" stroke-width="'+f(r/2.2)+'"/>'+
+        '<text x="'+f((m[0][0]+m[1][0])/2+r)+'" y="'+f((m[0][1]+m[1][1])/2)+'" font-size="'+f(r*2.4)+'" font-weight="700" fill="#fff" stroke="'+col+'" stroke-width="'+f(r/3)+'" paint-order="stroke">'+esc(l)+' '+fmt(wert(k),1).replace(',0','')+'</text>';
+      m.forEach((q,i)=>s+='<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(r*.8)+'" fill="'+col+'" fill-opacity=".45" stroke="#fff" stroke-width="'+f(r/4)+'" data-pt="'+k+':'+i+'"/>');});
+    svg.innerHTML=s;stepEl.textContent=step();
+    const zb=ov.querySelector('.fm-ziele');zb.innerHTML=a4.length<4?'':!reFertig()?'<button type="button" data-a="reskip">Überspringen – Foto ist ganz gerade von vorne</button>':ZIELE.map(([k,l])=>{const v=wert(k);return '<button type="button" data-z="'+k+'" class="'+(ziel===k?'on':'')+'">'+esc(l)+(v!=null?' <b>'+fmt(v,1).replace(',0','')+' cm</b>':'')+'</button>';}).join('');
+    const gen=()=>{if(!H)return '';const ws=ZIELE.map(([k])=>wert(k)).filter(v=>v!=null),mx=ws.length?Math.max(...ws):0;
+      const pa=Math.min(Math.hypot(a4[1][0]-a4[0][0],a4[1][1]-a4[0][1]),Math.hypot(a4[3][0]-a4[0][0],a4[3][1]-a4[0][1]))/(quer?29.7:21)*21;
+      const fe=a4auto?0.3:1;   /* Eckenfehler in Bildpunkten: automatisch erkannt ≈ 0,3, von Hand ≈ 1 */
+      return mx?' Genauigkeit '+(a4auto?'':'bei genauem Antippen ')+'etwa ± '+fmt(Math.max(0.5,Math.round(mx/pa*fe*2)/2),1).replace(',0','')+' cm'+(reSkip?' (ohne Fensterecken nur, wenn das Foto wirklich gerade ist)':'')+'.':'';};
+    ov.querySelector('.fm-info').textContent=a4.length<4?(a4hand?'Mit ＋ vergrößern, damit die Ecken genau sitzen (beim Verschieben zeigt eine Lupe die Stelle).':'Das Blatt sollte sich gut abheben (z. B. auf der Scheibe). Gelingt die Erkennung nicht, kann man die Ecken auch selbst antippen.'):
+      !reFertig()?'Die vier Fensterecken geben die Schrägstellung des Fotos vor – so wird es genau, auch wenn das Foto nicht ganz gerade ist. Das A4-Blatt gibt nur den Maßstab.':
+      'A4-Blatt '+(quer?'quer':'hoch')+(a4auto?' – Ecken automatisch erkannt':'')+'. Maße kommen als ca.-Maß ins Programm – vor dem Zuschneiden mit dem Laser nachmessen.'+gen();
+    ov.querySelector('[data-a=ok]').disabled=!ZIELE.some(([k])=>wert(k)!=null);}
+  const setZoom=z=>{zoom=Math.min(6,Math.max(1,z));stage.style.width=(zoom*100)+'%';};
+  const imgPt=e=>{const rc=img.getBoundingClientRect();return [(e.clientX-rc.left)/rc.width*img.naturalWidth,(e.clientY-rc.top)/rc.height*img.naturalHeight];};
+  function zeigeLupe(e,q){const rc=img.getBoundingClientRect(),c=lupe.getContext('2d'),z=3,sc=img.naturalWidth/rc.width;lupe.hidden=false;
+    lupe.style.left=Math.min(innerWidth-160,Math.max(6,e.clientX-75))+'px';lupe.style.top=Math.max(6,e.clientY-190)+'px';
+    c.clearRect(0,0,150,150);const sw=150/z*sc;c.drawImage(img,q[0]-sw/2,q[1]-sw/2,sw,sw,0,0,150,150);
+    c.strokeStyle='#c2560f';c.lineWidth=1.5;c.beginPath();c.moveTo(75,60);c.lineTo(75,90);c.moveTo(60,75);c.lineTo(90,75);c.stroke();}
+  async function ladeFoto(uri){img.src=uri;await new Promise(r=>{if(img.complete&&img.naturalWidth)r();else img.onload=r;});
+    ov.querySelector('.fm-start').hidden=true;wrap.hidden=false;ov.querySelector('.fm-bar').hidden=false;setZoom(1);draw();}
+  ov.querySelectorAll('[data-in]').forEach(inp=>inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{neuUri=await resizeToJpeg(f,2400);neuId=newId('f');fotoId=null;await ladeFoto(neuUri);}catch(e){alert('Foto konnte nicht geladen werden.');}});
+  ov.querySelectorAll('[data-fid]').forEach(b=>b.onclick=async()=>{const v=await FDB.get(b.dataset.fid);if(v){fotoId=b.dataset.fid;neuId=null;await ladeFoto(v);}});
+  stage.addEventListener('pointerdown',e=>{if(!img.naturalWidth)return;const t=e.target.closest('[data-pt]');
+    if(t){const [k,i]=t.dataset.pt.split(':');drag={k,i:+i,x:e.clientX,y:e.clientY,moved:false};stage.setPointerCapture(e.pointerId);e.preventDefault();return;}
+    drag={neu:true,x:e.clientX,y:e.clientY};});
+  stage.addEventListener('pointermove',e=>{if(!drag||drag.neu)return;e.preventDefault();
+    if(!drag.moved&&Math.abs(e.clientX-drag.x)+Math.abs(e.clientY-drag.y)<6)return;drag.moved=true;const q=imgPt(e);
+    if(drag.k==='a4'){a4[drag.i]=q;a4auto=false;setH();}else if(drag.k==='re'){re[drag.i]=q;setH();}else mess[drag.k][drag.i]=q;zeigeLupe(e,q);draw();});
+  stage.addEventListener('pointerup',e=>{const d=drag;drag=null;lupe.hidden=true;if(!d)return;
+    if(!d.neu){if(d.moved)return;   /* nur angetippt: wie ein neuer Punkt an dieser Stelle (z. B. gemeinsame Ecke) */
+      if(a4.length===4&&reFertig()&&(!ziel||(d.k===ziel&&(mess[ziel]||[]).length>=2)))return;d.x=e.clientX;d.y=e.clientY;}
+    if(Math.abs(e.clientX-d.x)+Math.abs(e.clientY-d.y)>8)return;   /* war Verschieben/Scrollen */
+    const q=imgPt(e);
+    if(a4.length<4&&!a4hand){const E=fmA4Erkennen(img,q);
+      if(E){a4=E;a4auto=true;setH();draw();return;}
+      a4hand=true;draw();ov.querySelector('.fm-info').textContent='Das Blatt wurde nicht sicher erkannt (zu wenig Kontrast?) – bitte die 4 Ecken selbst antippen, mit ＋ vergrößern.';return;}
+    if(a4.length<4){a4.push(q);setH();draw();return;}
+    if(!reFertig()){re.push(q);setH();if(reFertig()&&!ziel)ziel=ZIELE[0][0];draw();return;}
+    if(!ziel)return;const m=mess[ziel]=mess[ziel]||[];if(m.length>=2)m.length=0;m.push(q);
+    if(m.length===2){const ix=ZIELE.findIndex(z=>z[0]===ziel),nx=ZIELE.slice(ix+1).find(z=>!(mess[z[0]]&&mess[z[0]].length===2));if(nx)ziel=nx[0];}
+    draw();});
+  stage.addEventListener('pointercancel',()=>{drag=null;lupe.hidden=true;});
+  ov.addEventListener('click',async e=>{const a=e.target.closest('[data-a]'),z=e.target.closest('[data-z]');
+    if(z){ziel=z.dataset.z;draw();return;}if(!a)return;const act=a.dataset.a;
+    if(act==='x'){ov.remove();return;}if(act==='zin')setZoom(zoom*1.6);if(act==='zout')setZoom(zoom/1.6);
+    if(act==='a4neu'){a4=[];re=[];reSkip=false;a4hand=false;a4auto=false;H=null;draw();}
+    if(act==='a4hand'){a4=[];a4hand=true;a4auto=false;H=null;draw();}
+    if(act==='reskip'){reSkip=true;setH();if(!ziel)ziel=ZIELE[0][0];draw();}
+    if(act==='ok'){const neu={};ZIELE.forEach(([k])=>{const v=wert(k);if(v!=null)neu[k]=v;});
+      if(neuId){try{await FDB.put(neuId,neuUri);p.fotos=(p.fotos||[]).concat(neuId);}catch(err){}}
+      ov.remove();fertig(neu);}});
+}
+function fmUebernehmen(p,neu){Object.keys(neu).forEach(k=>{p[k]=neu[k];});
+  if(p.form&&['fhL','fhS','fhR'].some(k=>k in neu)){const mx=Math.max(num(p.fhL),num(p.fhS),num(p.fhR)),hk=(p.hmode||'fertig')==='fertig'?'hoehe':'hmass';if(mx>0)p[hk]=mx;}
+  if(Object.keys(neu).length)p.ca=true;S.isSample=false;}
 async function fotoBig(id){const v=await FDB.get(id);const ov=document.createElement('div');ov.className='fotobig no-print';
   ov.innerHTML=(v?'<div class="fb"><img src="'+v+'" alt="Foto"><div class="cap">'+esc(fotoLeiste(cur(),S.sel))+'</div></div>':'<p style="color:#fff">Foto ist auf diesem Gerät noch nicht vorhanden (Abgleich abwarten).</p>')+
     '<div class="row"><button type="button" data-x>Schließen</button><button type="button" class="danger" data-del>Foto löschen</button><span data-q hidden style="color:#fff">Wirklich löschen? <button class="danger" data-yes>Ja</button> <button data-no>Nein</button></span></div>';
@@ -4134,6 +4312,7 @@ function amVFenster(){const p=amP(),n=S.pos.length,done=S.pos.filter(q=>!amFehlt
   if(fo){const g=formGeo(p);
     h+='<div class="am-m" style="flex-wrap:wrap">'+AM_FORMF[fo].map(([k,l])=>'<div><p class="am-lb">'+l+(hm!=='fertig'&&k!=='fxS'?' (gemessen)':'')+'</p><div class="am-big"><input type="text" readonly inputmode="none" data-amf="'+k+'" aria-label="'+l+'" class="'+(AM.f===k?'act':'')+(num(p[k])>0||k==='fxS'?'':' miss')+'" value="'+amNumTxt(p[k])+'"'+(k==='fxS'?' placeholder="Mitte"':'')+'></div></div>').join('')+'</div>'+
       '<div class="am-res">'+(g&&g.ok?esc(g.txt)+' · entlang der Form '+cm(Math.round(g.laenge)):'Höhen eingeben – Deckbreite waagrecht an der Geraden messen.')+'</div>';}
+  h+='<button type="button" class="fm-btn" data-am="fotomess">📐 Im Foto messen (A4-Blatt)</button>';
   if(AM.f!=='schL')h+=amMicBtn()+amKeypad(p);
   h+='<div><p class="am-lb">Aufteilung</p><div class="am-seg">'+[1,2,3,4].map(s=>'<button type="button" data-amschals="'+s+'" class="'+(num(p.schals)===s?'on':'')+'">'+s+(s===1?' Schal':' Schals')+'</button>').join('')+
     '<button type="button" data-amschals="+" class="'+(num(p.schals)>4?'on':'')+'">'+(num(p.schals)>4?num(p.schals):'mehr')+'</button></div></div>';
@@ -4303,6 +4482,7 @@ function amClick(e){const t=e.target.closest('button,[data-amjump],input[data-am
   if(a==='prev'){if(S.sel>0)amSel(S.sel-1);return;}
   if(a==='wievor'&&S.sel>0){const v=S.pos[S.sel-1];['schiene','hoehe','hmass','hmode','boden','schieneAbz','luft','schals','montageart','form','fhL','fhS','fhR','fxS','schTyp','schL','schLauf','schW2W','schFarbe','schLief'].concat(SCH_BOG.map(([k])=>'schB_'+k)).forEach(k=>p[k]=v[k]);AM.fresh=true;amChange();amDraw();return;}
   if(a==='foto'){document.getElementById('am_foto').click();return;}
+  if(a==='fotomess'){const q=amP();fotoMessen(q,neu=>{fmUebernehmen(q,neu);amChange();amDraw();});return;}
   if(a==='bib'){document.getElementById('am_bib').click();return;}
   if(a==='notiz'){AM.notiz=true;amDraw();const ta=document.getElementById('am_notiz');if(ta)ta.focus();return;}
   if(a==='del'){AM.confirmDel=true;amDraw();return;}
