@@ -668,7 +668,7 @@ body.am-open{overflow:hidden}
 
 <div class="wrap">
   <header class="top no-print">
-    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung <small id="appVer" class="appver">v105</small></h1>
+    <img class="hlogo" id="hlogo" alt="Wieland – Fashion for rooms"><h1>Vorhang<span>·</span>berechnung <small id="appVer" class="appver">v106</small></h1>
     <div class="row">
       <button class="link savestate" id="syncState" type="button" title="Abgleich mit der Cloud"></button>
       <span class="savestate" id="saveState"></span>
@@ -3651,7 +3651,7 @@ async function fotoMessen(p,fertig){
   const ids=(p.fotos||[]).slice(-6);
   ov.innerHTML='<div class="fm-top"><b>📐 Im Foto messen</b><span class="fm-step" data-step></span><span style="flex:1"></span>'+
     '<button type="button" data-a="zin" title="vergrößern">＋</button><button type="button" data-a="zout" title="verkleinern">－</button><button type="button" data-a="x">Abbrechen</button></div>'+
-    '<div class="fm-start"><p>Ein <b>A4-Blatt</b> flach an die Scheibe oder den Rahmen halten bzw. kleben – in derselben Ebene wie das, was gemessen wird. Fenster möglichst gerade und ganz aufs Bild.</p>'+
+    '<div class="fm-start"><p>Ein <b>A4-Blatt</b> flach an die Scheibe oder den Rahmen halten bzw. kleben – in derselben Ebene wie das, was gemessen wird. Am besten ein <b>mattes, dunkles oder farbiges Blatt</b> (schwarz, dunkelblau, orange) – weiß geht nur vor dunkler Scheibe. Fenster möglichst gerade und ganz aufs Bild.</p>'+
     '<div class="fm-src"><label class="photo-btn">📷 Foto aufnehmen<input type="file" accept="image/*" capture="environment" data-in hidden></label><label class="photo-btn">🖼 Aus Bibliothek<input type="file" accept="image/*" data-in hidden></label>'+
     ids.map(id=>'<button type="button" class="ft" data-fid="'+esc(id)+'"><img data-foto="'+esc(id)+'" alt=""></button>').join('')+'</div></div>'+
     '<div class="fm-wrap" hidden><div class="fm-stage"><img class="fm-img" alt="Foto"><svg class="fm-svg"></svg></div></div>'+
@@ -3687,7 +3687,7 @@ async function fotoMessen(p,fertig){
       const pa=Math.min(Math.hypot(a4[1][0]-a4[0][0],a4[1][1]-a4[0][1]),Math.hypot(a4[3][0]-a4[0][0],a4[3][1]-a4[0][1]))/(quer?29.7:21)*21;
       const fe=a4auto?0.3:1;   /* Eckenfehler in Bildpunkten: automatisch erkannt ≈ 0,3, von Hand ≈ 1 */
       return mx?' Genauigkeit '+(a4auto?'':'bei genauem Antippen ')+'etwa ± '+fmt(Math.max(0.5,Math.round(mx/pa*fe*2)/2),1).replace(',0','')+' cm'+(reSkip?' (ohne Fensterecken nur, wenn das Foto wirklich gerade ist)':'')+'.':'';};
-    ov.querySelector('.fm-info').textContent=a4.length<4?(a4hand?'Mit ＋ vergrößern, damit die Ecken genau sitzen (beim Verschieben zeigt eine Lupe die Stelle).':'Das Blatt sollte sich gut abheben (z. B. auf der Scheibe). Gelingt die Erkennung nicht, kann man die Ecken auch selbst antippen.'):
+    ov.querySelector('.fm-info').textContent=a4.length<4?(a4hand?'Mit ＋ vergrößern, damit die Ecken genau sitzen (beim Verschieben zeigt eine Lupe die Stelle).':'Am besten ein mattes, dunkles oder farbiges Blatt (schwarz, dunkelblau, orange) – ein weißes hebt sich vor hellem Himmel oder weißem Rahmen nicht ab. Gelingt die Erkennung nicht, kann man die Ecken auch selbst antippen.'):
       !reFertig()?'Die vier Fensterecken geben die Schrägstellung des Fotos vor – so wird es genau, auch wenn das Foto nicht ganz gerade ist. Das A4-Blatt gibt nur den Maßstab.':
       'A4-Blatt '+(quer?'quer':'hoch')+(a4auto?' – Ecken automatisch erkannt':'')+'. Maße kommen als ca.-Maß ins Programm – vor dem Zuschneiden mit dem Laser nachmessen.'+gen();
     ov.querySelector('[data-a=ok]').disabled=!ZIELE.some(([k])=>wert(k)!=null);}

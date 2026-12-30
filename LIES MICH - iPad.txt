@@ -569,3 +569,6 @@ NEU v105 (iPad/Handy): „📐 Im Foto messen (A4-Blatt)“ – bei Maße (unter
 4. Maß wählen (Breite, Höhe, bei Sonderform die Höhen) und Anfang/Ende antippen. Mit ＋ vergrößern, Punkte lassen sich verschieben (Lupe).
 5. „Maße übernehmen“ – die Werte kommen als ca.-Maß ins Programm (Nähzettel: „CA.-MASS – NICHT ZUSCHNEIDEN“), das Foto wird beim Fenster gespeichert.
 Genauigkeit mit automatisch erkanntem Blatt etwa ± 0,5 cm bei 2 m, von Hand angetippt ± 1–2 cm (wird angezeigt). Vor dem Zuschneiden mit dem Laser nachmessen.
+
+v106: „Im Foto messen“ gibt es jetzt auch im PC-Programm (Surface). Hinweis zum Blatt: am besten ein mattes, dunkles oder
+farbiges A4-Blatt (schwarz, dunkelblau, orange) – ein weißes wird vor hellem Himmel oder auf weißem Rahmen nicht erkannt.
